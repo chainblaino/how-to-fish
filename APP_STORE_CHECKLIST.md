@@ -37,8 +37,10 @@ bottom.
     - App ID: `ca-app-pub-5965361676717130~3621280187`
     - Rewarded unit ID: `ca-app-pub-5965361676717130/3507931240`
   - The AdMob app isn't linked to the App Store listing yet. Link it in AdMob after launch.
-- [ ] **RevenueCat** (checks Apple purchases and keeps the records): free until
+- [x] **RevenueCat** (checks Apple purchases and keeps the records): free until
   $2,500/month in revenue. revenuecat.com
+  - Project created with an App Store app for bundle ID `com.chainblaino.tidetackle`.
+  - The In-App Purchase key was uploaded.
 
 ## 2. Set up the Mac
 
@@ -54,8 +56,9 @@ bottom.
 
 Once your developer account is approved:
 
-- [ ] Create the app record: name, bundle id (e.g. `com.yourname.tidetackle`)
-  and primary language.
+- [x] Create the app record: **Tide & Tackle: Fishing Game**, bundle ID
+  `com.chainblaino.tidetackle`, SKU `tidetackle001`. The Capacitor `appId` must
+  be `com.chainblaino.tidetackle`.
 - [ ] Create the five products above as **Consumable** in-app purchases, with
   the exact product ids.
 - [ ] Sign the **Paid Apps agreement** and fill in your banking and tax info.
@@ -71,13 +74,14 @@ In `index.html`, search for `TT_CONFIG` and replace:
   `ca-app-pub-5965361676717130/3507931240`. Android and `admobTesting` stay on
   test settings.
 - [ ] `admobTesting`: set to `false` for the release build.
-- [ ] `revenueCatKey.ios`: your RevenueCat public iOS key. It starts `appl_`.
+- [x] `revenueCatKey.ios`: set to `appl_dsThqqhiuxebNBGnBxkzYCeJcUi`.
 
 ## 5. Wrap the game as an iPhone app (Capacitor)
 
 I'll do this with you in a session on the Mac:
 
-- Capacitor project with the game copied into `www/`.
+- Capacitor project with the game copied into `www/`. The Capacitor `appId`
+  must be `com.chainblaino.tidetackle`.
 - Plugins: `@capacitor-community/admob` and `@revenuecat/purchases-capacitor`.
 - **`Info.plist`:** there's no iOS project yet. During the wrap, set
   `GADApplicationIdentifier` = `ca-app-pub-5965361676717130~3621280187` (the app
