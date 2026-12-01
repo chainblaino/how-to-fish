@@ -15937,6 +15937,20 @@ function iceSpawn(){
     : 'Mark at '+Math.round(iceFishFt)+' ft, get on it.');
   AUDIO.sfx('tick');
 }
+// True from the bite until the player is back at the hole: the Legendary alert,
+// the fight itself, a lost fight's retry offer, and the catch card. The ice loop
+// keeps running under all of them (it draws the dial), and it used to keep
+// spawning too: a mark would settle on the parked jig, eat, and call
+// startIceFight() again, swapping out the fish being reeled mid fight.
+function iceBusy(){
+  if(typeof sdewActive!=='undefined'&&sdewActive)return true;
+  const ids=['leg-alert','retry-overlay','catch-bg'];
+  for(let i=0;i<ids.length;i++){
+    const el=document.getElementById(ids[i]);
+    if(el&&el.classList.contains('show'))return true;
+  }
+  return false;
+}
 function iceClearFish(msg){
   iceFish=null;iceFishState='none';iceDwell=0;iceTrailFish=[];
   iceSpawnAt=performance.now()+1800+Math.random()*4000;
@@ -15970,7 +15984,11 @@ function iceLoop(ts){
   iceTrailJig=iceTrailJig.filter(function(p){return now-p.t<240;});
   iceTrailFish=iceTrailFish.filter(function(p){return now-p.t<240;});
   // ---- fish state machine ----
-  if(!iceFish){
+  // Nothing new shows up, and nothing on the dial moves on, while a fish is
+  // already on. The next mark comes a beat after the player is back.
+  if(iceBusy()){
+    iceSpawnAt=Math.max(iceSpawnAt, now+1800+Math.random()*2000);
+  }else if(!iceFish){
     if(now>=iceSpawnAt&&Math.random()<(0.006+iceAttract*0.02))iceSpawn();
   }else{
     const f=iceFish, gap=Math.abs(iceJigFt-iceFishFt);
@@ -16448,7 +16466,7 @@ function iceDrawDial(t){
 }
 // Hand off to the shared fight. sdewIce tunes it the way sdewSurf does for sharks.
 function startIceFight(){
-  const f=iceFish;if(!f)return;
+  const f=iceFish;if(!f||iceBusy())return;
   hookedFish=f;hookW=iceFishW||rollWeight(f);
   if(typeof sdewRetryUsed!=='undefined')sdewRetryUsed=false;
   sdewIce=true;
