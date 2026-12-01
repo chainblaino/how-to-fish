@@ -17906,11 +17906,14 @@ function sdewRetryDecline(){
 // says to get the app. On a local dev host (localhost / 127.0.0.1) a TEST MODE
 // fakes both, so the whole flow can be played through in a browser.
 //
-// Fill in TT_CONFIG before building the app. The AdMob ids below are Google's
-// public TEST units: they always show test ads and pay nothing.
+// Fill in TT_CONFIG before building the app. The iOS rewarded unit is live.
+// Android is still a test unit. admobTesting must be set false for release.
+// The iOS App ID goes into Info.plist as GADApplicationIdentifier during the
+// Capacitor wrap (there's no ios/ project yet).
 const TT_CONFIG={
+  admobAppId:{ ios:'ca-app-pub-5965361676717130~3621280187' },
   admobRewarded:{
-    ios:'ca-app-pub-3940256099942544/1712485313',
+    ios:'ca-app-pub-5965361676717130/3507931240',
     android:'ca-app-pub-3940256099942544/5224354917'
   },
   admobTesting:true,                       // set false for the release build
