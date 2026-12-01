@@ -1,0 +1,8 @@
+{
+  "appId": "com.chainblaino.tidetackle",
+  "appName": "Tide & Tackle",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never"
+  }
+}

@@ -86,8 +86,9 @@ I'll do this with you in a session on the Mac:
 - **`Info.plist`:**
   - [x] `GADApplicationIdentifier` = `ca-app-pub-5965361676717130~3621280187`
     (the app id, not the unit id).
-  - `NSUserTrackingUsageDescription`: e.g. "Used to show you more relevant ads."
-  - AdMob's `SKAdNetworkItems` list.
+  - [x] `NSUserTrackingUsageDescription`: "Used to show you more relevant ads."
+  - [x] AdMob's `SKAdNetworkItems` list (Google's official set from the iOS
+    quick-start, 50 identifiers).
 - **App icon and launch screen.**
 - **Testing:**
   - Run the app in Xcode's simulator, then on your own iPhone.
