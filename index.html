@@ -17906,15 +17906,18 @@ function sdewRetryDecline(){
 // says to get the app. On a local dev host (localhost / 127.0.0.1) a TEST MODE
 // fakes both, so the whole flow can be played through in a browser.
 //
-// Fill in TT_CONFIG before building the app. The AdMob ids below are Google's
-// public TEST units: they always show test ads and pay nothing.
+// Fill in TT_CONFIG before building the app. The iOS rewarded unit is live.
+// Android is still a test unit. While admobTesting is true the plugin ignores
+// these unit ids and loads Google's test ad, so set it false for release.
+// The AdMob APP id is not set here: it only works from GADApplicationIdentifier
+// in ios/App/App/Info.plist.
 const TT_CONFIG={
   admobRewarded:{
-    ios:'ca-app-pub-3940256099942544/1712485313',
+    ios:'ca-app-pub-5965361676717130/3507931240',
     android:'ca-app-pub-3940256099942544/5224354917'
   },
   admobTesting:true,                       // set false for the release build
-  revenueCatKey:{ios:'appl_REPLACE_ME', android:'goog_REPLACE_ME'}
+  revenueCatKey:{ios:'appl_dsThqqhiuxebNBGnBxkzYCeJcUi', android:'goog_REPLACE_ME'}
 };
 // Product ids must match App Store Connect, Google Play Console and RevenueCat
 // exactly. Prices here are only the fallback label: the real, localised price
