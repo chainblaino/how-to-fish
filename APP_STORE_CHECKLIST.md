@@ -83,9 +83,9 @@ I'll do this with you in a session on the Mac:
 - Capacitor project with the game copied into `www/`. The Capacitor `appId`
   must be `com.chainblaino.tidetackle`.
 - Plugins: `@capacitor-community/admob` and `@revenuecat/purchases-capacitor`.
-- **`Info.plist`:** there's no iOS project yet. During the wrap, set
-  `GADApplicationIdentifier` = `ca-app-pub-5965361676717130~3621280187` (the app
-  id, not the unit id).
+- **`Info.plist`:**
+  - [x] `GADApplicationIdentifier` = `ca-app-pub-5965361676717130~3621280187`
+    (the app id, not the unit id).
   - `NSUserTrackingUsageDescription`: e.g. "Used to show you more relevant ads."
   - AdMob's `SKAdNetworkItems` list.
 - **App icon and launch screen.**
