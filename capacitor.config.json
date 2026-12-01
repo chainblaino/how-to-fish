@@ -2,7 +2,16 @@
   "appId": "com.chainblaino.tidetackle",
   "appName": "Tide & Tackle",
   "webDir": "www",
+  "backgroundColor": "#0c1520",
   "ios": {
     "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "launchFadeOutDuration": 300,
+      "backgroundColor": "#0c1520",
+      "showSpinner": false
+    }
   }
 }

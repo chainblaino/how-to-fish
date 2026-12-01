@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script>/* In the iOS/Android app, drop the website's framed card and fill the screen. */
+try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){
+  document.documentElement.classList.add('native-app');
+  /* The sunset splash stays up until the page has loaded, then fades out.
+     The timer is a fallback in case a slow network holds up the load event. */
+  var _ttSplashDone=false,_ttHideSplash=function(){if(_ttSplashDone)return;_ttSplashDone=true;try{var sp=Capacitor.Plugins&&Capacitor.Plugins.SplashScreen;if(sp)sp.hide();}catch(e){}};
+  window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(_ttHideSplash);});});
+  setTimeout(_ttHideSplash,10000);
+}}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
@@ -1065,6 +1074,13 @@
 .ad-sim .as-t{font-size:20px;font-weight:700;}
 .ad-sim .as-c{font-size:13px;opacity:.7;}
 
+  /* ===== native app: full screen =====
+     The website shows the game as a rounded, bordered card. Inside the app the
+     game fills the screen: no frame, no gutters. The strip behind the status bar
+     matches the top bar, and the rig bar already pads for the home indicator. */
+  html.native-app, html.native-app body{background:#0c1520;}
+  html.native-app .stage{max-width:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);}
+  html.native-app .ocean-wrap{border:none;border-radius:0;box-shadow:none;}
 </style>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
