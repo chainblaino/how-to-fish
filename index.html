@@ -1081,6 +1081,21 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   html.native-app, html.native-app body{background:#0c1520;}
   html.native-app .stage{max-width:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);}
   html.native-app .ocean-wrap{border:none;border-radius:0;box-shadow:none;}
+
+  /* ===== safe areas for full-screen layers =====
+     Layers pinned to the screen edges must clear the notch / Dynamic Island and
+     the home bar, or their top controls sit under the status bar (the Cabin's X
+     was untappable there). env() is 0 in a normal browser tab, so this only
+     shifts things on a notched phone running the app or a home-screen install. */
+  .menu-head{padding-top:calc(env(safe-area-inset-top,0px) + 14px);}
+  .menu-head .x{padding:10px 12px;margin:-10px -12px;touch-action:manipulation;}
+  .ice-panel{top:calc(env(safe-area-inset-top,0px) + 12px);}
+  .ice-depth{top:calc(env(safe-area-inset-top,0px) + 64px);}
+  .ice-leave{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);}
+  .surf-leave{bottom:calc(env(safe-area-inset-bottom,0px) + 20px);}
+  @media (max-width:600px){
+    .menu-head{padding-top:calc(env(safe-area-inset-top,0px) + 11px);}
+  }
 </style>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
