@@ -1,0 +1,20 @@
+{
+  "name": "tide-tackle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tide & Tackle: the iPhone app wrapper around index.html",
+  "scripts": {
+    "build:www": "node scripts/build-www.mjs",
+    "sync": "npm run build:www && npx cap sync ios",
+    "ios": "npm run sync && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/core": "^8.3.7",
+    "@capacitor/ios": "^8.3.7",
+    "@revenuecat/purchases-capacitor": "^15.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.3.7"
+  }
+}
