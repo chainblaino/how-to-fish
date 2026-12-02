@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.3</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -431,6 +431,8 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .clancy-fishrow .cfr-art{flex:0 0 auto;width:40px;height:27px;display:flex;align-items:center;overflow:hidden;}
   .clancy-fishrow .cfr-name{flex:1;font-size:13.5px;font-weight:700;color:var(--wood-dark);}
   .clancy-fishrow .cfr-rar{font-size:10.5px;font-weight:800;text-transform:uppercase;}
+  .clancy-fishrow.in-season{border-color:#2aa890;background:#e2f3ef;box-shadow:0 0 0 1px rgba(42,168,144,.35);}
+  .clancy-fishrow .cfr-season{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#2aa890;color:#fff;font-size:9px;font-weight:800;letter-spacing:.4px;vertical-align:1px;text-transform:uppercase;}
   .proj-card{border:1px solid var(--wood);border-radius:15px;background:var(--cream);padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(6,20,30,.05);}
   .proj-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
   .proj-name{font-size:14.5px;font-weight:900;color:var(--wood-dark);}
@@ -443,7 +445,8 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .proj-part-zone{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--accent);width:74px;}
   .proj-part-name{flex:1;font-size:12.5px;font-weight:700;color:var(--wood-dark);}
   .proj-part-tick{font-size:13px;font-weight:900;color:#1f9d57;}
-  .coin-s{width:15px;height:15px;background:radial-gradient(circle at 35% 30%,#ffe08a,#e0a93c 70%);border-radius:50%;border:1.5px solid #c4882a;display:inline-block;}
+  .coin-s{width:15px;height:15px;background:radial-gradient(circle at 35% 30%,#ffe08a,#e0a93c 70%);border-radius:50%;border:1.5px solid #c4882a;display:inline-block;position:relative;container-type:size;box-sizing:border-box;}
+  .coin-s::after{content:'g';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:#8a5a14;font-size:9px;font-size:max(7px,78cqh);line-height:1;padding-bottom:12%;box-sizing:border-box;pointer-events:none;}
   /* Freshwater cash: a folded green note, so a glance at the HUD tells you which
      world's wallet you're looking at without reading the number. */
   /* Green Ice: the Greenland Shark's season dial, a shard of glacial ice. */
@@ -1299,7 +1302,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.3</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.4</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -6069,6 +6072,10 @@ function applyV85Pricing(){
   [TACKLE, LEADERS, RODS, REELS, BRAIDS, BOATS, ITEMS, SETS].forEach(function(arr){
     arr.forEach(function(it){ if(it.cost&&!it.fixedCost)it.cost=Math.round(it.cost*1.2); });
   });
+  // V9.9.4: freshwater tackle-box prices, applied last so the cut is exact:
+  // lures half price, bait 20% off.
+  LURES.forEach(function(l){ if(l.world==='fresh'&&l.cost>0)l.cost=Math.max(5,Math.round(l.cost*0.5/5)*5); });
+  BAIT.forEach(function(b){ if(b.world==='fresh'&&b.cost>0)b.cost=Math.max(5,Math.round(b.cost*0.8/5)*5); });
 }
 
 // zones + structures (760x560 space). tier 1 near .. 3 far (better)
@@ -17481,7 +17488,8 @@ function poolNow(){
     // sits in (the Mermaid set could reach it with no tournament running at all).
     const _seasonFree=(typeof isBounty==='function'&&isBounty())
                     ||(typeof mermaidOn==='function'&&mermaidOn())
-                    ||!!(activeTournament&&isFresh());
+                    ||!!(activeTournament&&isFresh())
+                    ||(typeof isBloodMoon==='function'&&isBloodMoon());   // V9.9.4: anything goes
     if(!_seasonFree)w*=(f.season.includes('all')||f.season.includes(season))?1:0.18;
     // Bounty: heavily favour the species CURRENTLY on the list so it bites without
     // endless waiting. The boost also cancels the rarity penalty above, so an epic
@@ -17492,7 +17500,7 @@ function poolNow(){
       if(_bt&&f.id===_bt.id)w*=3.5*({common:1,uncommon:1,rare:1.5,epic:9,legendary:26}[f.rarity]||1);
     }
     // time
-    if(f.time.includes('all'))w*=1; else if(f.time.includes(ph))w*=1.8; else w*=0.5;
+    if(f.time.includes('all')||isBloodMoon())w*=1; else if(f.time.includes(ph))w*=1.8; else w*=0.5;
     // on-structure / matching-bait fish get an extra nudge over the baseline gate
     if(st&&f.structure.includes(stAlias))w*=1.6;
     // a roamer that wandered onto the wrong spot is a rare surprise, not the norm
@@ -18591,7 +18599,7 @@ function land(f, w, perfect, bullseye){
   setStatus('Landed a '+f.name+', '+fmtLb(w)+' lb, '+fishLenIn(f, w)+'.');
   if(f.rarity==='ultra'){toast('UNBELIEVABLE. Ultra Legendary catch!','#ff3df0');grantUltraReward(f);}
   // After surf is unlocked, jacks & amberjacks are kept as the only surf bait.
-  if(S.surfUnlocked&&(f.id==='jack'||f.id==='amberjack')){S.surfBait=(S.surfBait||0)+1;setTimeout(function(){toast('Kept as surf bait (x'+S.surfBait+').','#2aa890');},950);}
+  if(S.surfUnlocked&&(f.id==='jack'||f.id==='amberjack')){const _sb=f.id==='amberjack'?5:1;S.surfBait=(S.surfBait||0)+_sb;setTimeout(function(){toast((_sb>1?'Cut into '+_sb+' surf baits':'Kept as surf bait')+' (x'+S.surfBait+').','#2aa890');},950);}
   showCatch(f, w,{isNew, perfect, bullseye, trophy, pb:pb&&!isNew, xp, gold, rubies:rubyReward, fly:_flyBonus, heater:_heatCash});
   updateRigBar();refreshMenu();queueSave();
   checkAchievements();
@@ -18653,10 +18661,13 @@ const COIN_SURF_MULT=3.4;
 const COIN_SIZE_LO=0.55, COIN_SIZE_HI=1.70;
 // V9.9.3: every freshwater fish pays 20% more cash, on top of the zone curve.
 const FRESH_CASH_MULT=1.2;
+// V9.9.4: and a per-region bump on top: Midwest +10%, Southern +20%,
+// Northern +30%, Mountains +40%.
+const FRESH_REGION_CASH={3:1.1, 4:1.2, 5:1.3, 6:1.4};
 function catchCoinValue(f, w){
   if(!f.gold)return 0;                       // ruby species: never pays coin
   const base=COIN_BY_RARITY[f.rarity]||COIN_BY_RARITY.common;
-  const zm=(f.surf?COIN_SURF_MULT:(COIN_ZONE_MULT[f.zone]||1))*(!f.surf&&worldOf(f.zone)==='fresh'?FRESH_CASH_MULT:1);
+  const zm=(f.surf?COIN_SURF_MULT:(COIN_ZONE_MULT[f.zone]||1))*(!f.surf&&worldOf(f.zone)==='fresh'?FRESH_CASH_MULT*(FRESH_REGION_CASH[f.zone]||1):1);
   const a=(f.size&&f.size[0])||0, b=(f.size&&f.size[1])||0;
   // rollWeight can return above size[1] on its 1% record roll, so clamp exactly
   // the way lineNeededFor and fightStrength do.
@@ -19328,7 +19339,10 @@ function prereqLocked(kind, item){
   const idx=ladder.indexOf(item);
   if(idx<=0)return null;
   const prev=ladder[idx-1];
-  if(owned.includes(prev.id))return null;
+  // V9.9.4: the free starters (Dock & Shore, Canoe, Cane Pole...) are handed
+  // out by the region loadout and never land in the owned list, so the next
+  // rung said "Need Dock & Shore" while it sat there equipped.
+  if(owned.includes(prev.id)||prev.cost===0||gearGet(kind)===prev.id)return null;
   return prev.name;
 }
 // Small coin matching the HUD gold pill, for shop price buttons.
@@ -19955,9 +19969,10 @@ function clancyBaits(f){
   }).map(function(bid){const b=BAIT.find(function(x){return x.id===bid;});return b?b.name:bid;});
 }
 function _clancyHead(){return '<div class="clancy-head"><span class="clancy-head-face">'+CLANCY_SVG+'</span><span class="clancy-head-name">Captain Clancy</span></div>';}
+function clancyInSeason(f){return isBloodMoon()||f.season.includes('all')||f.season.includes(seasonNow());}
 function openClancyInfo(){
   if(activeTournament&&!(activeTournament.def&&activeTournament.def.coop)){toast('Clancy only helps out in the open water, not mid match.','#b58b53');return;}
-  const fish=clancyFishAtLastCast();
+  let fish=clancyFishAtLastCast();
   const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
   let body;
   if(!fish){
@@ -19966,9 +19981,13 @@ function openClancyInfo(){
     body='<div class="clancy-tip">Not much holds on that spot. Work some <b>structure</b>, docks, oyster bars, reefs, wrecks, and tap me again.</div>';
   }else{
     const where=(S.lastCastStruct==='open')?'open water':(FISH_STRUCT_LABEL[structKindAlias(S.lastCastStruct)]||structLabel(S.lastCastStruct));
-    body='<div class="clancy-tip">At the <b>'+where+'</b> ye last fished, these bite. Tap one and I\'ll tell ye what they want:</div>'
+    // V9.9.4: in-season fish first, and lit up, so the list answers "what
+    // should I go for right now?" at a glance.
+    fish=fish.slice().sort(function(a,b){return clancyInSeason(b)-clancyInSeason(a);});
+    body='<div class="clancy-tip">At the <b>'+where+'</b> ye last fished, these bite. The ones <b style="color:#2aa890">in season</b> are lit up. Tap one and I\'ll tell ye what they want:</div>'
       +'<div class="clancy-fishlist">'+fish.map(function(f){
-        return '<button class="clancy-fishrow" onclick="clancyFishDetail(\''+f.id+'\')"><span class="cfr-art">'+buildFishArt(f.id,38)+'</span><span class="cfr-name">'+f.name+'</span><span class="cfr-rar" style="color:'+RARITY_COLORS[f.rarity]+'">'+(RAR_LBL[f.rarity]||f.rarity)+'</span></button>';
+        const ins=clancyInSeason(f);
+        return '<button class="clancy-fishrow'+(ins?' in-season':'')+'" onclick="clancyFishDetail(\''+f.id+'\')"><span class="cfr-art">'+buildFishArt(f.id,38)+'</span><span class="cfr-name">'+f.name+(ins?'<span class="cfr-season">In season</span>':'')+'</span><span class="cfr-rar" style="color:'+RARITY_COLORS[f.rarity]+'">'+(RAR_LBL[f.rarity]||f.rarity)+'</span></button>';
       }).join('')+'</div>';
   }
   modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'+_clancyHead()+body
@@ -19998,12 +20017,13 @@ function clancyFishDetail(id){
   // Season, time, leader and line all gate the bite or the landing, and none of
   // them were mentioned. A player throwing the right bait at the wrong season
   // was being told they had it right.
-  const inSeason=f.season.includes('all')||f.season.includes(seasonNow());
-  const seasonTxt=f.season.includes('all')?'Year-round'
+  const _bm=isBloodMoon();
+  const inSeason=_bm||f.season.includes('all')||f.season.includes(seasonNow());
+  const seasonTxt=_bm&&!f.season.includes('all')?'Any season under the Blood Moon':f.season.includes('all')?'Year-round'
     :f.season.map(function(s){return SEASON_LABEL[s]||s;}).join(', ')+(inSeason?' (in season now)':' (out of season, bites are rare)');
   const ph=phaseOf(hourNow());
-  const timeOK=f.time.includes('all')||f.time.includes(ph);
-  const timeTxt=f.time.includes('all')?'Any time'
+  const timeOK=_bm||f.time.includes('all')||f.time.includes(ph);
+  const timeTxt=_bm&&!f.time.includes('all')?'Any time under the Blood Moon':f.time.includes('all')?'Any time'
     :f.time.map(function(x){return x.charAt(0).toUpperCase()+x.slice(1);}).join(', ')+(timeOK?' (good right now)':' (wrong window, they’re slow)');
   const leaderTxt=f.leader==='wire'?'Wire: it’ll bite clean through anything else'
     :f.leader==='fluoro'?'Fluorocarbon: line-shy, it spooks off heavy leader'
