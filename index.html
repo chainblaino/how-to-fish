@@ -4,14 +4,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>/* In the iOS/Android app, drop the website's framed card and fill the screen. */
+<script>/* In the iOS/Android app, drop the website's framed card and fill the screen,
+   and show a loading screen with a progress bar until the player is in. */
+window.TTBoot={step:function(){},done:function(){}};
 try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){
   document.documentElement.classList.add('native-app');
-  /* The sunset splash stays up until the page has loaded, then fades out.
-     The timer is a fallback in case a slow network holds up the load event. */
   var _ttSplashDone=false,_ttHideSplash=function(){if(_ttSplashDone)return;_ttSplashDone=true;try{var sp=Capacitor.Plugins&&Capacitor.Plugins.SplashScreen;if(sp)sp.hide();}catch(e){}};
-  window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(_ttHideSplash);});});
-  setTimeout(_ttHideSplash,10000);
+  setTimeout(_ttHideSplash,10000);   /* never leave the native splash up forever */
+  /* LOADING SCREEN. It shows the same art as the native launch screen, so the
+     hand-off is invisible, plus a bar that advances as each real step lands:
+     page loaded -> account checked -> profile -> save -> world built. Between
+     steps it creeps toward the next mark so it never looks frozen. It is built
+     here, in <head>, because the Firebase scripts below block the parser and
+     the bar must be on screen while they download. */
+  (function(){
+    var ipad=Math.min(window.innerWidth,window.innerHeight)>=700;
+    var el=document.createElement('div');el.id='tt-boot';
+    el.style.cssText='position:fixed;inset:0;z-index:100000;background:#fdf3e8 url(launch/'+(ipad?'splash-ipad':'splash-iphone')+'.png) center/cover no-repeat;transition:opacity .35s ease;';
+    el.innerHTML='<div id="tt-boot-ui" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 54px);width:min(68vw,300px);opacity:0;transition:opacity .3s;font-family:Fredoka,Nunito,system-ui,sans-serif;">'
+      +'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;color:#fff;font-size:13.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,40,55,.6);"><span id="tt-boot-msg">Loading the game</span><span id="tt-boot-pct">0%</span></div>'
+      +'<div style="height:9px;border-radius:99px;background:rgba(255,255,255,.28);box-shadow:inset 0 1px 2px rgba(0,30,40,.35);overflow:hidden;">'
+      +'<div id="tt-boot-fill" style="height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffc35a,#ea9440);box-shadow:0 0 8px rgba(255,190,90,.7);"></div></div></div>';
+    document.documentElement.appendChild(el);
+    /* Hide the native splash once this screen has painted the same picture. */
+    var art=new Image();art.onload=function(){requestAnimationFrame(function(){requestAnimationFrame(_ttHideSplash);});};
+    art.onerror=_ttHideSplash;art.src='launch/'+(ipad?'splash-ipad':'splash-iphone')+'.png';
+    var MARKS={page:40,auth:55,profile:70,save:90}, MSG={page:'Checking your account',auth:'Loading your save',profile:'Loading your save',save:'Setting out on the water'};
+    var ORDER=['start','page','auth','profile','save'], at='start', p=0, cap=36, finished=false;
+    function paint(){var f=document.getElementById('tt-boot-fill'),t=document.getElementById('tt-boot-pct');if(f)f.style.width=p.toFixed(1)+'%';if(t)t.textContent=Math.round(p)+'%';}
+    var tick=setInterval(function(){if(p<cap){p+=Math.max(.15,(cap-p)*.05);if(p>cap)p=cap;paint();}},90);
+    setTimeout(function(){var u=document.getElementById('tt-boot-ui');if(u)u.style.opacity='1';},250);
+    window.TTBoot={
+      step:function(name){
+        if(finished||!(name in MARKS)||ORDER.indexOf(name)<=ORDER.indexOf(at))return;
+        at=name;p=Math.max(p,MARKS[name]);
+        var nx=ORDER[ORDER.indexOf(name)+1];cap=nx?MARKS[nx]-3:97;
+        var m=document.getElementById('tt-boot-msg');if(m)m.textContent=MSG[name];paint();
+      },
+      done:function(){
+        if(finished)return;finished=true;clearInterval(tick);p=100;paint();
+        setTimeout(function(){_ttHideSplash();el.style.opacity='0';setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},400);},280);
+      }
+    };
+    /* Once the page is in, ask Firebase who this is. No account: the login
+       screen is ready, so we are done. An account: afterAuth reports the
+       profile and save steps and calls done() when the world is built. */
+    window.addEventListener('load',function(){
+      TTBoot.step('page');
+      if(typeof fbAuth==='undefined'||!fbAuth){TTBoot.done();return;}
+      var off=fbAuth.onAuthStateChanged(function(u){try{off();}catch(e){}if(u)TTBoot.step('auth');else TTBoot.done();});
+    });
+    setTimeout(function(){TTBoot.done();},25000);   /* never trap a player on the loading screen */
+  })();
 }}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -635,6 +679,18 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .shop-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px;}
   .shop-tab{padding:6px 13px;border:none;border-radius:20px;background:var(--parchment);font-size:12px;font-weight:700;color:var(--text-soft);cursor:pointer;}
   .shop-tab.active{background:var(--sea);color:#fff;}
+  /* Shop folders: a 3x2 grid of icon tiles (the class is shared, so scope by id). */
+  #shop-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;}
+  #shop-tabs .shop-tab{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border-radius:12px;font-size:12.5px;border:1.5px solid transparent;}
+  #shop-tabs .st-ic{display:inline-flex;align-items:center;color:var(--accent-dark);}
+  #shop-tabs .shop-tab.active .st-ic{color:#fff;}
+  #shop-tabs .shop-tab.ruby{border-color:rgba(214,31,58,.28);color:#b3273d;}
+  #shop-tabs .shop-tab.ruby.active{background:#d61f3a;border-color:#d61f3a;color:#fff;}
+  #shop-tabs .shop-tab.ruby.active .gem-s{background:linear-gradient(135deg,#fff,#ffd3da);border-color:#fff;box-shadow:none;}
+  /* Second level (Rods/Reels/Line, Items/Sets, lure zones): a segmented bar. */
+  .shop-seg{display:flex;gap:3px;padding:3px;margin:0 0 11px;background:var(--parchment);border:1px solid var(--wood);border-radius:11px;}
+  .shop-seg-btn{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 4px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--text-soft);cursor:pointer;text-align:center;touch-action:manipulation;}
+  .shop-seg-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(37,49,58,.16);}
   .shop-intro{font-size:11.5px;color:var(--text-soft);line-height:1.5;margin:-3px 0 10px;}
   .shop-item{display:flex;align-items:center;gap:9px;background:var(--parchment);border:1px solid transparent;border-radius:14px;padding:9px 11px;margin-bottom:7px;cursor:pointer;}
   .shop-item:hover{background:#efe4cf;}
@@ -1602,6 +1658,7 @@ async function afterAuth(user, isNew){
   // first catch: a friend browsing the shop is still online.
   if(typeof startPresence==='function')startPresence();
   try{const doc=await fbDb.collection("users").doc(user.uid).get();
+    TTBoot.step('profile');
     const profile=doc.data()||{};
     fbUsername=profile.username||"Angler";
     const tutDone=profile.tutorialDone;
@@ -1626,12 +1683,14 @@ async function afterAuth(user, isNew){
     if(!isNew){
       let ok=false;
       for(let i=0;i<4&&!ok;i++){ok=await loadCloudSave(user.uid);if(!ok)await new Promise(function(r){setTimeout(r,700);});}
+      TTBoot.step('save');
       ensureRig();initStructures();clearSightFish();initWorld('center',true);
       updateRigBar();updateDriveUI();updateCosmeticHUD();updateZonePill();refreshMenu();
     }
     if(isNew){cloudReady=true;cloudBaseScore=progressScore(S);showGenderSelect();}
     else if(tutDone===false){showTutorial();}
   }catch(e){document.getElementById("auth-overlay").style.display="none";}
+  TTBoot.done();     // the player is in: lift the loading screen
   startArtLoads();   // signed in and the save is loaded: now the pictures
 }
 let _selectedGender='';
@@ -19190,8 +19249,8 @@ let lureSubTab=0; // lures shop region tab (0 inshore / 1 nearshore / 2 offshore
 // method), and Special (items/sets) each show a second row of sub-tabs.
 let shopSub={combo:'rods',tackle:'cork',special:'items'};
 function shopSubChips(opts, sel, parent){
-  return '<div class="shop-tabs" style="margin:-2px 0 10px;">'+opts.map(function(o){
-    return '<div class="shop-tab '+(sel===o[0]?'active':'')+'" style="font-size:11.5px;" data-ssub="'+parent+'" data-sval="'+o[0]+'">'+o[1]+'</div>';
+  return '<div class="shop-seg">'+opts.map(function(o){
+    return '<div class="shop-seg-btn'+(sel===o[0]?' active':'')+'" data-ssub="'+parent+'" data-sval="'+o[0]+'">'+o[1]+'</div>';
   }).join('')+'</div>';
 }
 function renderShop(){return withLobbyShopZone(_renderShopNow);}
@@ -19214,8 +19273,11 @@ function _renderShopNow(){
         +'<span class="sr-sub">'+zn.sub+' · region-locked gear</span>';
     } else rb.style.display='none';
   }
-  const tabs=[['boats','Boats'],['combo','Fishing Combo'],['tackle','Tackle'],['bait','Bait'],['lures','Lures'],['special',svgIcon('shades-mask',13)+' Special']];
-  document.getElementById('shop-tabs').innerHTML=tabs.map(t=>'<div class="shop-tab '+(shopTab===t[0]?'active':'')+'" data-stab="'+t[0]+'">'+t[1]+'</div>').join('');
+  // Six folders in a 3x2 grid so every one fits on a phone without sideways
+  // scrolling. Special is the ruby store, so it wears the ruby.
+  const tabs=[['boats',svgIcon('boat-kayak',16),'Boats'],['combo',svgIcon('fishing',16),'Combo'],['tackle',svgIcon('tackle-hook',16),'Tackle'],
+              ['bait',svgIcon('bait-shrimp',16),'Bait'],['lures',svgIcon('tackle-lure',16),'Lures'],['special','<span class="gem-s"></span>','Special']];
+  document.getElementById('shop-tabs').innerHTML=tabs.map(t=>'<div class="shop-tab'+(t[0]==='special'?' ruby':'')+(shopTab===t[0]?' active':'')+'" data-stab="'+t[0]+'"><span class="st-ic">'+t[1]+'</span>'+t[2]+'</div>').join('');
   // Resolve the leaf category being shown, plus any sub-tab chip row.
   let leaf=shopTab, subHtml='';
   if(shopTab==='combo'){
@@ -19225,7 +19287,7 @@ function _renderShopNow(){
     subHtml=shopSubChips([['rods','Rods'],['reels','Reels'],['braid',isFresh()?'Line':'Braid']],leaf,'combo');
   } else if(shopTab==='special'){
     if(!shopSub.special)shopSub.special='items';leaf=shopSub.special;
-    subHtml=shopSubChips([['items','Items'],['sets','Sets'],['rubies','Get Rubies']],leaf,'special');
+    subHtml=shopSubChips([['items','Items'],['sets','Sets'],['rubies','<span class="gem-s" style="width:10px;height:10px;margin-right:5px;"></span>Get Rubies']],leaf,'special');
   } else if(shopTab==='tackle'){
     leaf='tackle';
     // Only the categories the CURRENT world's methods actually use, so a lake
@@ -19276,7 +19338,7 @@ function _renderShopNow(){
     // out of the shop.
     const _lz=isFresh()?[S.zone|0]:worldZones();
     if(_lz.indexOf(lureSubTab)<0)lureSubTab=_lz[0];
-    html=(_lz.length>1?'<div style="display:flex;gap:6px;margin-bottom:11px;flex-wrap:wrap;">'+_lz.map(function(z){return '<div class="shop-tab '+(lureSubTab===z?'active':'')+'" style="font-size:11.5px;" data-lcat="'+z+'">'+ZONE_LBL[z]+'</div>';}).join('')+'</div>':'')
+    html=(_lz.length>1?'<div class="shop-seg">'+_lz.map(function(z){return '<div class="shop-seg-btn'+(lureSubTab===z?' active':'')+'" data-lcat="'+z+'">'+ZONE_LBL[z]+'</div>';}).join('')+'</div>':'')
       +'<div style="font-size:11px;color:var(--text-soft);margin:-4px 0 9px;">'+ZONE_LBL[lureSubTab]+' lures only work in the '+ZONE_LBL[lureSubTab].toLowerCase()+(isFresh()?' region.':' zone.')+'</div>';
     html+=LURES.filter(function(l){return l.zone===lureSubTab;}).map(function(l){
       const q=S.lureInv[l.id]||0;

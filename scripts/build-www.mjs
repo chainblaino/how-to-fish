@@ -33,4 +33,11 @@ for (const item of SHIP) {
     filter: (p) => !p.endsWith('.DS_Store'),
   });
 }
-console.log('build-www: copied ' + SHIP.length + ' items into www/');
+// The in-app loading screen shows the same art as the native launch screen,
+// so the hand-off is seamless. One copy lives in the iOS asset catalog.
+const splash = join(root, 'ios/App/App/Assets.xcassets/Splash.imageset');
+mkdirSync(join(out, 'launch'));
+for (const f of ['splash-iphone.png', 'splash-ipad.png']) {
+  cpSync(join(splash, f), join(out, 'launch', f));
+}
+console.log('build-www: copied ' + SHIP.length + ' items and the launch art into www/');
