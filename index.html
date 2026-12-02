@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.1</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -1088,6 +1088,10 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 .sdew-meter-wrap{width:24px;height:280px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;position:relative;}
 .sdew-meter-fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,#2aa890,#e0a93c 70%);border-radius:10px;transition:height .04s;}
 .sdew-meter-fill.danger{background:linear-gradient(0deg,#c03030,#e05050);}
+.sdew-ready{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;z-index:2;background:rgba(5,12,22,.45);border-radius:10px;}
+.sdew-ready.show{display:flex;}
+.sdew-ready b{font-family:'Fredoka';font-size:40px;font-weight:700;color:#e0a93c;line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.6);}
+.sdew-ready span{font-size:9px;font-weight:800;letter-spacing:.6px;color:#fff;margin-top:4px;text-transform:uppercase;text-align:center;line-height:1.2;}
 .sdew-hint{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:.5px;text-align:center;text-transform:uppercase;}
 .sdew-btn{padding:18px 48px;border-radius:14px;border:2px solid var(--accent);background:var(--accent);color:#fff;font-size:20px;font-weight:900;font-family:'Fredoka';cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;box-shadow:0 5px 0 var(--accent-dark);}
 .sdew-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accent-dark);}
@@ -1295,7 +1299,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.1</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.3</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -1356,6 +1360,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
     <div class="sdew-track" id="sdew-track">
       <div class="sdew-bar" id="sdew-bar"></div>
       <div class="sdew-fish-icon" id="sdew-fish-icon"></div>
+      <div class="sdew-ready" id="sdew-ready"><b id="sdew-ready-n">3</b><span>Get ready</span></div>
     </div>
     <div class="sdew-meter-wrap"><div class="sdew-meter-fill" id="sdew-meter-fill" style="height:30%"></div></div>
   </div>
@@ -1902,7 +1907,7 @@ function buildTutSteps(){
     {say:"Now, there's <b>two worlds</b> to fish. See the <b>Travel to Freshwater</b> button up in the <b>top left</b>? Tap it to swap between the <b>saltwater</b> and the <b>freshwater</b>, and tap it again to come home. The freshwater opens at <b>Level 3</b>.",btn:"Two worlds!",point:['#world-pill']},
     {say:"Each world keeps its own coin. <b>GOLD</b> is the saltwater wallet and <b>CASH</b> is the freshwater one, and they never convert, so earn each where ye spend it. Gear's the same: saltwater tackle stays in the salt, freshwater tackle in the fresh. <b>RUBIES</b> are the rare stuff that works everywhere: win them in tournaments and challenges for gear sets, abilities and special items.",btn:"Makes sense"},
     {say:"One more thing to keep an eye on: <b>Projects</b>. Open the menu <b>☰</b> and tap <b>Projects</b>.",hint:"Open ☰ → Projects",await:'projects',point:_tutMenuPoint('projects')},
-    {say:"Every project is built from <b>parts</b>, one from each region. Every cast has a <b>1% chance</b> to reel up the part for that region, so fish all over. Finish the <b>Surf Drone</b> for faster surf fishing, the <b>Ruby Submarine</b> for free rubies every day, or the <b>Ice Shanty Heater</b> to earn more on the ice. Yer <b>pets</b> and <b>crowns</b> live in here too.",btn:"Got it",onBtn:function(){closeMenu();}},
+    {say:"Every project is built from <b>parts</b>, one from each region. Every cast has a <b>1% chance</b> to reel up the part for that region, so fish all over. Finish the <b>Surf Drone</b> for faster surf fishing, the <b>Ruby Submarine</b> for free rubies every day, or the <b>Ice Shanty Heater</b> to earn more on the ice. Yer <b>pets</b> live in here too.",btn:"Got it",onBtn:function(){closeMenu();}},
     {say:"Now listen close. Every so often a <b>LEGEND</b> hits, they don't use the hookset. It's a tug o' war: <b>HOLD the REEL</b> to keep her in the green bar till the meter fills. Let me give ye a free practice run, no reward, just the feel of it.",btn:"Bring it on"},
     {say:"Here she comes, a giant <b>"+legName+"</b>! <b>Hold REEL</b> to rise, release to sink. Keep her in the green and fill that bar!",hint:"Hold REEL, keep it in the green",await:'trialwin',onEnter:function(){tutStartTrial();}},
     {say:"YES!! Ye tamed a legend! Ye're ready for the salt now, angler.",btn:"One last thing"},
@@ -2247,8 +2252,60 @@ function renderProjectsPanel(){
       +'<div class="proj-blurb">'+proj.blurb+'</div>'
       +'<div class="proj-parts">'+parts+'</div></div>';
   }).join('');
+  html+=renderUltraItems();
   html+=renderEquipSections();
   host.innerHTML=html;
+}
+// V9.9.3: every Ultra Legendary reward lives in one place, Projects ->
+// Ultralegendary items, instead of being scattered across the shop's Boats,
+// Combo and Tackle tabs (where they could never be bought anyway).
+function ultraItems(){
+  const fishName=function(id){const f=FISH.find(function(x){return x.id===id;});return f?f.name:'an Ultra Legendary';};
+  return [
+    {fish:'sawfish', name:'Chainsaw Rod', icon:'fishing', own:(S.ownedRods||[]).indexOf('chainsaw')>=0,
+      blurb:'Bluewater power, plus a SLOW-MO button in every fight.', kind:'rod', id:'chainsaw'},
+    {fish:'blackmarlin', name:'Black Marlin Speedboat', icon:'boat-sport', own:(S.ownedBoats||[]).indexOf('marlinboat')>=0,
+      blurb:'The fastest boat in the game, with a built-in fish finder.', kind:'boat', id:'marlinboat'},
+    {fish:'greatwhite', name:'Great White Tooth Hook', icon:'tackle-circle', own:!!S.toothHook,
+      blurb:'Never breaks. Rides on every jig and live-bait hook rig.', note:'Always on'},
+    {fish:'greenlandshark', name:'Green Ice', icon:'season-winter', own:!!S.greenIce,
+      blurb:'Never runs out. Set the season from the Conditions pill.', note:'Always on'},
+    {fish:'alabamasturgeon', name:'Sturgeon Eggs', icon:'bait-shrimp', own:!!S.sturgeonEggs,
+      blurb:'Endless bait that catches anything, with a 25% legendary roll.', note:'In your Bait slot'},
+    {fish:'cagoldentrout', name:'Golden Trout companion', icon:'fish', own:!!S.goldenPet,
+      blurb:'Rubies on every catch for 10 minutes, then a 12 hour rest.', note:'Equip in Companions'}
+  ].map(function(it){it.fishName=fishName(it.fish);return it;});
+}
+function renderUltraItems(){
+  const items=ultraItems(), got=items.filter(function(i){return i.own;}).length;
+  let h='<div style="display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 4px;">'
+    +'<span style="font-size:13px;font-weight:800;color:var(--wood-dark);">Ultralegendary items</span>'
+    +'<span style="font-size:11px;font-weight:800;color:#c21fb0;">'+got+' / '+items.length+'</span></div>'
+    +'<div style="font-size:11px;color:var(--text-soft);margin-bottom:9px;line-height:1.5;">Signature gear that can\u2019t be bought. Land the Ultra Legendary to earn it.</div>';
+  h+=items.map(function(it){
+    const ic='<span style="width:34px;height:28px;display:flex;align-items:center;justify-content:center;flex:none;'+(it.own?'':'opacity:.5;')+'">'
+      +(it.own?'<span class="ultra-glint">'+svgIcon(it.icon,22)+'</span>':svgIcon('lock',16))+'</span>';
+    let act;
+    if(!it.own)act='';
+    else if(it.kind){
+      const eq=!isFresh()&&gearGet(it.kind)===it.id;
+      act='<span style="font-size:11px;font-weight:800;color:'+(eq?'var(--grass-dark)':'var(--accent)')+';">'+(eq?'Equipped':(isFresh()?'Saltwater':'Equip'))+'</span>';
+    } else act='<span style="font-size:11px;font-weight:800;color:var(--grass-dark);">'+it.note+'</span>';
+    const click=it.own&&it.kind?' onclick="equipUltraItem(\''+it.kind+'\',\''+it.id+'\')"':'';
+    return '<div class="proj-equip" style="'+_equipCardCss(it.own&&it.kind&&!isFresh()&&gearGet(it.kind)===it.id)+(it.own?'':'opacity:.62;cursor:default;')+(it.own&&!it.kind?'cursor:default;':'')+'"'+click+'>'
+      +ic+'<span style="flex:1;min-width:0;"><b style="font-size:13px;">'+it.name+'</b><div style="font-size:10.5px;color:var(--text-soft);">'+it.blurb+'</div>'
+      +(it.own?'':'<div style="font-size:10.5px;font-weight:800;color:#c21fb0;margin-top:2px;">Catch a '+it.fishName+'</div>')+'</span>'+act+'</div>';
+  }).join('');
+  return h;
+}
+function equipUltraItem(kind, id){
+  if(isFresh()){toast('That\u2019s saltwater gear. Equip it when you\u2019re back on the salt.','#b58b53');return;}
+  if(mpActive&&mpActive()||activeTournament){toast('Change gear after the match.','#b58b53');return;}
+  const own=kind==='rod'?(S.ownedRods||[]).indexOf(id)>=0:(S.ownedBoats||[]).indexOf(id)>=0;
+  if(!own)return;
+  gearSet(kind, id);
+  updateRigBar();queueSave();renderProjectsPanel();
+  toast('Equipped '+(kind==='rod'?'Chainsaw Rod':'Black Marlin Speedboat')+'.','#2aa890');
 }
 // Companions (pets) + Crowns live here now. One pet and one crown equip at a time.
 function _equipCardCss(eq){return 'display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:7px;border-radius:11px;border:2px solid '+(eq?'var(--grass)':'#e7dcc7')+';background:'+(eq?'#e2f3ef':'var(--parchment)')+';cursor:pointer;';}
@@ -2301,6 +2358,7 @@ function renderEquipSections(){
     }).join('');
   }
   // ---- Crowns ----
+  if(!CROWNS_ON)return petHtml;
   if(!S.ownedCrowns)S.ownedCrowns=[];
   let crownHtml=head('Crowns','Won from GOAT achievements. Wear one at a time.');
   const owned=(S.ownedCrowns||[]).map(function(cid){return CROWNS.find(function(c){return c.id===cid;});}).filter(Boolean);
@@ -8334,6 +8392,10 @@ const TIER_INFO={
 };
 // Short reward label ("+2000g" / "+15 rubies") for a tier.
 function tierRewardLabel(tier){return tier.ruby?('+'+tier.ruby+' rubies'):('+'+(tier.gold||0)+'g');}
+// V9.9.3: crowns are switched off for now. GOAT achievements still record the
+// crown in S.ownedCrowns so nobody loses one, but nothing shows or draws it.
+// Flip this back to true to bring them back as they were.
+const CROWNS_ON=false;
 const CROWNS=[
   {id:'crown_gold',name:'Golden Crown',band:'#e0a93c',gem:'#c93030',jewel:'#fff8b4'},
   {id:'crown_emerald',name:'Emerald Crown',band:'#3a3530',gem:'#2aa890',jewel:'#a8e4c8'},
@@ -8381,7 +8443,7 @@ function showAchievementCard(a, tier){
   const card=document.getElementById('ach-card');
   const inner=document.getElementById('ach-inner');
   if(!card||!inner){toast(a.name+' unlocked! '+tierRewardLabel(tier),tier.color);return;}
-  const crown=a.crownId?CROWNS.find(c=>c.id===a.crownId):null;
+  const crown=CROWNS_ON&&a.crownId?CROWNS.find(c=>c.id===a.crownId):null;
   inner.innerHTML='<div class="ach-tier" style="color:'+tier.color+';border-color:'+tier.color+'">'+tier.label+'</div>'
     +'<div class="ach-title">'+a.name+'</div>'
     +'<div class="ach-desc">'+a.desc+'</div>'
@@ -10606,7 +10668,7 @@ function publishMyPosition(force){
   // no nested field paths, and no contention with the other anglers.
   ref.set({posKey:tourn.posKey, uid:fbUser.uid,
     wx:Math.round(boat.wx),wy:Math.round(boat.wy),heading:+boat.heading.toFixed(2),boat:S.boat, name:fbUsername, zone:S.zone,
-    cos:{hat:S.cosmetic.hat, shirt:S.cosmetic.shirt, shades:S.cosmetic.shades, crown:S.cosmetic.crown||'none'},set:equippedSetId()||null,
+    cos:{hat:S.cosmetic.hat, shirt:S.cosmetic.shirt, shades:S.cosmetic.shades, crown:CROWNS_ON?(S.cosmetic.crown||'none'):'none'},set:equippedSetId()||null,
     rod:S.rod, reel:S.reel, gen:S.gender||'male',skin:S.skinTone||'medlight',
     best:(activeTournament?(activeTournament.biggestWeight||0):0),bestNm:(activeTournament?(activeTournament.biggestName||''):''),
     sp:(activeTournament&&(isBounty()||activeTournament.limited))?(activeTournament.speciesCount||0):0,
@@ -14079,6 +14141,7 @@ function drawAnglerHatAndExtras(cx, cy, r){
   drawAnglerCrown(cx, cy, r);
 }
 function drawAnglerCrown(cx, cy, r){
+  if(!CROWNS_ON)return;
   const cid=S.cosmetic&&S.cosmetic.crown;
   if(!cid||cid==='none')return;
   const crown=CROWNS.find(function(c){return c.id===cid;});
@@ -15657,6 +15720,7 @@ function cast(x, y){
   if(placedItems.length&&checkSnagOnCast(x+camera.x, y+camera.y)){return;}
   // Trolling isn't a stationary cast, you drag a line while driving.
   if(m.id==='troll'){setStatus('Trolling works on the move, pull anchor and drive to drag your line.');return;}
+  autoSwapRig();
   const tid=currentTackleId();
   // Out of something: say WHERE to fix it and make the rig bar the button.
   if(!tid){if(clancyFailsafe())return;setStatus('You\u2019re out of '+m.name.toLowerCase()+' tackle. Tap the Tackle slot below to buy more.');flashRigGap();return;}
@@ -17757,6 +17821,10 @@ function sdewDifficultyFor(fish){
   return (0.55+RARITY_ORDER.indexOf(fish.rarity)*0.11)*k; // common .55 .. epic .88
 }
 const SDEW_GRACE_MS=1000; // first 1s: fish moves very slowly, meter fills at half speed
+// V9.9.3: a retry (ad, rubies or the free ultra one) restarts with a 3s "Get
+// ready" countdown instead, so the player isn't dropped straight back in.
+const SDEW_RETRY_GRACE_MS=3000;
+let sdewGraceMs=SDEW_GRACE_MS;
 
 function showLegendaryAlert(fish){
   document.getElementById('leg-fishname').textContent=fish.name;
@@ -17769,7 +17837,8 @@ function showLegendaryAlert(fish){
   },2500);
 }
 
-function startSdewGame(fish){
+function startSdewGame(fish, graceMs){
+  sdewGraceMs=graceMs||SDEW_GRACE_MS;
   _webHookSure=null;   // the target went straight to the fight: the sure hook is spent
   sdewActive=true;sdewHolding=false;
   sdewRound=1;sdewRounds=sdewRoundsFor();
@@ -17808,6 +17877,7 @@ function sdewNextRound(){
   sdewFishCy=sdewBarTop+SDEW_BAR_H/2;
   sdewFishVel=0;
   sdewMeter=30;
+  sdewGraceMs=SDEW_GRACE_MS;
   // A fresh grace window between rounds: a beat to breathe and line back up,
   // rather than being dropped straight into a moving fish at full speed.
   sdewStartTime=performance.now?performance.now():Date.now();
@@ -17824,7 +17894,8 @@ function sdewLoop(){
   const beh=SDEW_BEHAVIORS[hookedFish.id]||SDEW_DEFAULT_BEH;
   // First 2 seconds: grace window. Fish barely moves, meter fills half as fast.
   const now=performance.now?performance.now():Date.now();
-  const grace=(now-sdewStartTime)<SDEW_GRACE_MS;
+  const grace=(now-sdewStartTime)<sdewGraceMs;
+  sdewShowReady(grace&&sdewGraceMs>SDEW_GRACE_MS?Math.ceil((sdewGraceMs-(now-sdewStartTime))/1000):0);
   const fs=frameScale; // run the fight at the same speed regardless of frame rate
   // Bar physics (player control is normal even during grace)
   sdewBarVel+=(sdewHolding?-2.0:1.5)*fs;
@@ -17872,6 +17943,11 @@ function sdewLoop(){
   sdewAnimId=requestAnimationFrame(sdewLoop);
 }
 
+function sdewShowReady(n){
+  const el=document.getElementById('sdew-ready');if(!el)return;
+  el.classList.toggle('show',n>0);
+  if(n>0){const b=document.getElementById('sdew-ready-n');if(b.textContent!==String(n))b.textContent=n;}
+}
 function updateSdewDOM(){
   document.getElementById('sdew-bar').style.top=Math.round(sdewBarTop)+'px';
   document.getElementById('sdew-fish-icon').style.top=Math.round(sdewFishCy-SDEW_FISH_R)+'px';
@@ -17889,7 +17965,7 @@ function useChainsawSlowmo(){
   toast('Slow-mo! Fish at half speed for 3s.','#ff9a2a');
 }
 function endSdewGame(success){
-  sdewActive=false;
+  sdewActive=false;sdewShowReady(0);
   if(typeof AUDIO!=='undefined')AUDIO.crank(false);
   cancelAnimationFrame(sdewAnimId);
   clearTimeout(sdewAlertTimer);
@@ -17964,7 +18040,7 @@ function sdewRetryAd(){
     }
     sdewRetryUsed=true;
     document.getElementById('retry-overlay').classList.remove('show');
-    startSdewGame(f);
+    startSdewGame(f, SDEW_RETRY_GRACE_MS);
   });
 }
 function sdewRetryPay(){
@@ -17980,7 +18056,7 @@ function sdewRetryPay(){
     sdewRetryUsed=true;
   }
   document.getElementById('retry-overlay').classList.remove('show');
-  startSdewGame(f);
+  startSdewGame(f, SDEW_RETRY_GRACE_MS);
 }
 function sdewRetryDecline(){
   document.getElementById('retry-overlay').classList.remove('show');
@@ -18055,10 +18131,33 @@ const TTNative=(function(){
       if(!adLoaded)await loadAd();
       if(!adLoaded){toast('No ad is available right now. Try again in a moment.','#b58b53');return false;}
       adLoaded=false;
-      const r=await A.showRewardVideoAd();
+      // The plugin resolves the moment the reward is EARNED, while the ad is
+      // still on screen (the player may still be on the end card). Hold the
+      // result until the ad is actually dismissed and the game is visible again,
+      // or the retry fight would start, unseen, behind the ad.
+      let closed=false, onClose=null;
+      const gone=new Promise(function(res){onClose=res;});
+      let h=null;
+      try{h=await A.addListener('onRewardedVideoAdDismissed',function(){closed=true;onClose();});}catch(e){}
+      let r;
+      try{r=await A.showRewardVideoAd();}
+      catch(e){if(h&&h.remove)h.remove();loadAd();return false;}
+      if(!closed)await Promise.race([gone,new Promise(function(res){setTimeout(res,120000);})]);
+      if(h&&h.remove)h.remove();
+      await afterVisible();
       loadAd();                         // line up the next one
       return !!r;
     }catch(e){loadAd();return false;}
+  }
+  // Resolves once the page is visible, plus a short beat for the WebView to
+  // repaint after a full-screen ad hands control back.
+  function afterVisible(){
+    return new Promise(function(res){
+      const go=function(){setTimeout(res,350);};
+      if(document.visibilityState!=='hidden')return go();
+      const v=function(){if(document.visibilityState!=='hidden'){document.removeEventListener('visibilitychange',v);go();}};
+      document.addEventListener('visibilitychange',v);
+    });
   }
   function simAd(){
     return new Promise(function(res){
@@ -18423,6 +18522,7 @@ function land(f, w, perfect, bullseye){
       const bsel=gearGet('baitSel');
       if(!baitEndless(bsel)&&!(curBoat().perk==='baitsaver'&&Math.random()<0.12)){S.baitInv[bsel]=Math.max(0,(S.baitInv[bsel]||0)-1);}
     }
+    autoSwapRig();
   }
   S.caught[f.id]=(S.caught[f.id]||0)+1;
   if(typeof activeChallenge!=='undefined'&&activeChallenge)challengeOnCatch(f, w);
@@ -18551,10 +18651,12 @@ const COIN_SURF_MULT=3.4;
 // Size band: a runt is worth 0.55x, a maximum fish 1.70x, a 3.1x spread up from
 // 1.75x, so hunting a big one of a species you already have is worth doing.
 const COIN_SIZE_LO=0.55, COIN_SIZE_HI=1.70;
+// V9.9.3: every freshwater fish pays 20% more cash, on top of the zone curve.
+const FRESH_CASH_MULT=1.2;
 function catchCoinValue(f, w){
   if(!f.gold)return 0;                       // ruby species: never pays coin
   const base=COIN_BY_RARITY[f.rarity]||COIN_BY_RARITY.common;
-  const zm=f.surf?COIN_SURF_MULT:(COIN_ZONE_MULT[f.zone]||1);
+  const zm=(f.surf?COIN_SURF_MULT:(COIN_ZONE_MULT[f.zone]||1))*(!f.surf&&worldOf(f.zone)==='fresh'?FRESH_CASH_MULT:1);
   const a=(f.size&&f.size[0])||0, b=(f.size&&f.size[1])||0;
   // rollWeight can return above size[1] on its 1% record roll, so clamp exactly
   // the way lineNeededFor and fightStrength do.
@@ -18911,6 +19013,7 @@ document.getElementById('rig-bar').addEventListener('click',e=>{
   const slot=e.target.closest('.rig-slot');if(!slot)return;
   // An EMPTY tackle/bait/lure slot is a shortcut to the shelf that refills it;
   // a full one still opens the chooser so you can swap what you already own.
+  if(slot.dataset.rig==='bait'&&slot.classList.contains('empty'))autoSwapRig();
   const gap=rigGap();
   if(gap&&gap.slot===slot.dataset.rig&&slot.classList.contains('empty')){goRestock();return;}
   openChooser(slot.dataset.rig);
@@ -19039,6 +19142,47 @@ function rigGap(){
   return null;
 }
 // Fired from the cast handler and from tapping the empty slot.
+// V9.9.3: running dry on the bait or lure you have tied on no longer sends you
+// to the shop when the tackle box still holds something else that works here.
+// Returns the swap it made ({from, to}) or null.
+function _lureFitsHere(l, mid){return !!l&&(S.lureInv[l.id]>0)&&l.methods.includes(mid)&&(typeof l.zone!=='number'||l.zone===S.zone);}
+function rigSpareBait(){
+  const cur=gearGet('baitSel');
+  const b=forHere(BAIT).find(function(x){return x.id!==cur&&baitOwned(x.id);});
+  return b||null;
+}
+function rigSpareLure(mid){
+  const cur=gearGet('lureSel');
+  return LURES.find(function(l){return l.id!==cur&&_lureFitsHere(l, mid);})||null;
+}
+function autoSwapRig(){
+  const m=curMethod();
+  if(m.snag)return null;          // a bare treble: nothing to swap
+  const nameOf=function(arr,id){const x=arr.find(function(y){return y.id===id;});return x?x.name:'that';};
+  let swap=null;
+  if(m.id==='troll'){
+    if(_trollLureValid()||(!gearGet('lureSel')&&gearGet('baitSel')&&baitOwned(gearGet('baitSel'))))return null;
+    const was=gearGet('lureSel')?nameOf(LURES,gearGet('lureSel')):nameOf(BAIT,gearGet('baitSel'));
+    const l=rigSpareLure('troll');
+    if(l){gearSet('lureSel', l.id);swap={from:was,to:l.name};}
+    else{const b=rigSpareBait();if(b){gearSet('baitSel', b.id);gearSet('lureSel', null);swap={from:was,to:b.name};}}
+  } else if(m.bait){
+    const cur=gearGet('baitSel');
+    if(cur&&baitOwned(cur))return null;
+    const b=rigSpareBait();
+    if(b){gearSet('baitSel', b.id);swap={from:cur?nameOf(BAIT,cur):'bait',to:b.name};}
+  } else {
+    const cur=gearGet('lureSel');
+    if(cur&&_lureFitsHere(lureById(cur), m.id))return null;
+    const l=rigSpareLure(m.id);
+    if(l){gearSet('lureSel', l.id);swap={from:cur?nameOf(LURES,cur):'a lure',to:l.name};}
+  }
+  if(swap){
+    updateRigBar();queueSave();
+    toast('Out of '+swap.from+'. Switched to '+swap.to+'.','#2aa890');
+  }
+  return swap;
+}
 function goRestock(){
   const g=rigGap();
   if(!g){toast('Your rig is good to go.','#2aa890');return;}
@@ -19291,20 +19435,21 @@ function _renderShopNow(){
   let html='';
   // Every gear catalog is filtered to the world you're standing in. The Special
   // tab (rubies: items & sets) is deliberately NOT filtered - it is shared.
-  if(leaf==='boats'){const _bl=boatsFor();html=_bl.map(function(b, i){
+  if(leaf==='boats'){const _bl=boatsFor().filter(function(b){return !b.reward;});html=_bl.map(function(b, i){
     const faster=i>0?Math.round((b.speed/_bl[i-1].speed-1)*100):0;
     const spd=' · Speed '+b.speed.toFixed(1)+(faster>0?' (+'+faster+'% faster)':'');
     const row=shopRow(b,'boat',S.ownedBoats.includes(b.id),gearGet('boat')===b.id, spd+' <i>('+b.perkName+')</i>',false);
     const cust=(S.ownedBoats.includes(b.id)&&skinsForBase(b.id).length)?'<div style="text-align:right;margin:-9px 2px 9px;">'+customizeBtn(b.id)+'</div>':'';
     return row+cust;
   }).join('');}
-  else if(leaf==='rods')html=comboRows(forHere(RODS), r=>shopRow(r,'rod',S.ownedRods.includes(r.id),gearGet('rod')===r.id,r.fly?' \u00b7 half the fly combo':'',true));
+  else if(leaf==='rods')html=comboRows(forHere(RODS).filter(r=>!r.reward), r=>shopRow(r,'rod',S.ownedRods.includes(r.id),gearGet('rod')===r.id,r.fly?' \u00b7 half the fly combo':'',true));
   else if(leaf==='reels')html=comboRows(forHere(REELS), r=>shopRow(r,'reel',S.ownedReels.includes(r.id),gearGet('reel')===r.id,' · '+r.drag+' lb drag'+(r.fly?' \u00b7 half the fly combo':''),true));
   else if(leaf==='braid')html=comboRows(forHere(BRAIDS), b=>shopRow(b,'braid',S.ownedBraids.includes(b.id),gearGet('braid')===b.id,' \u00b7 lands up to '+b.line+' lb class',true));
   else if(leaf==='tackle'){
     const tsel=shopSub.tackle;
     html=TACKLE.filter(function(t){
       if(!itemHere(t))return false;
+      if(t.reward)return false;            // ultra rewards live in Projects now
       if(t.id==='hook1440'&&!S.surfUnlocked)return false;
       if(t.id==='iceauger'&&!hasLicense(5))return false;   // Northern licence first
       if(tsel==='special')return t.cat==='special'||t.cat==='surf'||t.cat==='ice';
@@ -19353,7 +19498,8 @@ function _renderShopNow(){
     }).join('');
   }
   else if(shopTab==='cosmetics'){
-    const subLabels=[['hats',svgIcon('hat-bucket',14)+' Hats'],['shirts',svgIcon('shirt-tee',14)+' Shirts'],['shades',svgIcon('shades-polarized',14)+' Shades'],['crowns',svgIcon('crown',14)+' Crowns']];
+    const subLabels=[['hats',svgIcon('hat-bucket',14)+' Hats'],['shirts',svgIcon('shirt-tee',14)+' Shirts'],['shades',svgIcon('shades-polarized',14)+' Shades']].concat(CROWNS_ON?[['crowns',svgIcon('crown',14)+' Crowns']]:[]);
+    if(!CROWNS_ON&&cosmeticSubTab==='crowns')cosmeticSubTab='hats';
     html='<div style="display:flex;gap:6px;margin-bottom:11px;flex-wrap:wrap;">'+subLabels.map(([k, l])=>'<div class="shop-tab '+(cosmeticSubTab===k?'active':'')+'" style="font-size:12px;" data-csub="'+k+'">'+l+'</div>').join('')+'</div>';
     if(cosmeticSubTab==='crowns'){
       // Crowns unlock by earning GOAT achievements; cannot be bought.
@@ -19663,7 +19809,7 @@ function renderAchievementSections(map, self){
     let body='';
     for(const a of list){
       const earned=!!map[a.id];
-      const crown=a.crownId?CROWNS.find(c=>c.id===a.crownId):null;
+      const crown=CROWNS_ON&&a.crownId?CROWNS.find(c=>c.id===a.crownId):null;
       // progress bar (own panel only)
       let progHtml='';
       if(self&&a.prog){
