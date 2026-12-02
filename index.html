@@ -649,7 +649,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .menu-dd-item:hover{background:var(--parchment);}
   .menu-dd-item:active{background:#e9dcc0;}
   .menu-dd-ic{width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0;}
-  .menu-body{flex:1;overflow-y:auto;padding:14px 16px;}
+  .menu-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px;}
   .mpanel{display:none;}
   .mpanel.active{display:block;}
 
@@ -688,8 +688,10 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   #shop-tabs .shop-tab.ruby.active{background:#d61f3a;border-color:#d61f3a;color:#fff;}
   #shop-tabs .shop-tab.ruby.active .gem-s{background:linear-gradient(135deg,#fff,#ffd3da);border-color:#fff;box-shadow:none;}
   /* Second level (Rods/Reels/Line, Items/Sets, lure zones): a segmented bar. */
-  .shop-seg{display:flex;gap:3px;padding:3px;margin:0 0 11px;background:var(--parchment);border:1px solid var(--wood);border-radius:11px;}
-  .shop-seg-btn{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 4px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--text-soft);cursor:pointer;text-align:center;touch-action:manipulation;}
+  .shop-seg{display:flex;flex-wrap:wrap;gap:3px;padding:3px;margin:0 0 11px;background:var(--parchment);border:1px solid var(--wood);border-radius:11px;}
+  /* flex:1 1 auto + wrap: a short list fills one row; freshwater Tackle's ten
+     methods wrap onto extra rows instead of pushing the shop off screen. */
+  .shop-seg-btn{flex:1 1 auto;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:6px 4px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--text-soft);cursor:pointer;text-align:center;touch-action:manipulation;}
   .shop-seg-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(37,49,58,.16);}
   .shop-intro{font-size:11.5px;color:var(--text-soft);line-height:1.5;margin:-3px 0 10px;}
   .shop-item{display:flex;align-items:center;gap:9px;background:var(--parchment);border:1px solid transparent;border-radius:14px;padding:9px 11px;margin-bottom:7px;cursor:pointer;}
@@ -19293,8 +19295,13 @@ function _renderShopNow(){
     // Only the categories the CURRENT world's methods actually use, so a lake
     // angler is never offered a knocker rig and vice versa.
     const _cw=curWorldId();
-    const tsubs=METHODS.filter(function(m){const c=methodCat(m);return TACKLE.some(function(t){return t.cat===c&&(t.world||'salt')===_cw;});})
-                       .map(function(m){return [methodCat(m), m.name];}).concat([['special','Special']]);
+    // Methods that share a tackle category (freshwater Jig & Ice fishing,
+    // Topwater & Spin cast, Bottom rig & Still) share ONE tab: two tabs showing
+    // the same list, both lit as selected, was just clutter.
+    const tsubs=[];
+    METHODS.filter(function(m){const c=methodCat(m);return TACKLE.some(function(t){return t.cat===c&&(t.world||'salt')===_cw;});})
+      .forEach(function(m){const c=methodCat(m), hit=tsubs.find(function(x){return x[0]===c;});if(hit)hit[1]+=' & '+m.name;else tsubs.push([c, m.name]);});
+    tsubs.push(['special','Special']);
     if(!shopSub.tackle||!tsubs.some(s=>s[0]===shopSub.tackle))shopSub.tackle=tsubs[0][0];
     subHtml=shopSubChips(tsubs, shopSub.tackle,'tackle');
   }
