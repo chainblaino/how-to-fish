@@ -16175,6 +16175,7 @@ function pickIceFish(){
     let c=ultra.spawnChance||0.01;
     if(typeof petUltraMult==='function')c*=petUltraMult();
     if(typeof bloodMoonUltraMult==='function')c*=bloodMoonUltraMult();
+    if(equippedSetId()==='jeremy')c*=1.5;                              // Jeremy set: +50%
     if(Math.random()<c)return ultra;
   }
   const wts={common:60,uncommon:34,rare:16,epic:7,legendary:2};
@@ -16182,6 +16183,7 @@ function pickIceFish(){
   let total=0;const list=[];
   for(const f of pool){
     let w=wts[f.rarity]||1;
+    if(f.rarity==='legendary'&&equippedSetId()==='jeremy')w*=1.5;      // Jeremy set: +50%
     if(f.time&&f.time.indexOf('all')<0&&f.time.indexOf(ph)<0)w*=0.25;   // off-hours are slow, not impossible
     list.push({f, w});total+=w;
   }
@@ -18573,7 +18575,7 @@ function pickSurfShark(){
   // Otherwise pick from the non-ultra sharks, weighted by rarity.
   const wts={common:60,uncommon:34,rare:16,epic:7,legendary:2};
   const pool=[];let total=0;
-  for(const id of SURF_SHARKS){const f=FISH.find(x=>x.id===id);if(!f||f.rarity==='ultra')continue;const w=wts[f.rarity]||1;pool.push({f, w});total+=w;}
+  for(const id of SURF_SHARKS){const f=FISH.find(x=>x.id===id);if(!f||f.rarity==='ultra')continue;let w=wts[f.rarity]||1;if(f.rarity==='legendary'&&equippedSetId()==='jeremy')w*=1.5;pool.push({f, w});total+=w;}
   let r=Math.random()*total, pick=pool[0].f;
   for(const o of pool){r-=o.w;if(r<=0){pick=o.f;break;}}
   return pick;
