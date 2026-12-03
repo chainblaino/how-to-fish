@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.4</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -106,7 +106,10 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
       radial-gradient(42% 80% at 16% 70%, rgba(255,255,255,.20), transparent 70%),
       radial-gradient(48% 90% at 58% 36%, rgba(255,255,255,.14), transparent 72%),
       radial-gradient(36% 80% at 90% 58%, rgba(255,255,255,.12), transparent 70%);
-    animation:iceCirrus 70s ease-in-out infinite;}
+    animation:iceCirrus 70s ease-in-out infinite;will-change:transform;
+    /* V9.9.5: feather the box so the clouds don't end in a hard line */
+    -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 30%,#000 62%,transparent 100%);
+            mask-image:linear-gradient(180deg,transparent 0%,#000 30%,#000 62%,transparent 100%);}
   @keyframes iceCirrus{0%,100%{transform:translateX(0)}50%{transform:translateX(3.5%)}}
   .ice-glow{position:absolute;left:0;right:0;top:22%;height:30%;pointer-events:none;opacity:var(--ice-warm);
     background:linear-gradient(180deg,transparent,rgba(255,150,80,.62) 46%,rgba(255,186,140,.28) 74%,transparent);
@@ -131,7 +134,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
      not as stripes. */
   .ice-aurora{position:absolute;left:-25%;right:-25%;top:0;height:42%;opacity:0;
     pointer-events:none;mix-blend-mode:screen;transition:opacity .8s linear;}
-  .ice-aurora i{position:absolute;inset:0;display:block;
+  .ice-aurora i{position:absolute;inset:0;display:block;will-change:transform;
     -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 62%,transparent 96%);
             mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 62%,transparent 96%);}
   .ice-aurora i:nth-child(1){filter:blur(14px);opacity:.8;
@@ -221,7 +224,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
      start at the rod tip wherever the bend has put it and finish in the hole.
      A hairline halo keeps the dark mono readable on snow and on the black water. */
   .ice-lineart{position:absolute;inset:0;pointer-events:none;overflow:visible;}
-  #ice-linetip{filter:drop-shadow(0 0 1px rgba(255,255,255,.95));}
+  #ice-linetip{}
   /* The Heater, once built: stood on the ice to the RIGHT of the hole (V0.9.9.1).
      The glow is a separate layer under the body so it spills onto the ice rather
      than lighting up the metal.
@@ -246,7 +249,13 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   /* Three tiled sheets, drifted by background-position (one paint each, no
      per-flake nodes). Gentle on purpose: a blizzard would hide the flasher. */
   .ice-snowfall{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
-  .ice-snowfall span{position:absolute;inset:-15% -8%;background-repeat:repeat;}
+  /* V9.9.5: drifted with transform (GPU) instead of background-position, which
+     repainted three full-screen layers every frame. Each layer is one tile taller
+     than the screen and slides down exactly one tile, so the loop is seamless. */
+  .ice-snowfall span{position:absolute;left:-8%;right:-8%;bottom:-5%;background-repeat:repeat;will-change:transform;}
+  .ice-snowfall span:nth-child(1){top:-280px;}
+  .ice-snowfall span:nth-child(2){top:-320px;}
+  .ice-snowfall span:nth-child(3){top:-360px;}
   .ice-snowfall span:nth-child(1){
     background-image:
       radial-gradient(1.5px 1.5px at 12px 18px,#fff,transparent),
@@ -278,9 +287,9 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
       radial-gradient(3.2px 3.2px at 90px 240px,rgba(255,255,255,.45),transparent),
       radial-gradient(2.4px 2.4px at 230px 80px,rgba(255,255,255,.35),transparent);
     background-size:300px 360px;animation:iceSnowC 24s linear infinite;opacity:.7;}
-  @keyframes iceSnowA{to{background-position:26px 280px}}
-  @keyframes iceSnowB{to{background-position:-40px 320px}}
-  @keyframes iceSnowC{to{background-position:16px 360px}}
+  @keyframes iceSnowA{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,280px,0)}}
+  @keyframes iceSnowB{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,320px,0)}}
+  @keyframes iceSnowC{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,360px,0)}}
   .ice-vignette{position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(ellipse at 50% 58%, transparent 50%, rgba(6,16,28,.22) 100%);}
   /* Strong at the zenith, almost clear on the snow, so night reads as night
@@ -326,7 +335,10 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   }
   /* the flasher unit, on its bucket, bottom-left */
   .ice-flasher{position:absolute;left:12px;bottom:44px;width:min(178px,34vw);}
-  .ice-flasher canvas{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 16px rgba(0,20,32,.55));}
+  .ice-flasher canvas{position:relative;width:100%;height:auto;display:block;}
+  /* V9.9.5: a static shadow disc, not a drop-shadow filter on a canvas that redraws every frame. */
+  .ice-flasher::before{content:'';position:absolute;left:1%;right:1%;top:1%;aspect-ratio:1;border-radius:50%;
+    box-shadow:0 6px 16px rgba(0,20,32,.55);pointer-events:none;}
   .ice-panel{position:absolute;left:0;right:0;top:12px;text-align:center;padding:0 14px;pointer-events:none;}
   .ice-h{font-family:'Fredoka';font-size:17px;font-weight:700;color:#eaf5fa;text-shadow:0 1px 2px rgba(0,16,28,.9),0 2px 10px rgba(0,16,28,.55);}
   .ice-status{font-size:12.5px;font-weight:800;color:#cfe6f2;margin-top:3px;text-shadow:0 1px 2px rgba(0,16,28,.9),0 1px 6px rgba(0,16,28,.55);min-height:17px;}
@@ -1302,7 +1314,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.4</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.5</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -1425,7 +1437,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   <div class="ice-depth"><div class="dnum" id="ice-depth-num">0</div><div class="dlbl">ft down</div><div class="dlbl" id="ice-hole-depth" style="margin-top:5px;opacity:.55;"></div></div>
   <div class="ice-flasher"><canvas id="ice-dial" width="260" height="260"></canvas></div>
   <div class="ice-jigpad" id="ice-jigpad"></div>
-  <div class="ice-hint">Drag up and down to work the jig · double-tap to drop to bottom</div>
+  <div class="ice-hint">Drag up and down to work the jig · tap to stop it · double-tap to drop to bottom</div>
   <button class="ice-leave" id="ice-leave" onclick="leaveIce()">Off the ice</button>
 </div>
 
@@ -4248,7 +4260,11 @@ function _renderLobbyForm(){
   if(comp&&d.mode==='limited'){
     h+='<div class="lob-lbl">Casts per angler</div><div class="lob-row">'+[5,10,15,20].map(function(n){return _lchip(n+'',d.castLimit===n,"lobbySet('castLimit','"+n+"')");}).join('')+'</div>';
   }
-  if(d.world==='fresh'){
+  if(!comp){
+    // V9.9.5: a friendly lobby is the host's world, so it runs the host's season.
+    d.season=seasonNow();
+    h+='<div class="lob-lbl">Season</div><div class="lob-row" style="font-size:12px;color:var(--text-soft);font-weight:700;padding:2px 0 8px;">'+(SEASON_LABEL[d.season]||d.season)+' · friendly lobbies follow the host\'s world.</div>';
+  }else if(d.world==='fresh'){
     h+='<div class="lob-lbl">Season</div><div class="lob-row" style="font-size:12px;color:var(--text-soft);font-weight:700;padding:2px 0 8px;">Every species bites. Freshwater matches ignore the calendar.</div>';
   }else{
     h+='<div class="lob-lbl">Season</div><div class="lob-row">'+SEASONS.map(function(se){return _lchip(SEASON_LABEL[se]||se,d.season===se,"lobbySet('season','"+se+"')");}).join('')+'</div>';
@@ -4275,7 +4291,7 @@ function publishLobby(){
   if(!d.name||!d.name.trim()){toast('Give your lobby a name.','#b58b53');return;}
   const comp=d.type==='competitive';
   const settings={ type:d.type, mode:(comp?d.mode:'friendly'), zone:d.zone, world:worldOf(d.zone),
-    targetFishId:(comp&&d.mode==='tournament')?d.targetFishId:null, season:d.season,
+    targetFishId:(comp&&d.mode==='tournament')?d.targetFishId:null, season:(comp?d.season:seasonNow()),
     size:Math.max(2,Math.min(LOBBY_MAX,d.size)), cannonsOn:(comp&&d.cannonsOn), cannonCount:d.cannonCount,
     timeLimitMin:(comp?d.timeLimitMin:0), shopOn:!!d.shopOn, mapsOn:!!d.mapsOn,
     goldBuyIn:(comp&&GOLD_BUYIN_TIERS.indexOf(d.goldBuyIn)>=0)?d.goldBuyIn:0,
@@ -8331,9 +8347,12 @@ function forHere(arr, w, rid){
 function boatsFor(w){return forHere(BOATS, w);}
 
 function curBoat(){return BOATS.find(b=>b.id===gearGet('boat'))||boatsFor()[0];}
-function curRod(){return RODS.find(r=>r.id===gearGet('rod'))||forHere(RODS)[0]||forWorld(RODS)[0];}
-function curReel(){return REELS.find(r=>r.id===gearGet('reel'))||forHere(REELS)[0]||forWorld(REELS)[0];}
-function curBraid(){return BRAIDS.find(b=>b.id===gearGet('braid'))||forHere(BRAIDS)[0]||forWorld(BRAIDS)[0];}
+function curRod(){return RODS.find(r=>r.id===gearGet('rod'))||forHere(RODS).filter(flyOkHere)[0]||forWorld(RODS)[0];}
+function curReel(){return REELS.find(r=>r.id===gearGet('reel'))||forHere(REELS).filter(flyOkHere)[0]||forWorld(REELS)[0];}
+// V9.9.5: the fly kit can be bought at the Northern outfitter, but it only
+// comes out of the case once you are in the Mountains.
+function flyOkHere(it){return !(it&&it.fly)||(isFresh()&&curRegionId()==='mountains');}
+function curBraid(){return BRAIDS.find(b=>b.id===gearGet('braid'))||forHere(BRAIDS).filter(flyOkHere)[0]||forWorld(BRAIDS)[0];}
 function curLeader(){return LEADERS.find(l=>l.id===gearGet('leader'))||LEADERS[0];}
 function curZone(){return ZONES[S.zone];}
 function curMethod(){return METHODS.find(m=>m.id===gearGet('method'))||methodsForZone(S.zone)[0];}
@@ -15148,12 +15167,21 @@ function render(ts){
   }
 
   // structures in world space, offset by camera, culled to viewport
+  const _rings=trollRingsOn();
   for(const s of activeStructures()){
     const sx=s.x-camera.x, sy=s.y-camera.y;
     // generous top margin so tall vertical piers stay drawn when their fishing
     // head scrolls just above the viewport
-    if(sx<-90||sx>CW+90||sy<-300||sy>CH+90)continue;
+    const _cm=_rings?TROLL_STRUCT_R:90;
+    if(sx<-_cm||sx>CW+_cm||sy<-Math.max(300,_cm)||sy>CH+_cm)continue;
     // weather-only temp spots get a soft pulsing "hot spot" ring so they're noticeable
+    if(_rings){
+      const on=_trollDrag&&bobber.struct===s;
+      ctx.save();ctx.setLineDash(on?[]:[7,7]);ctx.lineWidth=on?2.4:1.6;
+      ctx.strokeStyle=on?'rgba(255,214,120,.85)':'rgba(255,255,255,.32)';
+      ctx.fillStyle=on?'rgba(255,214,120,.10)':'rgba(255,255,255,.04)';
+      ctx.beginPath();ctx.arc(sx, sy, TROLL_STRUCT_R,0,6.283);ctx.fill();ctx.stroke();ctx.restore();
+    }
     if(s.temp){const pr=42+Math.sin(t*2.2)*5;const gg=ctx.createRadialGradient(sx, sy,6,sx, sy, pr);gg.addColorStop(0,'rgba(255,214,120,.22)');gg.addColorStop(1,'rgba(255,214,120,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(sx, sy, pr,0,6.28);ctx.fill();}
     drawStructure({kind:s.kind, x:sx, y:sy, tier:s.tier, pierLen:s.pierLen, seedX:s.x, seedY:s.y},t, sky.darkness);
   }
@@ -15408,16 +15436,20 @@ function validateEquipped(){
       const cur=bag.get(key);
       const def=list.find(function(x){return x.id===cur;});
       const legal=!!def && owned.indexOf(cur)>=0 && (def.world||'salt')===bag.w
-                  && (bag.w!=='fresh'||itemInRegion(def, bag.rid));
+                  && (bag.w!=='fresh'||itemInRegion(def, bag.rid))
+                  && (!def.fly||bag.rid==='mountains');
       if(legal)return;
       // Fall back to the best gear actually OWNED and legal here. Catalog order
       // is tier order, so the last match is the strongest thing they can use.
       const pool=list.filter(function(x){
         if((x.world||'salt')!==bag.w)return false;
         if(bag.w==='fresh'&&!itemInRegion(x, bag.rid))return false;
+        if(x.fly&&bag.rid!=='mountains')return false;   // V9.9.5: fly kit is Mountains only
         return owned.indexOf(x.id)>=0;
       });
-      if(!pool.length)return;                 // owns nothing here; leave it alone
+      // A fly rod/reel/line left on outside the Mountains comes off even when
+      // nothing else is owned: the free starter stands in (curRod's fallback).
+      if(!pool.length){if(def&&def.fly&&bag.rid!=='mountains'){bag.set(key,'');fixed++;}return;}
       bag.set(key, pool[pool.length-1].id);
       fixed++;
     });
@@ -15829,7 +15861,7 @@ const ICE_CV=260, ICE_CX=130, ICE_CY=130;
 const ICE_R_OUT=112, ICE_R_IN=78, ICE_R_TICK=118, ICE_R_LBL=98;
 const ICE_MAX_FT=60;                    // one revolution = 60 ft, like a Vexilar FL-8
 const ICE_FT_PER_PX=0.115;              // thumb travel -> feet
-const ICE_REEL_DOWN=9.0, ICE_REEL_UP=7.0;   // ft/sec the jig can fall / be lifted
+const ICE_REEL_DOWN=20.0, ICE_REEL_UP=16.0; // ft/sec the jig can fall / be lifted (V9.9.5: was 9/7, felt laggy)
 const ICE_DOUBLETAP=300;
 const ICE_TOL_FT=1.6, ICE_TOL_TIGHT=0.9;    // "on it" window; tighter for legendary+
 const ICE_LOCK_MS=1400, ICE_LOCK_HARD=2000; // dwell needed to make it eat
@@ -16135,7 +16167,7 @@ function iceLoop(ts){
   if(iceBusy()){
     iceSpawnAt=Math.max(iceSpawnAt, now+1800+Math.random()*2000);
   }else if(!iceFish){
-    if(now>=iceSpawnAt&&Math.random()<(0.006+iceAttract*0.02))iceSpawn();
+    if(now>=iceSpawnAt&&Math.random()<(0.006+iceAttract*0.02)*dt*60)iceSpawn();
   }else{
     const f=iceFish, gap=Math.abs(iceJigFt-iceFishFt);
     const rise=(f.iceRise||0.8)*(0.55+iceAttract*0.9);
@@ -16187,8 +16219,12 @@ function iceLoop(ts){
         setTimeout(function(){if(iceActive&&iceFishState==='commit')startIceFight();},520);}
     }
   }
+  // V9.9.5: the fight overlay covers all of this. Painting it under the fight
+  // every frame was competing with the fight's own loop on a phone.
+  if(typeof sdewActive!=='undefined'&&sdewActive){iceAnimId=requestAnimationFrame(iceLoop);return;}
   iceDrawDial(now/1000);
-  const dn=document.getElementById('ice-depth-num');if(dn)dn.textContent=Math.round(iceJigFt);
+  const dn=iceLoop.dn||(iceLoop.dn=document.getElementById('ice-depth-num'));
+  const dv=Math.round(iceJigFt);if(dn&&dn._v!==dv){dn._v=dv;dn.textContent=dv;}
   iceDrawLine();
   // Ripples on the open water. Class toggles only; the motion is CSS.
   const holeEl=iceLoop.hole||(iceLoop.hole=document.querySelector('.ice-hole'));
@@ -16302,28 +16338,8 @@ function paintIceSheet(){
   dish.addColorStop(0.55,'rgba(64,98,118,.04)');
   dish.addColorStop(1,'rgba(64,98,118,0)');
   g.fillStyle=dish;g.beginPath();g.ellipse(hx,hy,w*0.36,h*0.32,0,0,6.28);g.fill();
-  // wind-scoured lines, tighter toward the horizon
-  g.lineCap='round';
-  for(let i=0;i<9;i++){
-    const y=h*(0.05+i*i*0.008);
-    g.globalAlpha=0.12+(1-i/9)*0.18;
-    g.strokeStyle='rgba(255,255,255,.8)';
-    g.lineWidth=1;
-    g.beginPath();g.moveTo(0,y);
-    for(let s=1;s<=5;s++){
-      g.quadraticCurveTo(w*(s-0.5)/5, y+(rnd()-0.5)*5, w*s/5, y+(rnd()-0.5)*2.5);
-    }
-    g.stroke();
-  }
-  g.globalAlpha=1;
-  // a couple of longer polished streaks in the foreground
-  g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=1.6;
-  for(let i=0;i<3;i++){
-    const y=h*(0.58+rnd()*0.3);
-    g.beginPath();g.moveTo(w*rnd()*0.2, y);
-    g.bezierCurveTo(w*0.3, y+(rnd()-0.5)*16, w*0.6, y+(rnd()-0.5)*14, w*(0.75+rnd()*0.2), y+(rnd()-0.5)*8);
-    g.stroke();
-  }
+  // V9.9.5: the wind lines, polished streaks and cracks that used to be drawn
+  // here read as stray hairlines across the snow, so they are gone.
   function crack(x,y,ang,len,depth){
     if(depth>2||len<20)return;
     g.beginPath();g.moveTo(x,y);
@@ -16344,8 +16360,7 @@ function paintIceSheet(){
       crack(j[0],j[1],j[2]+(rnd()<0.5?-1:1)*(0.7+rnd()*0.5),len*0.5,depth+1);
     }
   }
-  g.lineCap='round';g.lineJoin='round';
-  for(let i=0;i<3;i++)crack(w*(0.18+rnd()*0.64), h*(0.28+rnd()*0.5), (rnd()-0.5)*1.2, 70+rnd()*80, 0);
+  void crack;
   // boot prints walking in from the near left, stopping short of the hole
   let fx=w*0.1, fy=h*0.93, ang=-0.95;
   g.fillStyle='rgba(58,92,112,.26)';
@@ -16525,10 +16540,18 @@ function iceDrawLine(){
   const hole=document.querySelector('.ice-hole');
   const dry=document.getElementById('ice-linetip'), wet=document.getElementById('ice-linewet');
   if(!ov||!tip||!hole||!dry||!wet)return;
-  const ob=ov.getBoundingClientRect(), tb=tip.getBoundingClientRect(), hb=hole.getBoundingClientRect();
-  if(!ob.width||!hb.width)return;
-  const tx=tb.left+tb.width/2-ob.left, ty=tb.top+tb.height/2-ob.top;
-  const hx=hb.left+hb.width/2-ob.left, hy=hb.top+hb.height*0.44-ob.top;
+  // V9.9.5: three getBoundingClientRect calls a frame forced a layout every
+  // frame. The ends only move on a resize or while the rod bends on a hookup,
+  // so measure a few times a second (every frame only inside a bend window).
+  const nowT=performance.now(), G=iceDrawLine.g;
+  if(!G||nowT-G.t>400||nowT<(iceDrawLine.hot||0)){
+    const ob=ov.getBoundingClientRect(), tb=tip.getBoundingClientRect(), hb0=hole.getBoundingClientRect();
+    if(!ob.width||!hb0.width)return;
+    iceDrawLine.g={t:nowT, tx:tb.left+tb.width/2-ob.left, ty:tb.top+tb.height/2-ob.top,
+      hx:hb0.left+hb0.width/2-ob.left, hy:hb0.top+hb0.height*0.44-ob.top, hh:hb0.height};
+  }
+  const g0=iceDrawLine.g, hb={height:g0.hh};
+  const tx=g0.tx, ty=g0.ty, hx=g0.hx, hy=g0.hy;
   const frac=Math.min(1, iceJigFt/Math.max(1, iceHoleFt));
   // Slack: a little always, more as line pays out, none at all while it's bent
   // into a fish: that moment is the one time the line should be a straight bar.
@@ -16552,9 +16575,16 @@ function iceMark(g, ft, wFt, col, a, glow){
 function iceDrawDial(t){
   const cv=document.getElementById('ice-dial');if(!cv)return;
   const g=cv.getContext('2d');
+  // V9.9.5: a 260px backing store shown ~180 CSS px on a 3x phone was being
+  // upscaled and looked soft. Size it to the screen once.
+  const dpr=Math.min(3, window.devicePixelRatio||1), px=Math.round(Math.max(ICE_CV, (cv.clientWidth||ICE_CV)*dpr));
+  if(cv.width!==px){cv.width=px;cv.height=px;}
+  g.setTransform(px/ICE_CV,0,0,px/ICE_CV,0,0);
   g.clearRect(0,0,ICE_CV,ICE_CV);
   // housing
-  g.fillStyle='#16232c';g.beginPath();g.arc(ICE_CX,ICE_CY,ICE_R_OUT+22,0,6.28);g.fill();
+  // V9.9.5: the housing was radius 134 on a 260 canvas, so its edges were
+  // sliced flat. It now fits inside the canvas.
+  g.fillStyle='#16232c';g.beginPath();g.arc(ICE_CX,ICE_CY,ICE_CX-2,0,6.28);g.fill();
   g.strokeStyle='#31424e';g.lineWidth=3;g.stroke();
   g.fillStyle='#08131a';g.beginPath();g.arc(ICE_CX,ICE_CY,ICE_R_OUT+6,0,6.28);g.fill();
   // dead water below the hole floor: there is simply no bottom past this
@@ -16605,10 +16635,7 @@ function iceDrawDial(t){
   // corner of your eye for the whole session. Down to one turn every ~3.5s and
   // barely there, so it still says "this thing is running" without pulling the
   // eye off the marks, which are the only part you actually read.
-  const sa=-Math.PI/2+((t*0.28)%1)*Math.PI*2;
-  g.strokeStyle='rgba(220,245,255,.11)';g.lineWidth=1.5;
-  g.beginPath();g.moveTo(ICE_CX+Math.cos(sa)*(ICE_R_IN-6), ICE_CY+Math.sin(sa)*(ICE_R_IN-6));
-  g.lineTo(ICE_CX+Math.cos(sa)*(ICE_R_OUT+4), ICE_CY+Math.sin(sa)*(ICE_R_OUT+4));g.stroke();
+  // V9.9.5: the cosmetic sweep line is gone; it was another stray line.
 }
 // Hand off to the shared fight. sdewIce tunes it the way sdewSurf does for sharks.
 function startIceFight(){
@@ -16617,7 +16644,8 @@ function startIceFight(){
   if(typeof sdewRetryUsed!=='undefined')sdewRetryUsed=false;
   sdewIce=true;
   const rod=document.getElementById('ice-rod');if(rod)rod.classList.add('bent');
-  setTimeout(function(){if(rod)rod.classList.remove('bent');},900);
+  iceDrawLine.hot=performance.now()+1200;   // re-measure the rod tip through the bend
+  setTimeout(function(){if(rod)rod.classList.remove('bent');iceDrawLine.hot=performance.now()+300;},900);
   iceFish=null;iceFishState='none';iceDwell=0;
   iceSpawnAt=performance.now()+2600;
   // Both of these take the fish as an argument. Calling them bare threw
@@ -16633,6 +16661,14 @@ function startIceFight(){
     if(icePhase!=='fishing')return;
     e.preventDefault();
     const now=Date.now();
+    // V9.9.5: one tap while the jig is still travelling stops it dead where it
+    // is, and does not count toward a double-tap.
+    if(Math.abs(iceJigTarget-iceJigFt)>0.15){
+      iceJigTarget=iceJigFt;iceLastTap=0;
+      iceDragging=true;iceDragY0=y(e);iceDragFt0=iceJigFt;
+      try{pad.setPointerCapture(e.pointerId);}catch(err){}
+      return;
+    }
     if(now-iceLastTap<ICE_DOUBLETAP){iceJigTarget=iceHoleFt-0.3;iceLastTap=0;return;}
     iceLastTap=now;
     iceDragging=true;iceDragY0=y(e);iceDragFt0=iceJigTarget;
@@ -17300,6 +17336,27 @@ function retrieveLure(){
 let _trollDrag=false;
 const TROLL_MOVE_MIN=0.6;
 let _trollHintAt=0;
+// V9.9.5: a troll pass works a structure while the BOAT is inside a ring around
+// it, measured from the boat itself rather than the lure trailing 96px behind.
+// The ring is drawn on the water whenever trolling is the method.
+const TROLL_STRUCT_R=150;
+let _trollBiteAt=0;
+function trollStructNear(){
+  const wx=ORIGIN.x+camera.x, wy=ORIGIN.y+camera.y;
+  let best=null, bd=1e9;
+  for(const s of activeStructures()){
+    const d=Math.hypot(wx-s.x, wy-s.y);
+    if(d<TROLL_STRUCT_R&&d<bd){bd=d;best=s;}
+  }
+  return best;
+}
+function trollRingsOn(){
+  return !surfActive&&!iceActive&&!boat.anchored&&curMethod()&&curMethod().id==='troll';
+}
+function _noteTrollStruct(st){
+  noteLastCast(st);
+  if(st){if(!S.fishedStructures)S.fishedStructures=[];if(!S.fishedStructures.includes(st.kind))S.fishedStructures.push(st.kind);}
+}
 // A troll lure that is valid for this zone and in stock, or null.
 function _trollLureValid(){
   const lure=gearGet('lureSel')?lureById(gearGet('lureSel')):null;
@@ -17328,16 +17385,16 @@ function startTrollDrag(){
   if(tid&&tid!=='tooth_hook'&&S.tackleInv[tid]&&!(curBoat().perk==='tacklesaver'&&Math.random()<0.12)){
     const inv=S.tackleInv[tid];inv.dur--;if(inv.dur<=0){inv.qty--;inv.dur=inv.qty>0?tackleById(tid).dur:0;}
   }
-  bobber={x:bx, y:by, active:true, struct:nearestStruct(bx, by)};
-  noteLastCast(bobber.struct);
+  bobber={x:bx, y:by, active:true, struct:trollStructNear()};
+  _noteTrollStruct(bobber.struct);
   _trollDrag=true;phase='waiting';S.totalCasts++;
   if(typeof activeChallenge!=='undefined'&&activeChallenge)challengeOnCast();
   maybeCatchDronePart();
-  if(bobber.struct){if(!S.fishedStructures)S.fishedStructures=[];if(!S.fishedStructures.includes(bobber.struct.kind))S.fishedStructures.push(bobber.struct.kind);}
   updateRigBar();
-  setStatus('Trolling, line out behind the boat. Keep moving...');
+  setStatus(bobber.struct?'Trolling the '+structLabel(bobber.struct.kind)+'. Keep moving...':'Trolling, line out behind the boat. Keep moving...');
   const pn=poolNow();
   const wait=biteWait(pn.strength, bobber.struct, pn.rarityDelay);
+  _trollBiteAt=Date.now()+wait;
   biteTimeout=setTimeout(function(){triggerBite();},wait);
 }
 function cancelTrollDrag(slack){
@@ -17354,6 +17411,23 @@ function updateTrolling(sp){
     else if(_trollDrag&&phase==='waiting'&&bobber.active){
       const vdx=boat.vx/sp, vdy=boat.vy/sp;     // trail the strike point behind the moving boat
       bobber.x=ORIGIN.x-vdx*96; bobber.y=ORIGIN.y-vdy*96;
+      // Driving into (or out of) a structure's ring re-targets the pass: the
+      // bite comes from that structure's fish. Entering a ring can bring the
+      // strike forward, never push it back.
+      const st=trollStructNear();
+      if(st!==bobber.struct){
+        bobber.struct=st;
+        if(st){
+          _noteTrollStruct(st);
+          setStatus('Trolling the '+structLabel(st.kind)+'. Its fish are on the line.');
+          const pn=poolNow();
+          const wait=biteWait(pn.strength, st, pn.rarityDelay);
+          if(Date.now()+wait<_trollBiteAt){
+            clearTimeout(biteTimeout);_trollBiteAt=Date.now()+wait;
+            biteTimeout=setTimeout(function(){triggerBite();},wait);
+          }
+        }else setStatus('Trolling open water. Drive through a ring to work a structure.');
+      }
     }
   }else if(_trollDrag&&phase==='waiting'){ cancelTrollDrag(true); }
 }
@@ -19376,6 +19450,7 @@ function shopRow(item, kind, owned, equipped, extra, swatch){
   const needPrev=(!owned&&!item.reward)?prereqLocked(kind, item):null;
   let action;
   if(equipped)action='<span class="shop-action equipped-tag">Equipped</span>';
+  else if(owned&&item.fly&&!flyOkHere(item))action='<span class="shop-action lvl">Mountains</span>';
   else if(owned&&kind!=='tackle'&&kind!=='bait')action='<span class="shop-action equip">Equip</span>';
   else if(needPrev)action='<span class="shop-action lvl">Need '+needPrev+'</span>';
   else if(!meetsLvl)action='<span class="shop-action lvl">Lv '+item.lvl+'</span>';
@@ -19671,8 +19746,11 @@ function _shopListClick(e){
       if(need){toast('Buy the '+need+' first.','#b58b53');return;}
       if(S.level<obj.lvl){toast('Reach Level '+obj.lvl+' first.','#b58b53');return;}
       if(!coinCanAfford(obj.cost)){toast('Not enough '+coinLabel()+'.','#b3402a');return;}
-      coinSpend(obj.cost);owned.push(id);toast('Bought '+obj.name+'!','#2aa890');
+      coinSpend(obj.cost);owned.push(id);
+      if(obj.fly&&!flyOkHere(obj)){toast('Bought '+obj.name+'! Fly gear goes on once you reach the Mountains.','#2aa890');updateRigBar();renderShop();queueSave();checkAchievements();return;}
+      toast('Bought '+obj.name+'!','#2aa890');
     }
+    if(obj.fly&&!flyOkHere(obj)){toast('Fly gear can only be used in the Mountains.','#b58b53');return;}
     gearSet(key, id);
     // Buying a smaller boat can strand you past its range. Clamp INSIDE the
     // current world - obj.maxZone is already an absolute zone index (0-2 salt,
