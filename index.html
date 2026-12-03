@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.5</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -1314,7 +1314,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.5</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.6</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -6018,6 +6018,15 @@ function lineNeededFor(f, w){
   const scaled=f.line*(0.30+0.70*frac);
   return Math.max(scaled, Math.min(f.line, w*0.45));
 }
+// V0.9.9.6: the drag a hooked fish actually demands. fightStrength() is a
+// RARITY band, so a 1 lb Apache Trout pulled like a 48 lb legendary and snapped
+// every reel the Mountains sell for light tackle. In freshwater the need is now
+// capped by the species' own line class, so the right light rig can land it.
+function dragNeededFor(f, w){
+  const fs=fightStrength(f, w);
+  if(worldOf(f.zone)!=='fresh')return fs;
+  return Math.min(fs, Math.max(f.line||0, lineNeededFor(f, w)*1.5));
+}
 function fightStrength(f, w){
   const a=f.size[0],b=f.size[1];
   const frac=Math.max(0,Math.min(1,(w-a)/Math.max(0.01,b-a)));
@@ -6455,12 +6464,12 @@ const FISH=[
   {id:'cutthroattrout',name:'Cutthroat Trout',zone:6,rarity:'common',size:[0.5,10],line:6,methods:['fly','spincast'],baits:['cricket','worm','leech'],leader:'fluoro',structure:['run','undercut','boulders','open'],season:['spring','summer','fall'],time:['day','dawn'],xp:42,gold:112,weight:42,fact:'Named for the red-orange slash under each side of the lower jaw, and it hybridizes so readily with stocked rainbows that pure strains are now hard to find.'},
   {id:'grayling',name:'Arctic Grayling',zone:6,rarity:'uncommon',size:[0.3,4],line:4,methods:['fly','spincast'],baits:['cricket','worm'],leader:'fluoro',structure:['riffle','run','tailout'],season:['spring','summer'],time:['day','dusk'],xp:62,gold:176,weight:26,fact:'That enormous sail of a dorsal fin flares like a flag, and in the lower 48 native river grayling now survive only in Montana.'},
   {id:'dollyvarden',name:'Dolly Varden',zone:6,rarity:'uncommon',size:[1,12],line:10,methods:['fly','spincast','still'],baits:['salmonegg','minnow','leech'],leader:'fluoro',structure:['plungepool','run','undercut','boulders'],season:['summer','fall'],time:['dawn','dusk'],xp:80,gold:220,weight:24,fact:'Named after a Dickens character who wore a dress covered in pink spots, and it trails spawning salmon upriver to feed on the loose eggs.'},
-  {id:'bulltrout',name:'Bull Trout',zone:6,rarity:'uncommon',size:[3,30],line:20,methods:['spincast','fly'],baits:['minnow','shiner','leech'],leader:'any',structure:['plungepool','logjam','boulders','undercut'],season:['summer','fall'],time:['dawn','dusk','night'],xp:145,gold:400,weight:20,fact:'A char that demands the coldest, cleanest water of any salmonid in the West, which is why it sits on the federal threatened list.'},
+  {id:'bulltrout',name:'Bull Trout',zone:6,rarity:'uncommon',size:[3,30],line:20,methods:['spincast','fly'],baits:['minnow','shiner','leech'],leader:'any',structure:['plungepool','run','boulders','undercut'],season:['summer','fall'],time:['dawn','dusk','night'],xp:145,gold:400,weight:20,fact:'A char that demands the coldest, cleanest water of any salmonid in the West, which is why it sits on the federal threatened list.'},
   {id:'goldentrout',name:'Palomino Trout',zone:6,rarity:'rare',size:[0.3,5],line:4,methods:['fly','spincast'],baits:['cricket','worm'],leader:'fluoro',structure:['alpinelake','springcreek','riffle'],season:['summer'],time:['day'],xp:130,gold:380,weight:11,fact:'A butter-yellow rainbow descended from a single golden mutant found in a West Virginia hatchery in 1955, bred on ever since for one reason: a fish that colour is impossible to lose sight of in the water.'},
   {id:'sockeyesalmon',name:'Sockeye Salmon',zone:6,rarity:'rare',size:[3,12],line:10,methods:['fly','spincast'],baits:['salmonegg','shad'],leader:'fluoro',structure:['run','tailout','alpinelake','waterfall'],season:['summer','fall'],time:['dawn','day','dusk'],xp:140,gold:400,weight:9,fact:'The only salmon that turns fire-engine red with a green head to spawn, and the only one that feeds on plankton rather than fish out at sea.'},
   {id:'mtnking',name:'King Salmon',zone:6,rarity:'epic',size:[8,50],line:20,methods:['fly','spincast'],baits:['salmonegg','shiner','minnow'],leader:'fluoro',structure:['plungepool','run','waterfall','tailout'],season:['summer','fall'],time:['dawn','dusk'],xp:260,gold:740,weight:5,fact:'A river-run chinook fights the current for hundreds of miles without eating a thing, living entirely off the fat it built at sea.'},
   {id:'chumsalmon',name:'Chum Salmon',zone:6,rarity:'epic',size:[4,35],line:20,methods:['fly','spincast'],baits:['salmonegg','minnow','shiner'],leader:'fluoro',structure:['run','tailout','plungepool','waterfall'],season:['summer','fall'],time:['dawn','day','dusk'],xp:250,gold:700,weight:4.5,fact:'A spawning male grows a set of dog-like canine teeth and a wall of purple tiger stripes down its flank, which is why Alaskans have always called it the dog salmon.'},
-  {id:'whitesturgeon',name:'White Sturgeon',zone:6,rarity:'legendary',size:[20,300],line:40,methods:['still'],baits:['worm','crawfish','shad'],leader:'any',structure:['deephole','plungepool','run','alpinelake'],season:['all'],time:['dawn','dusk','night'],xp:420,gold:1280,weight:2,fact:'The largest freshwater fish in North America, armoured in bony plates instead of scales, and the biggest ever recorded topped 1,500 lb. Always released.'},
+  {id:'whitesturgeon',name:'White Sturgeon',zone:6,rarity:'legendary',size:[20,300],line:40,methods:['still'],baits:['worm','crawfish','shad'],leader:'any',structure:['plungepool','run','alpinelake'],season:['all'],time:['dawn','dusk','night'],xp:420,gold:1280,weight:2,fact:'The largest freshwater fish in North America, armoured in bony plates instead of scales, and the biggest ever recorded topped 1,500 lb. Always released.'},
   {id:'tigertrout',name:'Tiger Trout',zone:6,rarity:'legendary',size:[1,18],line:12,methods:['fly','spincast'],baits:['minnow','shiner','leech'],leader:'fluoro',structure:['undercut','boulders','beaverpond','plungepool'],season:['summer','fall'],time:['dawn','dusk','night'],xp:300,gold:860,weight:2.4,fact:'A sterile cross between a female brown trout and a male brook trout, named for the maze of dark vermiculation across its flanks; because it cannot reproduce, almost every one you meet arrived on a hatchery truck.'},
   {id:'apachetrout',name:'Apache Trout',zone:6,rarity:'legendary',size:[0.3,6],line:4,methods:['fly','spincast'],baits:['cricket','worm'],leader:'fluoro',structure:['springcreek','riffle','run','boulders'],season:['summer'],time:['day','dawn'],xp:260,gold:800,weight:2.2,fact:'Arizona\u2019s state fish, native only to the headwaters of the White Mountains, and in 2024 it became the first sportfish recovered well enough to come off the endangered species list.'},
   {id:'gilatrout',name:'Gila Trout',zone:6,rarity:'legendary',size:[0.3,5],line:4,methods:['fly','spincast'],baits:['cricket','worm'],leader:'fluoro',structure:['springcreek','plungepool','riffle','run'],season:['summer'],time:['day','dawn'],xp:250,gold:780,weight:2.2,fact:'Down to five relict streams in the Gila headwaters when it was first listed, it is now packed out by hand ahead of wildfires and has recovered enough to reopen a handful of tightly limited catch-and-release waters.'},
@@ -8112,6 +8121,37 @@ const AUDIO=(function(){
     if(!v.muted){ applyScene(); if(v.amb>0)startAmbience(); if(v.music>0)startMusic(); }
     if(rainOn&&!rainNodes)startRainNodes(rainHeavy); // rain requested before first gesture
   }
+  // V0.9.9.6: recovery. unlock() used to run ONCE. If iOS later interrupted
+  // the context (silent switch, a call, backgrounding the app) nothing ever
+  // resumed it, so sound stayed dead until the app was killed. wake() runs on
+  // EVERY gesture and on return to the foreground; a context that will not
+  // come back is thrown away and rebuilt inside the next gesture.
+  let lastRebuild=0, wakeT=null;
+  function kick(){try{const b=ctx.createBufferSource();b.buffer=ctx.createBuffer(1,1,ctx.sampleRate);b.connect(ctx.destination);b.start(0);}catch(e){}}
+  function rebuild(){
+    const now=Date.now();if(now-lastRebuild<1500)return;lastRebuild=now;
+    const wasRain=rainOn;
+    try{stopMusic();}catch(e){}
+    try{stopAmbience();}catch(e){}
+    try{stopRainNodes();}catch(e){}
+    try{crank(false);}catch(e){}
+    const old=ctx;ctx=null;unlocked=false;ok=true;
+    try{old&&old.close&&old.close();}catch(e){}
+    rainOn=wasRain;
+    unlock();
+  }
+  function wake(force){
+    if(!unlocked){unlock();return;}
+    if(!ctx)return;
+    if(force){rebuild();return;}
+    if(ctx.state==='running')return;
+    try{const pr=ctx.resume&&ctx.resume();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+    kick();
+    clearTimeout(wakeT);
+    wakeT=setTimeout(function(){
+      if(ctx&&ctx.state!=='running'&&document.visibilityState==='visible')rebuild();
+    },400);
+  }
   function refresh(){
     if(!ctx){return;}
     applyVols();const v=vols();
@@ -8121,14 +8161,18 @@ const AUDIO=(function(){
       if(v.music>0&&!musicOn)startMusic(); if(v.music<=0&&musicOn)stopMusic();
     }
   }
-  return {unlock:unlock, sfx:sfx, refresh:refresh, setMood:setMood, setScene:setScene,
+  return {unlock:unlock, wake:wake, sfx:sfx, refresh:refresh, setMood:setMood, setScene:setScene,
           startMusic:startMusic, stopMusic:stopMusic, setRain:setRain, crank:crank,
           available:function(){return ok;}};
 })();
 // Resume/unlock audio on the very first interaction (browser autoplay policy).
-['pointerdown','touchstart','keydown','click'].forEach(function(ev){
-  window.addEventListener(ev, function _u(){AUDIO.unlock();},{once:true, passive:true});
+// V0.9.9.6: on EVERY gesture, not once, so a context iOS silenced or
+// interrupted later (silent switch, phone call, app switch) comes back.
+['pointerdown','touchend','keydown'].forEach(function(ev){
+  window.addEventListener(ev, function(){AUDIO.wake();},{passive:true, capture:true});
 });
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')AUDIO.wake();});
+window.addEventListener('pageshow',function(){AUDIO.wake();});
 // Pull the player's cloud save and merge it into the live state. Called after
 // a successful sign in so progress follows the account, not the device.
 async function loadCloudSave(uid){
@@ -10475,7 +10519,7 @@ function updateGhosts(){
         // Interpolating between two water positions can still cut the inside of
         // a bend and clip the bank. Their real track is valid, so this is a
         // pixel-scale nudge, never a teleport.
-        if(shoreScene())keepOffWater(g);
+        if(shoreScene()&&(typeof g.zone!=='number'||g.zone===S.zone))keepOffWater(g);
       }
       continue;
     }
@@ -10655,6 +10699,14 @@ function startTournamentSync(){
         if(p.cos)g.cosmetic=p.cos;g.set=p.set||null;
         if(p.rod)g.rod=p.rod;if(p.reel)g.reel=p.reel;if(p.gen)g.gender=p.gen;if(p.skin)g.skinTone=p.skin;
       }
+      // V0.9.9.6: what they just reeled in. Freshness is judged on the SENDER's
+      // own clock (catch time vs. publish time), so joining late or a skewed
+      // phone never replays an old catch as if it just happened.
+      if(p.c&&p.c.n&&p.c.n!==g._lastCatchN){
+        const fresh=(typeof p.c.t==='number'&&typeof p.t==='number')?(p.t-p.c.t<10000):false;
+        g._lastCatchN=p.c.n;
+        if(fresh)ghostCaughtFish(g, p.c);
+      }
       // show their vanish state
       if(p.inv)g._invisibleUntil=nowMs+2000; else g._invisibleUntil=0;
       // apply any ability event aimed at me
@@ -10677,6 +10729,24 @@ function startTournamentSync(){
     });
   },function(){});
 }
+// V0.9.9.6: every catch is announced to the others in the match/world: a
+// floating tag over the angler who landed it plus a toast if they are in sight.
+function noteMyCatchForMp(f, w){
+  if(!mpActive()||!f)return;
+  tourn._catchSeq=(tourn._catchSeq||0)+1;
+  tourn._lastCatch={n:Date.now().toString(36)+'_'+tourn._catchSeq, id:f.id, nm:f.name, w:Math.round(w*100)/100, r:f.rarity, t:Date.now()};
+  try{publishMyPosition(true);}catch(e){}
+}
+function ghostCaughtFish(g, c){
+  const f=FISH.find(function(x){return x.id===c.id;});
+  const rar=(f&&f.rarity)||c.r||'common';
+  g._catchFx={text:fmtLb(c.w||0)+' lb '+(c.nm||(f&&f.name)||'fish'), col:RARITY_COLORS[rar]||'#fff', until:Date.now()+4500, at:Date.now()};
+  const sameZone=(typeof g.zone!=='number'||g.zone===S.zone);
+  const big=RARITY_ORDER.indexOf(rar)>=3;
+  if(sameZone||big){
+    toast((g.name||'Angler')+' landed a '+fmtLb(c.w||0)+' lb '+(c.nm||'fish')+(sameZone?'':' over in '+(ZONE_LBL[g.zone]||'another zone'))+'!', RARITY_COLORS[rar]||'#2aa890');
+  }
+}
 function publishMyPosition(force){
   const ref=myPosRef();
   if(!ref)return;
@@ -10693,9 +10763,10 @@ function publishMyPosition(force){
   // We own this doc outright, so a plain set() replaces it: no read-modify-write,
   // no nested field paths, and no contention with the other anglers.
   ref.set({posKey:tourn.posKey, uid:fbUser.uid,
-    wx:Math.round(boat.wx),wy:Math.round(boat.wy),heading:+boat.heading.toFixed(2),boat:S.boat, name:fbUsername, zone:S.zone,
+    wx:Math.round(boat.wx),wy:Math.round(boat.wy),heading:+boat.heading.toFixed(2),boat:gearGet('boat')||S.boat, name:fbUsername, zone:S.zone,
     cos:{hat:S.cosmetic.hat, shirt:S.cosmetic.shirt, shades:S.cosmetic.shades, crown:CROWNS_ON?(S.cosmetic.crown||'none'):'none'},set:equippedSetId()||null,
-    rod:S.rod, reel:S.reel, gen:S.gender||'male',skin:S.skinTone||'medlight',
+    rod:gearGet('rod')||S.rod, reel:gearGet('reel')||S.reel, gen:S.gender||'male',skin:S.skinTone||'medlight',
+    c:tourn._lastCatch||null,
     best:(activeTournament?(activeTournament.biggestWeight||0):0),bestNm:(activeTournament?(activeTournament.biggestName||''):''),
     sp:(activeTournament&&(isBounty()||activeTournament.limited))?(activeTournament.speciesCount||0):0,
     inv:invisibleUntil>Date.now(),act:tourn._pendingAct||null, smoke:tourn._pendingSmoke||null, t:Date.now()}).catch(function(){});
@@ -11057,7 +11128,9 @@ function drawGhostFull(g, dark){
     // region bag too. Restored in the finally below.
     if(_ghostBag)_ghostBag(g);
     boat.anchored=true;            // anchored pose so the rod & reel are shown
-    ORIGIN.x=sx; ORIGIN.y=sy+32;   // anchored boats render at ORIGIN.y-32
+    // anchored boats render at ORIGIN.y-32, a walker at ORIGIN.y-18: offset by
+    // the same amount so the figure sits exactly where they really are.
+    ORIGIN.x=sx; ORIGIN.y=sy+((typeof onFoot==='function'&&onFoot())?18:32);
     drawBoat(dark);
   }catch(e){}
   finally{
@@ -11076,7 +11149,11 @@ function _ghostBag(g){
   S.fgear=S.fgear||{};
   _ghostBagSaved={rid:rid, bag:S.fgear[rid]};
   const src=_ghostBagSaved.bag||{};
-  S.fgear[rid]={boat:ghostCraftFor(g), rod:g.rod||src.rod, reel:g.reel||src.reel,
+  // A real angler now publishes their freshwater rig; use it when it is gear
+  // that exists in this region, else the region's starter (never OUR rig).
+  const okHere=function(list,id){const it=list.find(function(x){return x.id===id;});return it&&it.world==='fresh'&&itemInRegion(it, rid)?id:null;};
+  const r0=(forHere(RODS)[0]||{}).id, l0=(forHere(REELS)[0]||{}).id;
+  S.fgear[rid]={boat:ghostCraftFor(g), rod:okHere(RODS,g.rod)||r0||src.rod, reel:okHere(REELS,g.reel)||l0||src.reel,
                 braid:src.braid, leader:src.leader, method:src.method,
                 baitSel:src.baitSel, lureSel:src.lureSel, tackleSel:src.tackleSel};
 }
@@ -11092,6 +11169,8 @@ const GHOST_CRAFT_FRESH={kayak:'canoe', jon:'jonboat', bay:'bassboat',
                          console:'no_boat1', walk:'jetsled', sport:'jetsled'};
 function ghostCraftFor(g){
   if(!isFresh())return g.boat||'kayak';
+  {const b=BOATS.find(function(x){return x.id===g.boat;});
+   if(b&&b.world==='fresh'&&itemInRegion(b, curRegionId()))return b.id;}
   if(S.zone===6)return 'waders';
   return GHOST_CRAFT_FRESH[g.boat]||'canoe';
 }
@@ -11107,7 +11186,7 @@ function drawGhosts(t, dark){
     // until their first real position arrives.
     if(g.real&&!g.hasReal)continue;
     // In a co op world friends roam separate zones: only draw same-zone players.
-    if(tourn.coop&&typeof g.zone==='number'&&g.zone!==S.zone)continue;
+    if(typeof g.zone==='number'&&g.zone!==S.zone)continue;
     const sx=g.wx-camera.x, sy=g.wy-camera.y;
     if(sx<-120||sx>CW+120||sy<-120||sy>CH+120)continue;
     const setId=g.set;
@@ -11125,6 +11204,17 @@ function drawGhosts(t, dark){
     ctx.fillStyle=g.isBot?'#eaf0f6':'#8fe6b6';
     ctx.fillText(g.name, sx, sy-48);
     if(setId){const sName=(setById(setId)||{}).name||'';ctx.font='800 10px Nunito, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(sName, sx, sy-62);ctx.fillStyle=setColorOf(setId);ctx.fillText(sName, sx, sy-62);}
+    // what they just reeled in: rises and fades over their head
+    if(g._catchFx&&now<g._catchFx.until){
+      const age=(now-g._catchFx.at)/1000, a=Math.min(1,(g._catchFx.until-now)/900);
+      const ty=sy-(setId?78:64)-Math.min(18,age*10);
+      ctx.globalAlpha=a;ctx.font='800 12px Nunito, sans-serif';
+      const txt='\u{1F3A3} '+g._catchFx.text, tw=ctx.measureText(txt).width+14;
+      ctx.fillStyle='rgba(10,25,40,.82)';
+      if(ctx.roundRect){ctx.beginPath();ctx.roundRect(sx-tw/2,ty-13,tw,19,9);ctx.fill();}else ctx.fillRect(sx-tw/2,ty-13,tw,19);
+      ctx.fillStyle=g._catchFx.col;ctx.fillText(txt, sx, ty+1);
+      ctx.globalAlpha=1;
+    }
     ctx.restore();
   }
 }
@@ -15167,20 +15257,24 @@ function render(ts){
   }
 
   // structures in world space, offset by camera, culled to viewport
-  const _rings=trollRingsOn();
+  const _rings=trollRingsOn(), _ringR=_rings?trollRingR():0;
+  const _ringClip=_rings&&shoreScene()?waterPathFor(S.zone):null;
   for(const s of activeStructures()){
     const sx=s.x-camera.x, sy=s.y-camera.y;
     // generous top margin so tall vertical piers stay drawn when their fishing
     // head scrolls just above the viewport
-    const _cm=_rings?TROLL_STRUCT_R:90;
+    const _cm=_rings?_ringR:90;
     if(sx<-_cm||sx>CW+_cm||sy<-Math.max(300,_cm)||sy>CH+_cm)continue;
     // weather-only temp spots get a soft pulsing "hot spot" ring so they're noticeable
     if(_rings){
       const on=_trollDrag&&bobber.struct===s;
-      ctx.save();ctx.setLineDash(on?[]:[7,7]);ctx.lineWidth=on?2.4:1.6;
+      ctx.save();
+      // freshwater: only the water part of the ring exists, so only draw that
+      if(_ringClip){ctx.translate(-camera.x,-camera.y);ctx.clip(_ringClip);ctx.translate(camera.x,camera.y);}
+      ctx.setLineDash(on?[]:[7,7]);ctx.lineWidth=on?2.4:1.6;
       ctx.strokeStyle=on?'rgba(255,214,120,.85)':'rgba(255,255,255,.32)';
-      ctx.fillStyle=on?'rgba(255,214,120,.10)':'rgba(255,255,255,.04)';
-      ctx.beginPath();ctx.arc(sx, sy, TROLL_STRUCT_R,0,6.283);ctx.fill();ctx.stroke();ctx.restore();
+      ctx.fillStyle=on?'rgba(255,214,120,.12)':'rgba(255,255,255,.05)';
+      ctx.beginPath();ctx.arc(sx, sy, _ringR,0,6.283);ctx.fill();ctx.stroke();ctx.restore();
     }
     if(s.temp){const pr=42+Math.sin(t*2.2)*5;const gg=ctx.createRadialGradient(sx, sy,6,sx, sy, pr);gg.addColorStop(0,'rgba(255,214,120,.22)');gg.addColorStop(1,'rgba(255,214,120,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(sx, sy, pr,0,6.28);ctx.fill();}
     drawStructure({kind:s.kind, x:sx, y:sy, tier:s.tier, pierLen:s.pierLen, seedX:s.x, seedY:s.y},t, sky.darkness);
@@ -17340,13 +17434,18 @@ let _trollHintAt=0;
 // it, measured from the boat itself rather than the lure trailing 96px behind.
 // The ring is drawn on the water whenever trolling is the method.
 const TROLL_STRUCT_R=150;
+// V0.9.9.6: freshwater spots sit against the bank, so a plain 150px circle was
+// half land. There the zone is the WATER inside a much wider reach: it starts
+// at the shoreline and runs further out, and is drawn clipped to the water.
+const TROLL_STRUCT_R_FRESH=260;
+function trollRingR(){return shoreScene()?TROLL_STRUCT_R_FRESH:TROLL_STRUCT_R;}
 let _trollBiteAt=0;
 function trollStructNear(){
-  const wx=ORIGIN.x+camera.x, wy=ORIGIN.y+camera.y;
+  const wx=ORIGIN.x+camera.x, wy=ORIGIN.y+camera.y, R=trollRingR();
   let best=null, bd=1e9;
   for(const s of activeStructures()){
     const d=Math.hypot(wx-s.x, wy-s.y);
-    if(d<TROLL_STRUCT_R&&d<bd){bd=d;best=s;}
+    if(d<R&&d<bd){bd=d;best=s;}
   }
   return best;
 }
@@ -17594,6 +17693,24 @@ function poolNow(){
     // presentation hurts (so switching baits/lures/methods finds what's biting)
     {const favor=presentationPref(f);const match=lure?favor:(m.snag?1:(1-favor));w*=0.5+match;}
     if(w>0.0001)out.push({f, w});
+  }
+  // V0.9.9.6: a freshwater legendary on ITS OWN spot, on a presentation Clancy
+  // names, in season, is a real (if small) chance, never a rounding error. Lure
+  // target lists are long in freshwater, so a legendary could be diluted below
+  // 0.1% of the pool on a combination Clancy recommends. Floor its share.
+  if(isFresh()){
+    const _sf=(typeof isBounty==='function'&&isBounty())||(typeof mermaidOn==='function'&&mermaidOn())
+            ||!!(activeTournament&&isFresh())||isBloodMoon();
+    for(const o of out){
+      const f=o.f;
+      if(f.rarity!=='legendary'||!f.structure.includes(st?stAlias:'open'))continue;
+      if(!_sf&&!(f.season.includes('all')||f.season.includes(season)))continue;
+      const tOK=isBloodMoon()||f.time.includes('all')||f.time.includes(ph);
+      const p=tOK?0.05:0.02;
+      const rest=out.reduce(function(a,b){return a+(b===o?0:b.w);},0);
+      const need=p*rest/(1-p);
+      if(o.w<need)o.w=need;
+    }
   }
   const strength=out.reduce((a, b)=>a+b.w,0);
   // Rarity-weighted bite delay: a pool dominated by rare fish is slow to bite.
@@ -18065,7 +18182,7 @@ function endSdewGame(success){
   // Ultra Legendary: win the fight and it lands, no gear check at all.
   if(f.rarity==='ultra'){land(f, w, true, false);return;}
   // drag ceiling: even a perfect fight loses if the reel is underpowered
-  if(fightStrength(f, w)>curReel().drag){snap(f, w,'Your '+curReel().name+' ('+curReel().drag+'lb drag) had no chance against a '+fmtLb(w)+' lb '+f.name+'. It spooled you and snapped off. You need a heavier reel.');return;}
+  if(dragNeededFor(f, w)>curReel().drag){snap(f, w,'Your '+curReel().name+' ('+curReel().drag+'lb drag) had no chance against a '+fmtLb(w)+' lb '+f.name+'. It spooled you and snapped off. You need a heavier reel.');return;}
   if(!f.surf&&f.leader==='wire'&&gearGet('leader')!=='wire'){if(Math.random()<.72){snap(f, w,'It bit straight through your '+curLeader().name.toLowerCase()+'! Toothy fish need wire.');return;}}
   {const need=lineNeededFor(f, w), have=curBraid().line;
    if(have<need){const ratio=need/have;const sc=Math.min(.9,(ratio-1)*.6+.12);
@@ -18557,7 +18674,7 @@ document.getElementById('reel-btn').addEventListener('click',()=>{
   // whatever reel, line or leader you happen to have on: no gear check at all.
   if(!(tut&&tut.forceTargetActive)&&f.rarity!=='ultra'){
   // drag ceiling: fish stronger than the reel's drag rating snaps automatically
-  if(fightStrength(f, w)>curReel().drag){return snap(f, w,'Your '+curReel().name+' ('+curReel().drag+'lb drag) couldn’t hold a '+fmtLb(w)+' lb '+f.name+'. It peeled off all your line and snapped. Bring a heavier reel.');}
+  if(dragNeededFor(f, w)>curReel().drag){return snap(f, w,'Your '+curReel().name+' ('+curReel().drag+'lb drag) couldn’t hold a '+fmtLb(w)+' lb '+f.name+'. It peeled off all your line and snapped. Bring a heavier reel.');}
   // wire cutoff
   if(f.leader==='wire'&&gearGet('leader')!=='wire'){if(Math.random()<0.72){return snap(f, w,'bit straight through your '+curLeader().name.toLowerCase()+'! Toothy fish need a wire leader.');}}
   // line break
@@ -18592,6 +18709,7 @@ function sharkRubyReward(f, w){
 }
 function land(f, w, perfect, bullseye){
   phase='caught';bobber.active=false;
+  try{noteMyCatchForMp(f, w);}catch(e){}
   AUDIO.sfx('catch',{tier:RARITY_ORDER.indexOf(f.rarity)});
   if(S.radarActive){S.radarActive=false;}
   // consume a lure (if one is in play) or bait. Trolling on plain bait consumes
@@ -19859,7 +19977,12 @@ function setAudioVol(key, v){
 function toggleMute(){
   if(!S.audio)S.audio={music:0.45,sfx:0.7,amb:0.5,muted:false};
   S.audio.muted=!S.audio.muted;
-  if(typeof AUDIO!=='undefined'){AUDIO.unlock();AUDIO.refresh();}
+  if(typeof AUDIO!=='undefined'){
+    // Unmuting rebuilds the audio engine inside this tap, so it is a sure way
+    // back if iOS left the old one silenced.
+    if(!S.audio.muted)AUDIO.wake(true);else AUDIO.unlock();
+    AUDIO.refresh();
+  }
   queueSaveSettings();renderSettings();
 }
 let _settingsSaveT=null;
@@ -20008,10 +20131,21 @@ function clancyUsableMethods(f){
 }
 // Lures that will draw this fish in its region (empty = bait only).
 function clancyLures(f){
+  // V0.9.9.6: the lure's method must also be one of the FISH's methods, the
+  // same hard gate poolNow() applies first.
   return LURES.filter(function(l){return (l.methods||[]).some(function(mid){
     const m=METHODS.find(function(x){return x.id===mid;});
-    return m&&m.zones.includes(f.zone);
+    return m&&m.zones.includes(f.zone)&&(f.methods||[]).includes(mid);
   })&&clancyLureWorks(l, f);});
+}
+// Does any method this fish can actually be caught on use bait? A fly- or
+// spinner-only trout listed "Best baits: crickets" was Clancy contradicting
+// himself: bait never goes on either rig.
+function clancyTakesBait(f){
+  return clancyUsableMethods(f).some(function(mid){
+    const m=METHODS.find(function(x){return x.id===mid;});
+    return m&&(m.bait||mid==='troll');
+  });
 }
 // The tackle category a method uses IN THIS FISH'S WORLD. `jig`, `bottom`,
 // `troll` and `livebait` are shared method ids with different tackle in each
@@ -20081,14 +20215,14 @@ function clancyFishDetail(id){
   const usable=clancyUsableMethods(f);
   const methods=usable.map(function(mid){const m=METHODS.find(x=>x.id===mid);return m?m.name:mid;}).join(', ')||'none';
   const tackle=clancyTackleFor(f, usable).join(', ')||'none';
-  const baitList=clancyBaits(f);
+  const baitList=clancyTakesBait(f)?clancyBaits(f):[];
   const lures=clancyLures(f).map(function(l){return l.name;});
   // Bait row has to admit when a fish takes NO bait sold here: an artificial-only
   // species (or one whose baits are stocked in another region) is a dead end
   // otherwise, and Clancy used to list baits you could not buy.
   const baitRow=baitList.length
     ? '<div class="mrow"><span class="ml">Best baits</span><span class="mv">'+baitList.join(', ')+'</span></div>'
-    : '<div class="mrow"><span class="ml">Best baits</span><span class="mv">None sold here, this one comes on artificials.</span></div>';
+    : '<div class="mrow"><span class="ml">Best baits</span><span class="mv">'+(clancyTakesBait(f)?'None sold here, this one comes on artificials.':'No bait, this one only comes on artificials.')+'</span></div>';
   const lureRow=lures.length
     ? '<div class="mrow"><span class="ml">Lures</span><span class="mv">'+lures.join(', ')+'</span></div>'
     : '<div class="mrow"><span class="ml">Lures</span><span class="mv">None, this one won’t take a lure. Use bait.</span></div>';
@@ -20117,6 +20251,8 @@ function clancyFishDetail(id){
     +'<div class="mrow"><span class="ml">Season</span><span class="mv"'+(inSeason?'':' style="color:#b3402a;"')+'>'+seasonTxt+'</span></div>'
     +'<div class="mrow"><span class="ml">Best time</span><span class="mv"'+(timeOK?'':' style="color:#b3402a;"')+'>'+timeTxt+'</span></div>'
     +'<div class="mrow"><span class="ml">Line</span><span class="mv">'+f.line+' lb+ to land one</span></div>'
+    +(f.rarity==='ultra'?'<div class="mrow"><span class="ml">Reel</span><span class="mv">Any: win the fight and she\'s yours</span></div>'
+      :'<div class="mrow"><span class="ml">Reel</span><span class="mv">'+Math.ceil(dragNeededFor(f,f.size[1]))+' lb drag+ for the biggest</span></div>')
     +'<button class="chooser-close" onclick="openClancyInfo()" style="margin-top:12px;">&larr; Back</button>'
     +'<button class="chooser-close" onclick="closeModal()">Close</button>';
 }
