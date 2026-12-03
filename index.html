@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.6</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -1314,7 +1314,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.6</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.7</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -2483,10 +2483,18 @@ function setLbTab(mode){
   document.getElementById("lbt-friends").classList.toggle("active",mode==="friends");
   renderLeaderboard();
 }
+// V9.9.7: the headline catch is re-derived from the per-species bests, so it can
+// never sit on a smaller fish than the logbook shows.
+function syncBiggest(){
+  let bw=+S.biggest||0, bn=S.biggestName||'';
+  FISH.forEach(function(f){const w=+((S.best||{})[f.id])||0;if(w>bw){bw=w;bn=f.name;}});
+  S.biggest=bw;S.biggestName=bn;
+}
 function pushLeaderboard(){
   if(!fbUser||!fbDb)return;
+  syncBiggest();
   if(typeof startPresence==='function')startPresence();   // friends see you as active
-  fbDb.collection("leaderboard").doc(fbUser.uid).set({
+  return fbDb.collection("leaderboard").doc(fbUser.uid).set({
     lastActive:Date.now(),
     username:fbUsername, totalCatches:S.totalCatches, biggestWeight:S.biggest||0,biggestName:S.biggestName||"",
     goldEarned:S.goldEarned||0,level:S.level, prestige:S.prestige||0,
@@ -2501,6 +2509,9 @@ async function renderLeaderboard(){
   if(!fbDb){el.innerHTML="<div class=\"lb-empty\">Sign in for leaderboard.</div>";return;}
   el.innerHTML="<div class=\"lb-empty\">Loading...</div>";
   try{
+    // Our own row first, so the board never opens on a stale record. Only once
+    // the cloud save is in, or a fresh device would publish blank stats.
+    if(fbUser&&cloudReady)await Promise.race([pushLeaderboard(),new Promise(function(r){setTimeout(r,1500);})]);
     let snap;
     if(lbMode==="friends"&&fbFriends.length>0){
       const ids=[fbUser.uid,...fbFriends.slice(0,9)];
@@ -5594,6 +5605,8 @@ function petNameOf(id){const p=PETS.find(function(x){return x.id===id;});return 
 // wallet: saltwater prestige boosts gold, freshwater prestige boosts cash.
 function prestigeOf(w){return ((w||curWorldId())==='fresh')?(S.fprestige||0):(S.prestige||0);}
 function prestigeCoinMult(w){return 1+0.10*Math.min(PRESTIGE_MAX, prestigeOf(w));}
+// V9.9.7: and +20% XP per prestige, from the prestige of the world being fished.
+function prestigeXpMult(w){return 1+0.20*Math.min(PRESTIGE_MAX, prestigeOf(w));}
 // Pig boosts either wallet; Bear is a freshwater companion and boosts cash only.
 function coinMult(){
   return prestigeCoinMult()
@@ -5658,7 +5671,7 @@ function prestigeRewardLine(next, w){
   const lines=['You’ll keep your <b>rubies</b>, <b>stats</b> and <b>Ultra</b> catches'
     +(w==='fresh'?', yer <b>region licences</b>, and everything ye own in <b>saltwater</b>.'
                  :', and everything ye own in <b>freshwater</b>.'),
-    'A permanent <b>+'+(next*10)+'% '+cur+' bonus</b> on every catch.'];
+    'A permanent <b>+'+(next*10)+'% '+cur+'</b> and <b>+'+(next*20)+'% XP bonus</b> on every catch.'];
   const pool=PETS.filter(function(p){return p.prestige===next&&((p.world||'salt')===(w||'salt'))&&!p.reward;});
   const pet=pool.map(function(p){return p.name;}).join(' & ');
   if(pet)lines.push('A new companion: the <b>'+pet+'</b> ('+pool[0].buff+').');
@@ -6400,8 +6413,8 @@ const FISH=[
   {id:'stripedmarlin',name:'Striped Marlin',zone:2,rarity:'legendary',size:[80,300],line:80,methods:['troll','livebait'],baits:['cutbait','pilchard'],leader:'wire',structure:['open','weedline','rip'],season:['summer','fall'],time:['day','dawn','dusk'],xp:260,gold:300,weight:1.2,fact:'One of the most acrobatic billfish, famous for greyhounding across the surface when hooked. Found in warm blue water offshore.'},
   {id:'bonefish',name:'Bonefish',zone:0,rarity:'epic',size:[2,14],line:12,methods:['cork','jig','livebait'],baits:['shrimp','crab'],leader:'fluoro',structure:['grass','sand','pass'],season:['spring','summer','fall'],time:['dawn','day','dusk'],xp:140,gold:160,weight:4,fact:'Called the "Gray Ghost" of the flats. One of the fastest fish in the ocean for its size. A trophy catch for sight fishermen. World record 16 lbs.'},
   {id:'roosterfish',name:'Roosterfish',zone:2,rarity:'epic',size:[10,80],line:40,methods:['troll','livebait'],baits:['pilchard','cutbait'],leader:'any',structure:['open','rip','weedline'],season:['summer','fall'],time:['dawn','day','dusk'],xp:150,gold:175,weight:4,fact:'Named for its distinctive seven spined dorsal fin that fans out like a rooster’s comb when excited. An aggressive surface feeder.'},
-  {id:'sawfish',name:'Sawfish',zone:0,rarity:'ultra',size:[100,700],line:130,methods:['livebait'],baits:['cutbait','pilchard','crab'],leader:'wire',structure:['pass','channel','mangrove','dock'],season:['all'],time:['night','dawn','dusk'],xp:1000,gold:1500,weight:1,spawnChance:0.0008,fact:'A critically endangered elasmobranch with a toothed rostrum used to slash prey. Once common in Florida waters, now one of the rarest encounters in the world. Catch and release only.'},
-  {id:'blackmarlin',name:'Black Marlin',zone:2,rarity:'ultra',size:[200,1500],line:130,methods:['troll','livebait','chunk'],baits:['cutbait','pilchard'],leader:'wire',structure:['deep','open','bluhole','oil_rig'],season:['summer','fall'],time:['day','dawn','dusk'],xp:1000,gold:1500,weight:1,spawnChance:0.0008,fact:'The largest and most powerful billfish on earth. World record 1,560 lbs. Known for violent, unstoppable runs. Only the Big Game reel and Sportfisher can realistically handle one.'},
+  {id:'sawfish',name:'Sawfish',zone:0,rarity:'ultra',size:[100,700],line:130,methods:['livebait'],baits:['cutbait','pilchard','crab'],leader:'wire',structure:['pass','channel','mangrove','dock'],season:['all'],time:['all'],xp:1000,gold:1500,weight:1,spawnChance:0.0008,fact:'A critically endangered elasmobranch with a toothed rostrum used to slash prey. Once common in Florida waters, now one of the rarest encounters in the world. Catch and release only.'},
+  {id:'blackmarlin',name:'Black Marlin',zone:2,rarity:'ultra',size:[200,1500],line:130,methods:['troll','livebait','chunk'],baits:['cutbait','pilchard'],leader:'wire',structure:['deep','open','bluhole','oil_rig'],season:['all'],time:['all'],xp:1000,gold:1500,weight:1,spawnChance:0.0008,fact:'The largest and most powerful billfish on earth. World record 1,560 lbs. Known for violent, unstoppable runs. Only the Big Game reel and Sportfisher can realistically handle one.'},
   // ── SURF SHARKS (caught only from the inshore surf; never appear in normal fishing) ──
   {id:'nurseshark',name:'Nurse Shark',zone:0,surf:true, rarity:'common',size:[20,200],line:80,methods:['surf'],baits:['jack','amberjack'],leader:'wire',structure:['surf'],season:['all'],time:['all'],xp:160,gold:110,weight:1,fact:'A slow, docile bottom dweller that suctions prey off the sand. Sluggish but heavy, a dead weight tug of war.'},
   {id:'sandbarshark',name:'Sandbar Shark',zone:0,surf:true, rarity:'uncommon',size:[30,150],line:80,methods:['surf'],baits:['jack','amberjack'],leader:'wire',structure:['surf'],season:['all'],time:['all'],xp:210,gold:150,weight:1,fact:'A stout, high finned requiem shark that patrols the bar. The classic surf catch along the beaches.'},
@@ -6443,7 +6456,7 @@ const FISH=[
   {id:'sostripedbass',name:'Striped Bass',zone:4,rarity:'rare',size:[5,40],line:20,methods:['livebait','jig','bottom'],baits:['shad','shiner','minnow'],leader:'any',structure:['deephole','creekchan','pilings','eddy'],season:['spring','fall','winter'],time:['dawn','dusk','night'],xp:130,gold:82,weight:10,fact:'Stripers are born to run upriver to spawn, and landlocked populations still stack against the dam every spring trying to keep going.'},
   {id:'soflathead',name:'Flathead Catfish',zone:4,rarity:'epic',size:[5,70],line:20,methods:['bottom','livebait'],baits:['shiner','minnow','crawfish'],leader:'any',structure:['logjam','timber','deephole','pilings'],season:['summer','fall'],time:['night','dusk'],xp:150,gold:100,weight:7,fact:'Flatheads want live fish and almost nothing else, which is why the stinkbaits that pile up channel cats will sit untouched all night.'},
   {id:'alligatorgar',name:'Alligator Gar',zone:4,rarity:'legendary',size:[20,250],line:80,methods:['bottom','livebait'],baits:['shad','shiner','minnow'],leader:'wire',structure:['deephole','creekchan','logjam','eddy'],season:['summer','fall'],time:['dusk','night','dawn'],xp:340,gold:230,weight:2,fact:'The largest fish in North American fresh water and a survivor of a hundred million years, with a double row of teeth and a snout like a real alligator.'},
-  {id:'alabamasturgeon',name:'Alabama Sturgeon',zone:4,rarity:'ultra',size:[1,4],line:20,methods:['bottom'],baits:['worm','crawfish'],leader:'fluoro',structure:['deephole','creekchan','eddy'],season:['all'],time:['dawn','dusk','night'],xp:1200,gold:1800,weight:1,spawnChance:0.0008,fact:'A small orange sturgeon found only in the Mobile River basin. Fewer than a handful have been seen alive in decades. It may be the rarest fish in America. Catch and release only.'},
+  {id:'alabamasturgeon',name:'Alabama Sturgeon',zone:4,rarity:'ultra',size:[1,4],line:20,methods:['bottom'],baits:['worm','crawfish'],leader:'fluoro',structure:['deephole','creekchan','eddy'],season:['all'],time:['all'],xp:1200,gold:1800,weight:1,spawnChance:0.0008,fact:'A small orange sturgeon found only in the Mobile River basin. Fewer than a handful have been seen alive in decades. It may be the rarest fish in America. Catch and release only.'},
   // ---------- NORTHERN (zone 5) ----------
   {id:'yellowperch',name:'Yellow Perch',zone:5,rarity:'common',size:[0.2,2.5],line:6,methods:['jig','livebait','ice'],baits:['minnow','worm','waxworm'],leader:'any',structure:['weedbed','point','gravelbar','timber'],season:['all'],time:['day','dawn','dusk'],xp:14,gold:7,weight:52,fact:'Perch travel in tight same-size schools, so the first one tells you the size of the next twenty, and they keep biting under a foot of ice.'},
   {id:'rockbass',name:'Rock Bass',zone:5,rarity:'common',size:[0.2,2],line:6,methods:['livebait','jig'],baits:['worm','crawfish','minnow'],leader:'any',structure:['rockledge','riprap','gravelbar','timber'],season:['all'],time:['day','dawn','dusk'],xp:16,gold:8,weight:48,fact:'The blazing red eye is the giveaway, and it can shift from pale to nearly black in seconds to match the rock it is sitting on.'},
@@ -6469,11 +6482,11 @@ const FISH=[
   {id:'sockeyesalmon',name:'Sockeye Salmon',zone:6,rarity:'rare',size:[3,12],line:10,methods:['fly','spincast'],baits:['salmonegg','shad'],leader:'fluoro',structure:['run','tailout','alpinelake','waterfall'],season:['summer','fall'],time:['dawn','day','dusk'],xp:140,gold:400,weight:9,fact:'The only salmon that turns fire-engine red with a green head to spawn, and the only one that feeds on plankton rather than fish out at sea.'},
   {id:'mtnking',name:'King Salmon',zone:6,rarity:'epic',size:[8,50],line:20,methods:['fly','spincast'],baits:['salmonegg','shiner','minnow'],leader:'fluoro',structure:['plungepool','run','waterfall','tailout'],season:['summer','fall'],time:['dawn','dusk'],xp:260,gold:740,weight:5,fact:'A river-run chinook fights the current for hundreds of miles without eating a thing, living entirely off the fat it built at sea.'},
   {id:'chumsalmon',name:'Chum Salmon',zone:6,rarity:'epic',size:[4,35],line:20,methods:['fly','spincast'],baits:['salmonegg','minnow','shiner'],leader:'fluoro',structure:['run','tailout','plungepool','waterfall'],season:['summer','fall'],time:['dawn','day','dusk'],xp:250,gold:700,weight:4.5,fact:'A spawning male grows a set of dog-like canine teeth and a wall of purple tiger stripes down its flank, which is why Alaskans have always called it the dog salmon.'},
-  {id:'whitesturgeon',name:'White Sturgeon',zone:6,rarity:'legendary',size:[20,300],line:40,methods:['still'],baits:['worm','crawfish','shad'],leader:'any',structure:['plungepool','run','alpinelake'],season:['all'],time:['dawn','dusk','night'],xp:420,gold:1280,weight:2,fact:'The largest freshwater fish in North America, armoured in bony plates instead of scales, and the biggest ever recorded topped 1,500 lb. Always released.'},
-  {id:'tigertrout',name:'Tiger Trout',zone:6,rarity:'legendary',size:[1,18],line:12,methods:['fly','spincast'],baits:['minnow','shiner','leech'],leader:'fluoro',structure:['undercut','boulders','beaverpond','plungepool'],season:['summer','fall'],time:['dawn','dusk','night'],xp:300,gold:860,weight:2.4,fact:'A sterile cross between a female brown trout and a male brook trout, named for the maze of dark vermiculation across its flanks; because it cannot reproduce, almost every one you meet arrived on a hatchery truck.'},
+  {id:'whitesturgeon',payMult:0.4,name:'White Sturgeon',zone:6,rarity:'legendary',size:[20,300],line:40,methods:['still'],baits:['worm','crawfish','shad'],leader:'any',structure:['plungepool','run','alpinelake'],season:['all'],time:['dawn','dusk','night'],xp:420,gold:1280,weight:2,fact:'The largest freshwater fish in North America, armoured in bony plates instead of scales, and the biggest ever recorded topped 1,500 lb. Always released.'},
+  {id:'tigertrout',payMult:0.4,name:'Tiger Trout',zone:6,rarity:'legendary',size:[1,18],line:12,methods:['fly','spincast'],baits:['minnow','shiner','leech'],leader:'fluoro',structure:['undercut','boulders','beaverpond','plungepool'],season:['summer','fall'],time:['dawn','dusk','night'],xp:300,gold:860,weight:2.4,fact:'A sterile cross between a female brown trout and a male brook trout, named for the maze of dark vermiculation across its flanks; because it cannot reproduce, almost every one you meet arrived on a hatchery truck.'},
   {id:'apachetrout',name:'Apache Trout',zone:6,rarity:'legendary',size:[0.3,6],line:4,methods:['fly','spincast'],baits:['cricket','worm'],leader:'fluoro',structure:['springcreek','riffle','run','boulders'],season:['summer'],time:['day','dawn'],xp:260,gold:800,weight:2.2,fact:'Arizona\u2019s state fish, native only to the headwaters of the White Mountains, and in 2024 it became the first sportfish recovered well enough to come off the endangered species list.'},
   {id:'gilatrout',name:'Gila Trout',zone:6,rarity:'legendary',size:[0.3,5],line:4,methods:['fly','spincast'],baits:['cricket','worm'],leader:'fluoro',structure:['springcreek','plungepool','riffle','run'],season:['summer'],time:['day','dawn'],xp:250,gold:780,weight:2.2,fact:'Down to five relict streams in the Gila headwaters when it was first listed, it is now packed out by hand ahead of wildfires and has recovered enough to reopen a handful of tightly limited catch-and-release waters.'},
-  {id:'cagoldentrout',name:'California Golden Trout',zone:6,rarity:'ultra',size:[0.5,6],line:4,methods:['fly'],baits:['cricket','worm'],leader:'fluoro',structure:['alpinelake','springcreek','riffle'],season:['summer'],time:['day'],xp:1300,gold:7600,weight:1,spawnChance:0.0008,fact:'California\'s state fish in its pure Sierra strain, above 10,000 feet in water that never warms. The most beautiful trout on earth and one almost nobody has seen alive.'},
+  {id:'cagoldentrout',name:'California Golden Trout',zone:6,rarity:'ultra',size:[0.5,6],line:4,methods:['fly'],baits:['cricket','worm'],leader:'fluoro',structure:['alpinelake','springcreek','riffle'],season:['all'],time:['all'],xp:1300,gold:7600,weight:1,spawnChance:0.0008,fact:'California\'s state fish in its pure Sierra strain, above 10,000 feet in water that never warms. The most beautiful trout on earth and one almost nobody has seen alive.'},
   // ---- ALASKAN ICE FISHING (V0.9.8.1). Its own mode, unlocked after the
   //      Mountains licence and open only from mid-fall through winter. Caught
   //      ONLY through a drilled hole, never from a normal cast: methods:['ice']
@@ -6486,7 +6499,7 @@ const FISH=[
   {id:'arcticchar',ruby:5,name:'Arctic Char',zone:6,ice:true,alaska:true,rarity:'rare',size:[2,25],line:10,methods:['ice'],baits:['salmonegg','minnow','leech'],leader:'fluoro',structure:['icehole'],season:['winter'],time:['dawn','dusk'],xp:230,gold:0,weight:16,iceDepth:[20,44],icePatience:8000,iceTS:0.60,iceRise:1.10,iceChase:true,fact:'The northernmost freshwater fish on earth, spawning in lakes so cold they stay ice-covered for most of the year.'},
   {id:'lingcod',ruby:10,name:'Lingcod',zone:6,ice:true,alaska:true,rarity:'epic',size:[5,60],line:20,methods:['ice'],baits:['minnow','shiner','shad'],leader:'wire',structure:['icehole'],season:['winter'],time:['day','dawn','dusk'],xp:340,gold:0,weight:8,iceDepth:[38,60],icePatience:6000,iceTS:0.80,iceRise:1.40,iceChase:true,fact:'Not a cod at all but a greenling, with a mouth of needle teeth and flesh that can run bright blue-green until the moment it is cooked.'},
   {id:'sheefish',ruby:30,name:'Inconnu',zone:6,ice:true,alaska:true,rarity:'legendary',size:[8,55],line:20,methods:['ice'],baits:['shiner','minnow','shad'],leader:'fluoro',structure:['icehole'],season:['winter'],time:['dawn','dusk','night'],xp:560,gold:0,weight:3,iceDepth:[12,40],icePatience:7000,iceTS:1.00,iceRise:1.60,iceChase:true,fact:'The sheefish, or inconnu, French for "the unknown one": the name voyageurs gave a giant silver fish nobody could identify. A tarpon-shaped predator of the far north.'},
-  {id:'greenlandshark',ruby:100,name:'Greenland Shark',zone:6,ice:true,alaska:true,rarity:'ultra',size:[200,1500],line:40,methods:['ice'],baits:['shad','shiner'],leader:'wire',structure:['icehole'],season:['winter'],time:['all'],xp:1600,gold:0,weight:1,spawnChance:0.01,iceDepth:[52,60],icePatience:4500,iceTS:1.00,iceRise:2.60,iceChase:true,fact:'The longest-lived vertebrate known: radiocarbon dating puts the oldest past four hundred years, meaning the one under your hole was already swimming before the United States existed.'},
+  {id:'greenlandshark',ruby:100,name:'Greenland Shark',zone:6,ice:true,alaska:true,rarity:'ultra',size:[200,1500],line:40,methods:['ice'],baits:['shad','shiner'],leader:'wire',structure:['icehole'],season:['all'],time:['all'],xp:1600,gold:0,weight:1,spawnChance:0.01,iceDepth:[52,60],icePatience:4500,iceTS:1.00,iceRise:2.60,iceChase:true,fact:'The longest-lived vertebrate known: radiocarbon dating puts the oldest past four hundred years, meaning the one under your hole was already swimming before the United States existed.'},
 ];
 
 // ===================== LENGTH (inches) =====================
@@ -8456,12 +8469,12 @@ function levelNeed(){return XP_CURVE[Math.min(S.level, XP_CURVE.length-1)];}
 
 // ===================== ACHIEVEMENTS =====================
 const TIER_INFO={
-  impressive:{color:'#4a9fd4',label:'Impressive',gold:2000},
+  impressive:{color:'#4a9fd4',label:'Impressive',gold:2000,cash:2000},
   extraordinary:{color:'#a872d8',label:'Extraordinary',ruby:15},
   goat:{color:'#e0a93c',label:'GOAT Status',ruby:100},
 };
 // Short reward label ("+2000g" / "+15 rubies") for a tier.
-function tierRewardLabel(tier){return tier.ruby?('+'+tier.ruby+' rubies'):('+'+(tier.gold||0)+'g');}
+function tierRewardLabel(tier){return tier.ruby?('+'+tier.ruby+' rubies'):('+'+(tier.gold||0)+'g & +'+(tier.cash||0)+' cash');}
 // V9.9.3: crowns are switched off for now. GOAT achievements still record the
 // crown in S.ownedCrowns so nobody loses one, but nothing shows or draws it.
 // Flip this back to true to bring them back as they were.
@@ -8502,7 +8515,7 @@ function checkAchievements(){
     S.achievements[a.id]=Date.now();
     const tier=TIER_INFO[a.tier];
     if(tier.ruby){S.rubies=(S.rubies||0)+tier.ruby;}
-    else{S.gold=(S.gold||0)+(tier.gold||0);S.goldEarned=(S.goldEarned||0)+(tier.gold||0);}
+    else{coinAdd(tier.gold||0,'salt');coinAdd(tier.cash||0,'fresh');}   // V9.9.7: pays both wallets
     if(a.crownId&&!S.ownedCrowns.includes(a.crownId))S.ownedCrowns.push(a.crownId);
     showAchievementCard(a, tier);
     any=true;
@@ -15632,6 +15645,7 @@ window.addEventListener('pointerup',function(e){
 canvas.addEventListener('click',e=>{
   // The cannon swallows the tap that fired it (and taps while armed) so it doesn't cast.
   if(_cannonArmed||Date.now()-(_cannonJustFired||0)<350)return;
+  if(flyHookNow())return;                // fly: "Fish on!" tap goes to the hookset
   // The fly loop owns the water while it is live. Pointer handlers can suppress
   // compatibility mouse events but never the synthesized `click`, so the beat-1
   // release that presents the fly lands here ~1ms later and (without this
@@ -17034,18 +17048,19 @@ function flyLoop(){
       // over. bobber is SCREEN space and isWaterAt takes WORLD, so camera bridges.
       if(bobber&&bobber.active){
         const step=(10.8+flyDrag*0.72)*dtF;
-        if(isWaterAt(bobber.x+camera.x, bobber.y+step+camera.y))bobber.y+=step;
-        else{
+        {
+          // V9.9.7: ride the river's own current, bends and all.
+          const base=flyCurrentAt(bobber.x+camera.x, bobber.y+camera.y);
           let slid=false;
-          for(const a of [0.6,-0.6,1.1,-1.1]){
-            const nx=bobber.x+Math.sin(a)*step, ny=bobber.y+Math.cos(a)*step;
+          for(const a of [0,0.35,-0.35,0.7,-0.7,1.1,-1.1,1.5,-1.5]){
+            const nx=bobber.x+Math.cos(base+a)*step, ny=bobber.y+Math.sin(base+a)*step;
             if(isWaterAt(nx+camera.x, ny+camera.y)){bobber.x=nx;bobber.y=ny;slid=true;break;}
           }
           if(!slid){flyEndDrift('The fly washed up against the bank.');return;}
         }
       }
       if(flyDrag>=100){flyEndDrift('The fly dragged across the seam and the lie went quiet.');return;}
-      if(now>=flyTakeAt&&flyTakeAt>0)flyTheTake();
+      if(now>=flyTakeAt&&flyTakeAt>0){flyTheTake();if(flyPhase==='idle')return;}
       else if(now>=flyDriftEnd){flyEndDrift('The drift ran out. Pick it up and cast again.');return;}
     }else{
       // In the take window the meter shows the closing window, not drag.
@@ -17133,6 +17148,35 @@ function flyStreamPoint(wx, wy){
   const off=Math.max(-room, Math.min(room, lat));
   const q={x:p.x+p.nx*off, y:p.y+p.ny*off};
   return isWaterAt(q.x, q.y, S.zone)?q:{x:wx, y:wy};    // never trade dry for dry
+}
+// Heading of the current at a world point. Ribbons are authored head to mouth,
+// except the beaver meadow's, which is drawn from the stem INTO the pond while
+// its water runs the other way. Off the channels (the ponds and the lake) water
+// heads for the nearest outlet.
+function flyCurrentAt(wx, wy){
+  const chans=channelsFor(S.zone), R=WORLD_DIMS[S.zone][0]*0.09;
+  let best=null, outlet=null;
+  chans.forEach(function(ch){
+    const pts=ch.pts, L=pts.length-1;
+    const rev=S.zone===6&&pts[L].x<WORLD_DIMS[6][0]*0.25;      // the beaver meadow
+    const head=rev?L:0, mouth=rev?0:L;
+    const od=Math.hypot(pts[head].x-wx, pts[head].y-wy);
+    if(!outlet||od<outlet.d)outlet={d:od, p:pts[head]};
+    let bi=0, bd=1e9;
+    for(let i=0;i<=L;i++){const d=Math.hypot(pts[i].x-wx, pts[i].y-wy);if(d<bd){bd=d;bi=i;}}
+    if(bi===mouth||bd>R)return;                                // run out, or too far off
+    if(!best||bd<best.d)best={d:bd, pts:pts, i:bi, dir:rev?-1:1, L:L, hw:pts[bi].hw};
+  });
+  if(!best&&S.zone===6&&wy>WORLD_DIMS[6][1]*0.94)return Math.PI/2;   // out through the canyon mouth
+  if(!best)return outlet?Math.atan2(outlet.p.y-wy, outlet.p.x-wx):Math.PI/2;
+  const p=best.pts[best.i];
+  let tx=p.ny*best.dir, ty=-p.nx*best.dir;                     // along the bank
+  // near an edge, lean back toward the thread a little way downstream
+  const q=best.pts[Math.max(0,Math.min(best.L, best.i+best.dir*2))];
+  const gx=q.x-wx, gy=q.y-wy, gm=Math.hypot(gx, gy)||1;
+  const k=Math.min(1, Math.max(0, best.d/Math.max(1,best.hw)-0.45));
+  tx+=gx/gm*k;ty+=gy/gm*k;
+  return Math.atan2(ty, tx);
 }
 // ---- beat 2: presentation + drift ----
 function flyPresent(){
@@ -17234,8 +17278,18 @@ function flyTheTake(){
   if(navigator.vibrate)try{navigator.vibrate(18);}catch(e){}
   setStatus('Fish on!');
   // A short beat first, so a mend tap already in flight can't land on the
-  // hookset bar and stop the marker by accident.
-  setTimeout(function(){if(phase==='waiting')triggerBite();},400);
+  // hookset bar and stop the marker by accident. A tap during the beat used to
+  // fall through to "Reeled in" and lose the fish; it now starts the hookset.
+  _flyHookPending=setTimeout(flyHookNow,400);
+}
+let _flyHookPending=0, _flyHookAt=0;
+function flyHookNow(){
+  if(!_flyHookPending)return false;
+  clearTimeout(_flyHookPending);_flyHookPending=0;
+  if(phase!=='waiting')return false;
+  _flyHookAt=Date.now();
+  triggerBite();
+  return true;
 }
 function flyResolveSet(){
   if(flyPhase!=='take')return;
@@ -18652,6 +18706,7 @@ function inBullseye(){
 
 document.getElementById('reel-btn').addEventListener('click',()=>{
   if(phase!=='biting')return;
+  if(Date.now()-_flyHookAt<300)return;   // the tap that opened this bar can't also stop it
   const snapZone={left:zoneSel.left, width:zoneSel.width};
   const snapMarker=marker.pos;
   const bullseye=inBullseye();
@@ -18730,7 +18785,8 @@ function land(f, w, perfect, bullseye){
   if(typeof activeChallenge!=='undefined'&&activeChallenge)challengeOnCatch(f, w);
   const isNew=S.caught[f.id]===1;
   const prevBest=S.best[f.id]||0;const pb=w>prevBest;if(pb)S.best[f.id]=w;
-  if(w>S.biggest){S.biggest=w;S.biggestName=f.name;}
+  if(w>(+S.biggest||0)){S.biggest=w;S.biggestName=f.name;}
+  syncBiggest();
   const[a, b]=f.size;const sizeFrac=(w-a)/Math.max(0.01,(b-a));
   let xp=Math.round(f.xp*(0.8+sizeFrac*0.5)*0.7); // global 30% xp reduction
   let gold=catchCoinValue(f, w);
@@ -18760,6 +18816,7 @@ function land(f, w, perfect, bullseye){
   if(_heatCash)gold=Math.round(gold*1.2);
   // V0.9: prestige (+10%/level) and the Pig pet (+20%) boost coins earned.
   gold=Math.round(gold*coinMult());
+  xp=Math.round(xp*prestigeXpMult(worldOf(f.zone)));
   // No gold from fish in a tournament/challenge (you fish for ranking & rubies),
   // but a co op friends world is casual: everyone keeps the coins they catch.
   if(activeTournament&&!(activeTournament.def&&activeTournament.def.coop))gold=0;
@@ -18866,7 +18923,7 @@ function catchCoinValue(f, w){
   // rollWeight can return above size[1] on its 1% record roll, so clamp exactly
   // the way lineNeededFor and fightStrength do.
   const sf=(b>a)?Math.max(0,Math.min(1,(w-a)/(b-a))):0.5;
-  return Math.max(1, Math.round(base*zm*(COIN_SIZE_LO+sf*(COIN_SIZE_HI-COIN_SIZE_LO))));
+  return Math.max(1, Math.round(base*zm*(COIN_SIZE_LO+sf*(COIN_SIZE_HI-COIN_SIZE_LO))*(f.payMult||1)));   // payMult: per-species trim
 }
 // Soft currency is gold in saltwater and cash in freshwater; the two never
 // convert, so the reward line must name the one that actually went up.
@@ -19897,7 +19954,7 @@ function renderStats(){
     const wid=row[0], label=row[1], cur=row[2];
     const lvl=prestigeOf(wid);
     html+='<div class="stat-line"><span class="sl-label">'+label+' prestige</span><span class="sl-val">'
-      +lvl+' / '+PRESTIGE_MAX+(lvl>0?' (+'+(lvl*10)+'% '+cur+')':'')+'</span></div>';
+      +lvl+' / '+PRESTIGE_MAX+(lvl>0?' (+'+(lvl*10)+'% '+cur+', +'+(lvl*20)+'% XP)':'')+'</span></div>';
   });
   const pets=ownedPets();
   if(pets.length)html+='<div class="stat-line"><span class="sl-label">Pets</span><span class="sl-val" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">'+pets.map(function(p){return '<img src="'+petImgSrc(p.id)+'" alt="'+p.name+'" title="'+p.name+'" style="width:22px;height:15px;object-fit:cover;border-radius:3px;vertical-align:middle;">';}).join('')+'</span></div>';
@@ -19909,7 +19966,7 @@ function renderStats(){
       const caught=pool.filter(function(f){return S.caught[f.id]>0;}).length;
       html+='<div style="margin-top:10px;padding:11px;border-radius:12px;background:linear-gradient(135deg,#3a2150,#5a2a8a);color:#fff;text-align:center;">'
         +'<div style="font-weight:800;font-family:\'Fredoka\';font-size:14px;">'+label+' prestige available!</div>'
-        +'<div style="font-size:11.5px;opacity:.9;margin:4px 0 8px;">You’ve caught every '+blurb+' species ('+caught+'). Resets only your '+label.toLowerCase()+' progress, for a permanent +'+((lvl+1)*10)+'% '+cur+' bonus and a new pet.</div>'
+        +'<div style="font-size:11.5px;opacity:.9;margin:4px 0 8px;">You’ve caught every '+blurb+' species ('+caught+'). Resets only your '+label.toLowerCase()+' progress, for a permanent +'+((lvl+1)*10)+'% '+cur+' and +'+((lvl+1)*20)+'% XP bonus and a new pet.</div>'
         +'<button onclick="prestigeFromStats(\''+wid+'\')" style="padding:8px 18px;border:none;border-radius:9px;background:#ffb347;color:#3a2a08;font-family:\'Fredoka\';font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #c47f1f;">Prestige '+lvl+' → '+(lvl+1)+'</button>'
         +'</div>';
     }else if(lvl<PRESTIGE_MAX){
@@ -20205,7 +20262,6 @@ function openClancyInfo(){
       }).join('')+'</div>';
   }
   modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'+_clancyHead()+body
-    +(isFresh()?clancyGreenlandHint():'')
     +'<button class="chooser-close" onclick="closeModal()" style="margin-top:12px;">Close</button>';
   bg.classList.add('show');
   // Only a real answer counts: tapping him before any cast just gets "cast first".
@@ -20259,8 +20315,8 @@ function clancyFishDetail(id){
     +'<button class="chooser-close" onclick="closeModal()">Close</button>';
 }
 // Clancy's sailboat: a fixed spot you can sail up to. Inshore in saltwater, and
-// in every freshwater region too, so he is never a world away.
-const CLANCY_ZONE_POS={0:[0.72,0.28], 3:[0.5,0.5], 4:[0.5,0.5], 5:[0.5,0.5], 6:[0.5,0.5]};
+// in the Midwest only in fresh water (V9.9.7).
+const CLANCY_ZONE_POS={0:[0.72,0.28], 3:[0.5,0.5]};
 const _clancyPosCache={};
 function clancyHere(){return Object.prototype.hasOwnProperty.call(CLANCY_ZONE_POS, S.zone);}
 function clancyBoatPos(){
@@ -20304,6 +20360,7 @@ function openWaterNear(z, px, py, avoid){
 // Clancy's standing tip: go find the Greenland Shark. Shown until you land one.
 const CLANCY_GREENLAND_HINT="I heard there have been some sightings of a <b>Greenland Shark</b> under the <b>Alaskan ice</b> up in the <b>Mountains</b>. Grab the Mountains Licence and an <b>Ice Auger</b>, cut a hole from mid fall through winter, and work yer jig deep, past 50 feet. It's the most catchable Ultra Legendary in these waters, and once she's hooked, win the fight and she's yers. No fancy gear needed.";
 function clancyGreenlandHint(){
+  if(S.zone!==3)return '';                    // V9.9.7: only from his Midwest boat
   if(S.caught&&S.caught.greenlandshark)return '';
   return '<div class="clancy-tip" style="margin-top:10px;padding:9px 11px;border:1.5px solid #4a9fd4;border-radius:11px;background:rgba(74,159,212,.10);">'+CLANCY_GREENLAND_HINT+'</div>';
 }
