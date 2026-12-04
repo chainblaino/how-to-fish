@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.7</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -458,7 +458,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .proj-part-name{flex:1;font-size:12.5px;font-weight:700;color:var(--wood-dark);}
   .proj-part-tick{font-size:13px;font-weight:900;color:#1f9d57;}
   .coin-s{width:15px;height:15px;background:radial-gradient(circle at 35% 30%,#ffe08a,#e0a93c 70%);border-radius:50%;border:1.5px solid #c4882a;display:inline-block;position:relative;container-type:size;box-sizing:border-box;}
-  .coin-s::after{content:'g';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:#8a5a14;font-size:9px;font-size:max(7px,78cqh);line-height:1;padding-bottom:12%;box-sizing:border-box;pointer-events:none;}
+  .coin-s::after{content:'g';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:#8a5a14;font-size:9px;font-size:max(7px,78cqh);line-height:1;padding-bottom:.44em;box-sizing:border-box;pointer-events:none;}
   /* Freshwater cash: a folded green note, so a glance at the HUD tells you which
      world's wallet you're looking at without reading the number. */
   /* Green Ice: the Greenland Shark's season dial, a shard of glacial ice. */
@@ -1027,6 +1027,18 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 .lb-subtabs{display:flex;gap:6px;margin-bottom:10px;}
 .lb-subtab{flex:1;padding:6px;border-radius:8px;border:1.5px solid #e7dcc7;background:var(--parchment);color:var(--text-soft);font-size:12px;font-weight:700;cursor:pointer;}
 .lb-subtab.active{background:var(--sea);color:#fff;border-color:#13506f;}
+.guide-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:12px;}
+.guide-tab{padding:7px 4px;border-radius:10px;border:1.5px solid #e7dcc7;background:var(--parchment);color:var(--text-soft);font-size:11.5px;font-weight:800;cursor:pointer;}
+.guide-tab.active{background:var(--sea);color:#fff;border-color:#13506f;}
+.guide-tab.ultra{color:#c21fb6;border-color:#f3b6ee;}
+.guide-tab.ultra.active{background:#c21fb6;color:#fff;border-color:#8e1585;}
+.guide-sec{font-size:12.5px;line-height:1.55;color:var(--ink);}
+.guide-sec h4{font-family:'Fredoka',sans-serif;font-size:14px;color:var(--wood-dark);margin:12px 0 4px;}
+.guide-sec h4:first-child{margin-top:0;}
+.guide-sec ul{margin:4px 0 6px;padding-left:18px;}
+.guide-sec li{margin:2px 0;}
+.guide-card{background:var(--parchment);border:1.5px solid #e7dcc7;border-radius:12px;padding:9px 11px;margin:7px 0;}
+.guide-card b.gt{font-family:'Fredoka',sans-serif;font-size:13.5px;}
 /* STRUCTURES */
 .struct-card{padding:11px 13px;border-radius:11px;background:var(--parchment);border:1.5px solid #e7dcc7;margin-bottom:8px;}
 .struct-card-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
@@ -1193,6 +1205,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
         <button class="menu-dd-item" data-go="projects"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v6l9 4 9-4V7"/><path d="M12 11v6"/></svg></span>Projects</button>
         <button class="menu-dd-item" data-go="tournament"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v4a6 6 0 0 1-12 0z"/><path d="M6 6H3v1a3 3 0 0 0 3 3"/><path d="M18 6h3v1a3 3 0 0 1-3 3"/><path d="M10 14h4l-1 4h-2z"/><path d="M8 20h8"/></svg></span>Multiplayer</button>
         <button class="menu-dd-item" data-go="friends"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 6a3 3 0 0 1 0 6"/><path d="M18 14a6 6 0 0 1 3 5"/></svg></span>Friends</button>
+        <button class="menu-dd-item" data-go="guide"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg></span>Guidebook</button>
         <button class="menu-dd-item" data-go="settings"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>Settings</button>
       </div>
       <div class="pill click world-pill" id="world-pill" onclick="openWorldSwap()" title="Travel between worlds"><span class="wp-crest" id="wp-crest"></span><span class="wp-txt"><span class="wp-k">Travel to</span><span class="wp-v" id="wp-name">Freshwater</span></span></div>
@@ -1272,11 +1285,11 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
     <button class="menu-tab active" data-mtab="shop">Shop</button>
     <button class="menu-tab" data-mtab="logbook">Logbook</button>
     <button class="menu-tab" data-mtab="quests">Quests</button>
-    <button class="menu-tab" data-mtab="stats">Stats</button><button class="menu-tab" data-mtab="projects">Projects</button><button class="menu-tab" data-mtab="tournament">Multiplayer</button><button class="menu-tab" data-mtab="friends">Friends</button><button class="menu-tab" data-mtab="settings">&#9881;</button>
+    <button class="menu-tab" data-mtab="stats">Stats</button><button class="menu-tab" data-mtab="projects">Projects</button><button class="menu-tab" data-mtab="tournament">Multiplayer</button><button class="menu-tab" data-mtab="friends">Friends</button><button class="menu-tab" data-mtab="guide">Guidebook</button><button class="menu-tab" data-mtab="settings">&#9881;</button>
   </div>
   <div class="menu-body">
     <div class="mpanel active" id="mp-shop">
-      <div class="shop-wallet" id="shop-wallet"><span class="wallet-chip"><span class="coin-s" id="wallet-coin-icon"></span> <span id="wallet-gold">0</span></span><span class="wallet-chip"><span class="gem-s"></span> <span id="wallet-rubies">0</span></span></div>
+      <div class="shop-wallet" id="shop-wallet"><button class="wallet-chip" id="wallet-ad" onclick="shopAdReward()" style="border:none;cursor:pointer;background:#2aa890;color:#fff;display:none;">▶ Ad +200 <span class="coin-s" id="wallet-ad-icon"></span></button><span class="wallet-chip"><span class="coin-s" id="wallet-coin-icon"></span> <span id="wallet-gold">0</span></span><span class="wallet-chip"><span class="gem-s"></span> <span id="wallet-rubies">0</span></span></div>
       <div class="shop-region" id="shop-region" style="display:none"></div>
       <div class="shop-tabs" id="shop-tabs"></div>
       <div id="shop-list"></div>
@@ -1300,6 +1313,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
     <div class="mpanel" id="mp-friends"><div style="font-size:13px;font-weight:800;color:var(--wood-dark);margin-bottom:10px;">Friends</div><div id="fwf-host"></div><div class="friend-search-row"><input class="friend-input" id="friend-search" placeholder="Search by username..." maxlength="16"><button class="friend-add-btn" onclick="searchFriend()">Add</button></div><div class="friend-msg" id="friend-err"></div><div id="friend-requests-section"></div><div id="friends-list"></div></div>
     <div class="mpanel" id="mp-projects"><div style="font-size:13px;font-weight:800;color:var(--wood-dark);margin-bottom:10px;">Projects</div><div style="font-size:11.5px;color:var(--text-soft);margin-bottom:12px;line-height:1.55;">Each part has a 1% chance to turn up on a cast in its region. Collect them all to use the project. Projects don't work in tournaments or challenges.</div><div id="projects-body"></div></div>
     <div class="mpanel" id="mp-settings"><div id="settings-body"></div></div>
+    <div class="mpanel" id="mp-guide"><div id="guide-body"></div></div>
   </div>
 </div>
 
@@ -1314,7 +1328,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.7</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.8</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -1520,7 +1534,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   <div class="lobby-box">
     <div class="lobby-title" id="lobby-title">Tournament Lobby</div>
     <div class="lobby-sub" id="lobby-sub"></div>
-    <div class="lobby-timer" id="lobby-timer">1:00</div>
+    <div class="lobby-timer" id="lobby-timer">0:30</div>
     <ul class="lobby-players" id="lobby-players"></ul>
     <button class="lobby-shop-btn" onclick="openInviteFriends()">Invite Friends</button>
     <button class="lobby-shop-btn" onclick="openShopFromLobby()">Open Shop</button>
@@ -1926,7 +1940,8 @@ function buildTutSteps(){
     {say:"Now listen close. Every so often a <b>LEGEND</b> hits, they don't use the hookset. It's a tug o' war: <b>HOLD the REEL</b> to keep her in the green bar till the meter fills. Let me give ye a free practice run, no reward, just the feel of it.",btn:"Bring it on"},
     {say:"Here she comes, a giant <b>"+legName+"</b>! <b>Hold REEL</b> to rise, release to sink. Keep her in the green and fill that bar!",hint:"Hold REEL, keep it in the green",await:'trialwin',onEnter:function(){tutStartTrial();}},
     {say:"YES!! Ye tamed a legend! Ye're ready for the salt now, angler.",btn:"One last thing"},
-    {say:"That's the lot. Remember: cast on a spot, then <b>tap my face</b> to see what's biting. If ye ever need more help, come find me out in the <b>inshore</b> on my sailboat. Tight lines, angler!",btn:"Start Fishing!",onBtn:function(){tutFinish();}},
+    {say:"That's the lot. Remember: cast on a spot, then <b>tap my face</b> to see what's biting. If ye ever need more help, come find me out in the <b>inshore</b> on my sailboat. Tight lines, angler!",btn:"One more thing"},
+    {say:"Want to know how anything works? Open the menu <b>☰</b> and tap the <b>Guidebook</b> to learn more. It's got a page on every part of the game, ultra legendaries and all.",hint:"☰ → Guidebook",btn:"Start Fishing!",onBtn:function(){tutFinish();}},
   ];
 }
 function showTutorial(){
@@ -2089,22 +2104,32 @@ const QUEST_RANK={common:0,uncommon:1,rare:2,epic:3,legendary:4,ultra:5};
 function _qRank(f){return QUEST_RANK[f.rarity]||0;}
 function qSpName(id){const f=FISH.find(function(x){return x.id===id;});return f?f.name:'fish';}
 // build(it, rng) for the "catch N of a random species" quests
-function _qBuildSpecies(rarity, goal){return function(it, rng){const p=FISH.filter(function(f){return f.rarity===rarity&&!f.surf&&!f.ice;});if(!p.length)return false;it.sp=p[Math.floor(rng()*p.length)].id;it.goal=goal;return true;};}
+function _qBuildSpecies(rarity, goal, world){return function(it, rng){const p=FISH.filter(function(f){return f.rarity===rarity&&!f.surf&&!f.ice&&(!world||worldOf(f.zone)===world);});if(!p.length)return false;it.sp=p[Math.floor(rng()*p.length)].id;it.goal=goal;return true;};}
 // build(it, rng) for the "catch a random species at X% of its max size" quests
-function _qBuildBig(rarity, frac){return function(it, rng){const p=FISH.filter(function(f){return f.rarity===rarity&&!f.surf&&!f.ice&&f.size&&f.size[1]>0;});if(!p.length)return false;const f=p[Math.floor(rng()*p.length)];it.sp=f.id;it.tgt=Math.round(f.size[1]*frac);it.goal=1;return true;};}
+function _qBuildBig(rarity, frac, world){return function(it, rng){const p=FISH.filter(function(f){return f.rarity===rarity&&!f.surf&&!f.ice&&(!world||worldOf(f.zone)===world)&&f.size&&f.size[1]>0;});if(!p.length)return false;const f=p[Math.floor(rng()*p.length)];it.sp=f.id;it.tgt=Math.round(f.size[1]*frac);it.goal=1;return true;};}
 // Each template: kind 'count' (match per catch), 'unique' (key per catch, goal =
 // distinct keys) or 'event' (evt + optional cond). weight biases the daily pick.
 const QUEST_TEMPLATES={
   rare:[
-    {id:'r_species5', diff:'rare', kind:'unique', goalBase:5, key:function(f){return f.id;}, text:function(){return 'Catch 5 different species of fish';}},
-    {id:'r_tourn',    diff:'rare', kind:'event', evt:'tournEnter', goalBase:1, text:function(){return 'Compete in a daily Tournament';}},
-    {id:'r_night10',  diff:'rare', kind:'count', goalBase:10, match:function(f, w, c){return !!c.night;}, text:function(){return 'Catch 10 fish at night';}},
-    {id:'r_struct5',  diff:'rare', kind:'unique', goalBase:5, key:function(f, w, c){return c.structKey||null;}, text:function(){return 'Catch a fish at 5 different structures';}},
-    {id:'r_zones3',   diff:'rare', kind:'unique', goalBase:3, key:function(f){return 'z'+f.zone;}, text:function(){return 'Catch a fish in inshore, nearshore, and offshore';}},
-    {id:'r_rare5',    diff:'rare', kind:'count', goalBase:5, build:_qBuildSpecies('rare',5), match:function(f, w, c, it){return f.id===it.sp;}, text:function(it){return 'Catch 5 '+qSpName(it.sp);}},
-    {id:'r_top10',    diff:'rare', kind:'event', evt:'tournPlace', goalBase:1, cond:function(p){return p.place<=10;}, text:function(){return 'Place top 10 or higher in a tournament';}},
-    {id:'r_bull3',    diff:'rare', kind:'event', evt:'bullseye', goalBase:1, cond:function(p){return p.streak>=3;}, text:function(){return 'Get 3 bullseyes in a row';}},
-    {id:'r_bigrare',  diff:'rare', kind:'count', weight:3, goalBase:1, build:_qBuildBig('rare',0.8), match:function(f, w, c, it){return f.id===it.sp&&w>=it.tgt;}, text:function(it){return 'Catch a '+qSpName(it.sp)+' '+it.tgt+' lb or larger';}}
+    {id:'r_species5', diff:'rare', world:'salt', kind:'unique', goalBase:5, key:function(f){return f.id;}, text:function(){return 'Catch 5 different saltwater species';}},
+    {id:'r_tourn',    diff:'rare', world:'salt', kind:'event', evt:'tournEnter', goalBase:1, text:function(){return 'Compete in a daily saltwater Tournament';}},
+    {id:'r_night10',  diff:'rare', world:'salt', kind:'count', goalBase:10, match:function(f, w, c){return !!c.night;}, text:function(){return 'Catch 10 saltwater fish at night';}},
+    {id:'r_struct5',  diff:'rare', world:'salt', kind:'unique', goalBase:5, key:function(f, w, c){return c.structKey||null;}, text:function(){return 'Catch a fish at 5 different saltwater structures';}},
+    {id:'r_zones3',   diff:'rare', world:'salt', kind:'unique', goalBase:3, key:function(f){return 'z'+f.zone;}, text:function(){return 'Catch a fish in inshore, nearshore, and offshore';}},
+    {id:'r_rare5',    diff:'rare', world:'salt', kind:'count', goalBase:5, build:_qBuildSpecies('rare',5,'salt'), match:function(f, w, c, it){return f.id===it.sp;}, text:function(it){return 'Catch 5 '+qSpName(it.sp);}},
+    {id:'r_top10',    diff:'rare', world:'salt', kind:'event', evt:'tournPlace', goalBase:1, cond:function(p){return p.place<=10;}, text:function(){return 'Place top 10 or higher in a saltwater tournament';}},
+    {id:'r_bull3',    diff:'rare', world:'salt', kind:'event', evt:'bullseye', goalBase:1, cond:function(p){return p.streak>=3;}, text:function(){return 'Get 3 bullseyes in a row in saltwater';}},
+    {id:'r_bigrare',  diff:'rare', world:'salt', kind:'count', weight:3, goalBase:1, build:_qBuildBig('rare',0.8,'salt'), match:function(f, w, c, it){return f.id===it.sp&&w>=it.tgt;}, text:function(it){return 'Catch a '+qSpName(it.sp)+' '+it.tgt+' lb or larger';}}
+  ],
+  // Freshwater's own rare quest (V0.9.9.8): only freshwater catches count, paid in cash.
+  rarefresh:[
+    {id:'rf_species5', diff:'rarefresh', world:'fresh', kind:'unique', goalBase:5, key:function(f){return f.id;}, text:function(){return 'Catch 5 different freshwater species';}},
+    {id:'rf_night10',  diff:'rarefresh', world:'fresh', kind:'count', goalBase:10, match:function(f, w, c){return !!c.night;}, text:function(){return 'Catch 10 freshwater fish at night';}},
+    {id:'rf_struct5',  diff:'rarefresh', world:'fresh', kind:'unique', goalBase:5, key:function(f, w, c){return c.structKey||null;}, text:function(){return 'Catch a fish at 5 different freshwater structures';}},
+    {id:'rf_regions2', diff:'rarefresh', world:'fresh', kind:'unique', goalBase:2, key:function(f){return 'z'+f.zone;}, text:function(){return 'Catch a fish in 2 different freshwater regions';}},
+    {id:'rf_count15',  diff:'rarefresh', world:'fresh', kind:'count', goalBase:15, match:function(){return true;}, text:function(){return 'Catch 15 freshwater fish';}},
+    {id:'rf_rare5',    diff:'rarefresh', world:'fresh', kind:'count', goalBase:5, build:_qBuildSpecies('rare',5,'fresh'), match:function(f, w, c, it){return f.id===it.sp;}, text:function(it){return 'Catch 5 '+qSpName(it.sp);}},
+    {id:'rf_bigrare',  diff:'rarefresh', world:'fresh', kind:'count', weight:3, goalBase:1, build:_qBuildBig('rare',0.8,'fresh'), match:function(f, w, c, it){return f.id===it.sp&&w>=it.tgt;}, text:function(it){return 'Catch a '+qSpName(it.sp)+' '+it.tgt+' lb or larger';}}
   ],
   epic:[
     {id:'e_epic10',    diff:'epic', kind:'count', goalBase:10, build:_qBuildSpecies('epic',10), match:function(f, w, c, it){return f.id===it.sp;}, text:function(it){return 'Catch 10 '+qSpName(it.sp);}},
@@ -2132,9 +2157,10 @@ const QUEST_TEMPLATES={
   ]
 };
 const QUEST_BY_ID={};
-['rare','epic','legendary'].forEach(function(d){QUEST_TEMPLATES[d].forEach(function(t){QUEST_BY_ID[t.id]=t;});});
-const QUEST_REWARD={rare:{gold:2000},epic:{rubies:15},legendary:{rubies:25}};
-function questRewardLabel(diff){const r=QUEST_REWARD[diff];return r.gold?('<span class="coin-s"></span> '+r.gold):('<span class="gem-s"></span> '+r.rubies);}
+['rare','rarefresh','epic','legendary'].forEach(function(d){QUEST_TEMPLATES[d].forEach(function(t){QUEST_BY_ID[t.id]=t;});});
+// Saltwater's rare quest pays gold, freshwater's pays cash.
+const QUEST_REWARD={rare:{gold:2000},rarefresh:{cash:2000},epic:{rubies:15},legendary:{rubies:25}};
+function questRewardLabel(diff){const r=QUEST_REWARD[diff];return r.gold?('<span class="coin-s"></span> '+r.gold):r.cash?('<span class="cash-s"></span> '+r.cash):('<span class="gem-s"></span> '+r.rubies);}
 function _qPickWeighted(pool, rng){
   let total=0;for(const t of pool)total+=(t.weight||1);
   let r=rng()*total;
@@ -2154,15 +2180,24 @@ function _qBuildSlot(diff, rng){
   const f=QUEST_TEMPLATES[diff][0];
   return {tid:f.id, prog:0,done:false, seen:[],goal:f.goalBase||1};
 }
-// Build (or fetch) today's 3 quests. Deterministic per ET day so a reload mid-day
+// Build (or fetch) today's 4 quests. Deterministic per ET day so a reload mid-day
 // keeps the same quests and progress; a new day swaps in a fresh set. Old saves
 // with retired quest ids are migrated to a fresh set.
 function todaysQuests(){
   const date=etDateSeed();
-  const valid=S.quests&&S.quests.date===date&&S.quests.items&&S.quests.items.length===3&&S.quests.items.every(function(it){return !!QUEST_BY_ID[it.tid];});
+  const allKnown=S.quests&&S.quests.items&&S.quests.items.every(function(it){return !!QUEST_BY_ID[it.tid];});
+  // A pre-V0.9.9.8 save from today has 3 slots: slot the freshwater rare in
+  // without throwing away the progress on the other three.
+  if(allKnown&&S.quests.date===date&&S.quests.items.length===3){
+    S.quests.items.splice(1,0,_qBuildSlot('rarefresh',mulberry32((strHash('clancyquests_fresh_'+date))>>>0)));
+    queueSave();
+  }
+  const valid=allKnown&&S.quests.date===date&&S.quests.items.length===4;
   if(valid)return S.quests;
   const rng=mulberry32((strHash('clancyquests_'+date))>>>0);
-  S.quests={date:date, items:[_qBuildSlot('rare',rng),_qBuildSlot('epic',rng),_qBuildSlot('legendary',rng)]};
+  const items=[_qBuildSlot('rare',rng),_qBuildSlot('epic',rng),_qBuildSlot('legendary',rng)];
+  items.splice(1,0,_qBuildSlot('rarefresh',mulberry32((strHash('clancyquests_fresh_'+date))>>>0)));
+  S.quests={date:date, items:items};
   queueSave();
   return S.quests;
 }
@@ -2175,6 +2210,7 @@ function questOnCatch(f, w, ctx){
   q.items.forEach(function(it){
     if(it.done)return;
     const tpl=QUEST_BY_ID[it.tid];if(!tpl||tpl.kind==='event')return;
+    if(tpl.world&&worldOf(f.zone)!==tpl.world)return;   // salt quests take salt fish, fresh take fresh
     if(tpl.kind==='unique'){
       const k=tpl.key(f, w, ctx, it);if(k==null)return;
       if(!it.seen)it.seen=[];if(it.seen.indexOf(k)<0)it.seen.push(k);
@@ -2197,6 +2233,7 @@ function questEvent(name, payload){
   q.items.forEach(function(it){
     if(it.done)return;
     const tpl=QUEST_BY_ID[it.tid];if(!tpl||tpl.kind!=='event'||tpl.evt!==name)return;
+    if(tpl.world&&curWorldId()!==tpl.world)return;
     if(tpl.cond&&!tpl.cond(payload, it))return;
     it.prog=(it.prog||0)+1;
     if(it.prog>=it.goal){it.prog=it.goal;it.done=true;grantQuestReward(it);}
@@ -2206,10 +2243,11 @@ function questEvent(name, payload){
 }
 function grantQuestReward(it){
   const tpl=QUEST_BY_ID[it.tid]||{};const r=QUEST_REWARD[tpl.diff]||{};
-  if(r.gold){S.gold=(S.gold||0)+r.gold;S.goldEarned=(S.goldEarned||0)+r.gold;}
+  if(r.gold)coinAdd(r.gold,'salt');
+  if(r.cash)coinAdd(r.cash,'fresh');
   if(r.rubies){S.rubies=(S.rubies||0)+r.rubies;}
   if(typeof updatePills==='function')updatePills();queueSave();
-  const msg=r.gold?('+'+r.gold+' gold'):('+'+r.rubies+' rubies');
+  const msg=r.gold?('+'+r.gold+' gold'):r.cash?('+'+r.cash+' cash'):('+'+r.rubies+' rubies');
   setTimeout(function(){toast('Quest complete! '+msg,'#e0a93c');},700);
 }
 // Context describing the most recent catch, for quest matching.
@@ -2434,7 +2472,8 @@ function equipCrown(id){
 function renderQuestsPanel(){
   const body=document.getElementById('quests-body');if(!body)return;
   const q=todaysQuests();
-  const dMeta={rare:{lbl:'Rare',col:(RARITY_COLORS&&RARITY_COLORS.rare)||'#3a9fd4'},epic:{lbl:'Epic',col:(RARITY_COLORS&&RARITY_COLORS.epic)||'#a35adf'},legendary:{lbl:'Legendary',col:(RARITY_COLORS&&RARITY_COLORS.legendary)||'#e0a93c'}};
+  const _rc=(RARITY_COLORS&&RARITY_COLORS.rare)||'#3a9fd4';
+  const dMeta={rare:{lbl:'Rare \u00b7 Salt',col:_rc},rarefresh:{lbl:'Rare \u00b7 Fresh',col:_rc},epic:{lbl:'Epic',col:(RARITY_COLORS&&RARITY_COLORS.epic)||'#a35adf'},legendary:{lbl:'Legendary',col:(RARITY_COLORS&&RARITY_COLORS.legendary)||'#e0a93c'}};
   let cards='';
   q.items.forEach(function(it){
     const tpl=QUEST_BY_ID[it.tid];if(!tpl)return;
@@ -2446,7 +2485,7 @@ function renderQuestsPanel(){
       +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">'
         +'<span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;color:#fff;background:'+dm.col+';padding:2px 8px;border-radius:10px;">'+dm.lbl+'</span>'
         +'<span style="flex:1;font-size:13.5px;font-weight:800;color:var(--ink);">'+txt+'</span>'
-        +'<span style="font-size:12.5px;font-weight:900;white-space:nowrap;color:'+(QUEST_REWARD[tpl.diff].gold?'#b8860b':'#d61f3a')+';">'+questRewardLabel(tpl.diff)+'</span>'
+        +'<span style="font-size:12.5px;font-weight:900;white-space:nowrap;color:'+(QUEST_REWARD[tpl.diff].gold?'#b8860b':QUEST_REWARD[tpl.diff].cash?'#2f7d4c':'#d61f3a')+';">'+questRewardLabel(tpl.diff)+'</span>'
       +'</div>'
       +(it.done
         ?'<div style="font-size:12.5px;font-weight:900;color:#2aa890;">✓ Complete &middot; reward claimed</div>'
@@ -2461,6 +2500,151 @@ function renderQuestsPanel(){
     +'</div>'
     +cards
     +'<div style="font-size:11px;color:var(--text-soft);text-align:center;margin-top:4px;line-height:1.5;">Fresh quests every day. Rewards are paid the moment ye finish one.</div>';
+}
+
+// ---- Clancy's Guidebook (V0.9.9.8) -----------------------------------------
+// A menu tab that explains every part of the game, one sub-tab per topic. The
+// data-driven pages (ultras, methods, sets, pets, licences, projects) are built
+// from the live tables so they can never drift from the game.
+let guideTab='basics';
+const ULTRA_REWARD_TXT={
+  sawfish:'Chainsaw Rod: unlocks a SLOW-MO button in every fight.',
+  blackmarlin:'Black Marlin Speedboat: the fastest boat in the game.',
+  greatwhite:'Great White Tooth Hook: an unbreakable jighead or circle hook.',
+  greenlandshark:'Green Ice: never runs out, and lets you set the season from the Conditions pill.',
+  alabamasturgeon:'Sturgeon Eggs: an endless bait that catches anything, with a 25% legendary roll on every cast.',
+  cagoldentrout:'Golden Trout companion: 10 minutes of rubies per catch, then a 12 hour rest.'
+};
+function _gList(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';}
+function _gNames(ids, table){return (ids||[]).map(function(id){const x=table.find(function(t){return t.id===id;});return x?x.name:id;}).join(', ');}
+function _gStruct(ids){return (ids||[]).map(function(k){return (STRUCT_META&&STRUCT_META[k]&&STRUCT_META[k].label)||k.replace(/_/g,' ');}).join(', ');}
+const GUIDE_SECTIONS=[
+  {id:'basics', label:'Basics', html:function(){return '<h4>Your first cast</h4>'
+    +_gList(['Drive (or hike) to a <b>structure</b>: docks, reefs, wrecks, weed beds and so on. Fish live on structure, and each species has its favourites.',
+      'Stop, then <b>cast</b>. When the bobber dips, tap to set the hook. Hit the bullseye for a better hookset.',
+      '<b>Reel</b> the fish in without snapping your line. Bigger fish need a stronger rod, reel and line.',
+      'Tap <b>Clancy’s face</b> (top right) at any time to see what’s biting where you are.'])
+    +'<h4>The rig bar</h4>'
+    +_gList(['<b>Method</b>: how you fish (cork, jig, trolling, fly...). Each method only works in certain zones.',
+      '<b>Tackle</b>: the hooks and rigs for that method. Tackle wears out and snaps.',
+      '<b>Bait / Lure</b>: what the fish eat. Bait methods need bait; artificial methods need a lure.',
+      '<b>Leader</b>: mono, fluoro or wire. Toothy fish need wire.'])
+    +'<h4>Out of gear?</h4><p>If you run dry and can’t afford a restock, watch a short ad and Clancy refills your kit.</p>';}},
+  {id:'worlds', label:'Worlds', html:function(){
+    const lic=FRESH_LICENSES.map(function(l){return '<b>'+ZONES[l.zone].name+'</b>: '+l.cost.toLocaleString()+' cash. '+l.blurb;});
+    return '<h4>Saltwater</h4>'
+    +_gList(['<b>Inshore</b>, <b>Nearshore</b> and <b>Offshore</b>. Bigger boats reach deeper water.',
+      'Saltwater pays <b>gold</b>.',
+      'Surf fishing is on the beach at the south edge of the inshore.'])
+    +'<h4>Freshwater</h4>'
+    +_gList(['Unlocks at <b>Level '+FRESH_UNLOCK_LVL+'</b>. Switch worlds with the <b>Travel to</b> pill.',
+      'Freshwater pays <b>cash</b>. Gold and cash never convert.',
+      'The <b>Midwest</b> is free. Every other region needs a one-time licence:'].concat(lic))
+    +'<h4>Fast travel</h4><p>Tap the <b>location pill</b> at the top to jump straight to any zone or region you can reach. The edge gates still work too.</p>';}},
+  {id:'methods', label:'Methods', html:function(){
+    return '<p>Each method is a real technique with its own tackle. Pick it from the rig bar.</p>'
+      +METHODS.map(function(m){
+        const where=(m.zones||[]).map(function(z){return ZONE_LBL[z];}).join(', ');
+        return '<div class="guide-card"><b class="gt">'+m.name+'</b> <span style="opacity:.65;font-weight:700;">· '+where+'</span><div>'+(m.blurb||'')+'</div></div>';
+      }).join('');}},
+  {id:'rarity', label:'Rarity', html:function(){
+    const r=['common','uncommon','rare','epic','legendary','ultra'];
+    return '<h4>Rarity tiers</h4>'
+      +r.map(function(k){return '<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 9px;border-radius:10px;color:#fff;font-weight:800;font-size:11px;background:'+RARITY_COLORS[k]+';">'+(k==='ultra'?'Ultra Legendary':k[0].toUpperCase()+k.slice(1))+'</span>';}).join('')
+      +'<h4>Legendary fights</h4>'
+      +_gList(['Legendaries skip the hookset and go straight into a tug of war.',
+        '<b>Hold REEL</b> to rise and let go to sink. Keep the fish inside the green bar until the meter fills.',
+        'Lose and you can retry once: watch an ad, or pay '+SDEW_RETRY_COST+' rubies.',
+        'Surf sharks and Alaskan ice fish go 3 rounds. Ultra legendaries go 5.'])
+      +'<h4>Seasons and time</h4><p>Most fish have a season and a time of day. Check a fish in your Logbook to see when and where it bites.</p>';}},
+  {id:'ultra', label:'Ultra Legendary', cls:'ultra', html:function(){
+    const ultras=FISH.filter(function(f){return f.rarity==='ultra';});
+    return '<p>The rarest fish in the game. There are <b>'+ultras.length+'</b>, three in each world. Catch one and you keep it forever: ultras survive every prestige.</p>'
+      +'<h4>How they work</h4>'
+      +_gList(['They bite in <b>any season and at any time</b>.',
+        'They don’t share the normal odds. Every cast with the right setup rolls its own tiny chance.',
+        'You need the <b>exact setup</b>: the right zone, method, bait and structure (listed below).',
+        'The fight is <b>5 rounds</b> and the hardest in the game. Retries are always <b>free</b>.'])
+      +'<h4>Boost your odds</h4>'
+      +_gList(['<b>Penguin</b> companion (saltwater prestige 5): +100%.',
+        '<b>Blood Moon</b>: one night every in-game year, +100%.',
+        '<b>Jeremy Set</b>: +50%.',
+        'All three stack.'])
+      +'<h4>The species</h4>'
+      +ultras.map(function(f){
+        const where=f.surf?'Surf fishing (inshore beach)':(f.alaska?'Alaskan ice (through the Mountains)':ZONE_LBL[f.zone]);
+        return '<div class="guide-card" style="border-color:#f3b6ee;"><b class="gt" style="color:#c21fb6;">'+f.name+'</b> <span style="opacity:.65;font-weight:700;">· '+worldOf(f.zone).replace('salt','Saltwater').replace('fresh','Freshwater')+'</span>'
+          +_gList(['<b>Where</b>: '+where,
+            '<b>Method</b>: '+_gNames(f.methods, METHODS),
+            '<b>Bait</b>: '+_gNames(f.baits, BAIT),
+            '<b>Structure</b>: '+_gStruct(f.structure),
+            '<b>Line</b>: '+f.line+' lb or stronger, '+f.leader+' leader',
+            '<b>Reward</b>: '+(ULTRA_REWARD_TXT[f.id]||'Bragging rights.')])
+          +'</div>';
+      }).join('');}},
+  {id:'modes', label:'Surf, Ice & Fly', html:function(){return '<h4>Surf fishing</h4>'
+    +_gList(['Unlocks once you own the top saltwater rod and reel with 130 lb braid.',
+      'Drive to the beach at the south edge of the inshore. Jacks and amberjacks you catch become surf bait.',
+      'Every surf bite is a shark, and the fights go 3 rounds.'])
+    +'<h4>Ice fishing</h4>'
+    +_gList(['Northern region, winter only: pick the Ice fishing method once the lakes freeze.',
+      'Drop your jig down the hole and watch the flasher. Jig to tempt fish up to it.',
+      'The Mountains lead on to Alaskan ice, home of the Greenland Shark.'])
+    +'<h4>Fly fishing</h4>'
+    +_gList(['Mountains only. You need a fly rod and a fly reel.',
+      'Cast upstream and let the fly drift with the current. When a fish takes it, tap to set the hook.'])
+    +'<h4>Surf and ice in your Logbook</h4><p>Surf and ice catches stay in your Logbook after a prestige.</p>';}},
+  {id:'money', label:'Currency', html:function(){return _gList([
+      '<span class="coin-s"></span> <b>Gold</b>: earned in saltwater, spent in saltwater shops.',
+      '<span class="cash-s"></span> <b>Cash</b>: earned in freshwater, spent in freshwater shops and licences.',
+      '<span class="gem-s"></span> <b>Rubies</b>: the premium currency, shared by both worlds. Used for fight retries, sets and more.',
+      'In the shop, tap <b>▶ Ad +200</b> to watch an ad for 200 gold or cash (whichever world you’re in).',
+      'Bigger and rarer fish pay more. Prestige adds a permanent bonus.']);}},
+  {id:'quests', label:'Quests', html:function(){return '<p>Clancy hands out <b>4 quests a day</b>. They reset at midnight Eastern.</p>'
+    +_gList(['<b>Rare · Salt</b>: saltwater catches only. Pays <span class="coin-s"></span> 2000 gold.',
+      '<b>Rare · Fresh</b>: freshwater catches only. Pays <span class="cash-s"></span> 2000 cash.',
+      '<b>Epic</b>: pays <span class="gem-s"></span> 15 rubies.',
+      '<b>Legendary</b>: pays <span class="gem-s"></span> 25 rubies.',
+      'Rewards pay out the moment you finish. There’s nothing to claim.']);}},
+  {id:'prestige', label:'Prestige & Pets', html:function(){
+    const pet=function(w){return PETS.filter(function(p){return (p.world||'salt')===w&&!p.reward;}).map(function(p){return '<b>'+p.name+'</b> (prestige '+p.prestige+'): '+p.buff;});};
+    return '<h4>Prestige</h4>'
+    +_gList(['Catch <b>every species</b> in a world (ultras, surf and Alaskan ice don’t count) and Clancy offers you a Prestige. Each world has its own, up to '+PRESTIGE_MAX+'.',
+      'It resets that world’s money, gear and Logbook. You keep rubies, stats, ultra catches, surf and ice catches, and freshwater licences.',
+      'Each prestige gives a permanent <b>+10% money</b> and <b>+20% XP</b> per level, plus a new companion.'])
+    +'<h4>Saltwater companions</h4>'+_gList(pet('salt'))
+    +'<h4>Freshwater companions</h4>'+_gList(pet('fresh'));}},
+  {id:'sets', label:'Sets', html:function(){
+    return '<p>Sets are outfits bought with rubies. Wear all three pieces for the bonus; in multiplayer the set’s ability unlocks too.</p>'
+      +SETS.map(function(st){return '<div class="guide-card"><b class="gt" style="color:'+(st.color==='#eef2f6'?'#7a8794':st.color)+';">'+st.name+'</b>'
+        +'<div><b>Bonus</b>: '+(st.bonus||'')+'</div>'
+        +(st.ability?'<div><b>'+st.ability+'</b>: '+(st.abilityDesc||'')+'</div>':'')+'</div>';}).join('');}},
+  {id:'projects', label:'Projects', html:function(){
+    return '<p>Projects are built from parts, one from each region. Every cast has a <b>1% chance</b> to reel up the part for the region you’re in.</p>'
+      +PROJECTS.map(function(pj){return '<div class="guide-card"><b class="gt">'+pj.name+'</b><div>'+(pj.blurb||'')+'</div></div>';}).join('');}},
+  {id:'multi', label:'Multiplayer', html:function(){return _gList([
+      '<b>Daily Tournament</b>: a timed match against other anglers. The lobby fills for 30 seconds, then everyone fishes for the target species.',
+      '<b>Lobbies</b>: host or join a custom match with your own rules.',
+      '<b>Co op</b>: fish a shared world with friends. There’s no scoring, and the shop stays open.',
+      '<b>Challenges</b>: go head to head with a friend.',
+      'In multiplayer, structures are solid and you can’t park on a spot someone else is fishing. Trolling rings are wider.',
+      'Set abilities only work in multiplayer.']);}},
+  {id:'clancy', label:'Clancy', html:function(){return _gList([
+      'Tap Clancy’s face (top right) for a fish finder: what bites here, on what, and when.',
+      'In the Inshore and the Midwest, look for his boat. Tap it for advice.',
+      'He runs the daily quests and offers you a prestige when you’re ready.']);}}
+];
+function setGuideTab(id){guideTab=id;renderGuide();}
+function renderGuide(){
+  const body=document.getElementById('guide-body');if(!body)return;
+  const sec=GUIDE_SECTIONS.find(function(x){return x.id===guideTab;})||GUIDE_SECTIONS[0];
+  let inner='';try{inner=sec.html();}catch(e){console.warn('guide',e);inner='<p>This page couldn’t load.</p>';}
+  body.innerHTML='<div style="display:flex;align-items:center;gap:9px;margin-bottom:11px;">'
+      +'<div style="width:36px;height:36px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #1d5e7a;line-height:0;box-sizing:border-box;">'+CLANCY_SVG+'</div>'
+      +'<div><div style="font-family:\'Fredoka\';font-weight:800;font-size:15px;color:var(--wood-dark);">Clancy\'s Guidebook</div>'
+      +'<div style="font-size:11px;color:var(--text-soft);">Tap a page to learn how it works.</div></div></div>'
+    +'<div class="guide-tabs">'+GUIDE_SECTIONS.map(function(x){return '<button class="guide-tab'+(x.cls?' '+x.cls:'')+(x.id===sec.id?' active':'')+'" onclick="setGuideTab(\''+x.id+'\')">'+x.label+'</button>';}).join('')+'</div>'
+    +'<div class="guide-sec">'+inner+'</div>';
 }
 // ---- Legendary practice fight (no reward; retried until won) ----
 function tutStartTrial(){
@@ -3165,7 +3349,7 @@ function enterTournament(defId){
   if(!def.alwaysOn&&tStatus(def)!=="open"){toast("Sign-up window is closed.","#b3402a");return;}
   coinSpend(def.fee, mw);updatePills();queueSave();
   const meEntry={uid:fbUser?fbUser.uid:"guest",username:fbUsername, isBot:false};
-  activeLobby={def:def, players:[meEntry],timeLeft:60};
+  activeLobby={def:def, players:[meEntry],timeLeft:30};
   document.getElementById("lobby-title").textContent=def.name;
   const fishStr=def.bounty?("Bounty · "+BOUNTY_GOAL+" species in order"):(def.targetFish?def.targetFish.name+" ("+RAR_LBL[def.rarity]+")":RAR_LBL[def.rarity]+" fish");
   document.getElementById("lobby-sub").textContent=fishStr+" · "+def.fee+" "+coinLabel(matchWorld(def))+" entry · "+ZONE_LBL[def.zone];
@@ -5718,6 +5902,7 @@ function doPrestige(w){
   // Drop this world's logbook, keeping ultras (and the whole of the other world).
   FISH.forEach(function(f){
     if(f.rarity==='ultra')return;                 // ultra catches always persist
+    if(f.surf||f.ice||f.alaska)return;            // surf and ice logs persist too
     if(worldOf(f.zone)!==w)return;                // the other world is untouched
     delete S.caught[f.id];delete S.best[f.id];
   });
@@ -5861,6 +6046,42 @@ function clancyFailsafe(){
   if(coinGet()>=clancyKitCost(kit))return false;
   // Already just helped: swallow the cast rather than stacking gifts.
   if(Date.now()-_failsafeAt<FAILSAFE_MS)return true;
+  // V0.9.9.8: the restock costs a rewarded ad now. Only where ads can't run
+  // at all (plain web build) does Clancy still hand it over for free, so no
+  // one is ever stranded.
+  if(TTNative.adsAvailable()){offerGearAd(kit);return true;}
+  clancyGrantKit(kit, false);
+  return true;
+}
+function clancyKitList(kit){
+  const got=[];
+  if(kit.tackle)got.push(FAILSAFE_TACKLE+' '+kit.tackle.name);
+  if(kit.bait)got.push(FAILSAFE_BAIT+' '+kit.bait.name);
+  if(kit.lure)got.push(FAILSAFE_LURES+' '+kit.lure.name);
+  // Join naturally: several item names already contain an ampersand ("Tapered
+  // Leader & Tippet"), so joining on one more stutters.
+  return (got.length>1)?(got.slice(0,-1).join(', ')+' and '+got[got.length-1]):(got[0]||'a kit');
+}
+function offerGearAd(kit){
+  const modal=document.getElementById('modal');
+  window._gearAdKit=kit;
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">\u00d7</span>'
+    +'<div class="mname" style="margin-bottom:2px;">Out of gear</div>'
+    +'<div class="ws-sub" style="margin:4px 0 12px;">Watch a short ad to restock: '+clancyKitList(kit)+'.</div>'
+    +'<button class="catch-ok" id="gear-ad-btn" style="width:100%;margin:0 0 8px;" onclick="watchGearAd()">\u25b6 Watch ad to refill</button>'
+    +'<button class="chooser-close" style="width:100%;margin:0;" onclick="closeModal()">Not now</button>';
+  document.getElementById('modal-bg').classList.add('show');
+}
+function watchGearAd(){
+  const kit=window._gearAdKit;if(!kit)return;
+  const b=document.getElementById('gear-ad-btn');if(b)b.disabled=true;
+  TTNative.showRewardedAd().then(function(earned){
+    if(!earned){if(b)b.disabled=false;toast('The ad didn\u2019t finish, so no refill yet.','#b58b53');return;}
+    window._gearAdKit=null;closeModal();
+    clancyGrantKit(kit, true);
+  });
+}
+function clancyGrantKit(kit, fromAd){
   _failsafeAt=Date.now();
   S.baitInv=S.baitInv||{};S.tackleInv=S.tackleInv||{};S.lureInv=S.lureInv||{};S.tackleSel=S.tackleSel||{};
   const got=[];
@@ -5884,11 +6105,23 @@ function clancyFailsafe(){
   }
   if(typeof ensureRig==='function')ensureRig();
   updateRigBar&&updateRigBar();queueSave&&queueSave();
-  // Join naturally: several item names already contain an ampersand ("Tapered
-  // Leader & Tippet"), so joining on one more stutters.
-  const list=(got.length>1)?(got.slice(0,-1).join(', ')+' and '+got[got.length-1]):got[0];
-  toast("Cap'n Clancy slipped ye "+list+", can’t have ye stranded!",'#e0a93c');
-  return true;
+  const list=clancyKitList(kit);
+  toast(fromAd?('Restocked: '+list+'. Tight lines!'):("Cap'n Clancy slipped ye "+list+", can’t have ye stranded!"),'#e0a93c');
+}
+// Shop: watch a rewarded ad for 200 of the wallet you are standing in.
+const SHOP_AD_REWARD=200;
+function shopAdReward(){
+  if(!TTNative.adsAvailable()){toast('No ad is available right now.','#b58b53');return;}
+  const b=document.getElementById('wallet-ad');if(b)b.disabled=true;
+  const w=curWorldId();
+  TTNative.showRewardedAd().then(function(earned){
+    if(b)b.disabled=false;
+    if(!earned){toast('The ad didn\u2019t finish, so no reward this time.','#b58b53');return;}
+    coinAdd(SHOP_AD_REWARD, w);
+    updatePills&&updatePills();queueSave();
+    if(typeof renderShop==='function')renderShop();
+    toast('+'+SHOP_AD_REWARD+' '+(w==='fresh'?'cash':'gold')+'!','#e0a93c');
+  });
 }
 
 
@@ -9868,11 +10101,16 @@ function _pushHull(o, sh){
   }
   return true;
 }
+// Outside multiplayer only the built things (piers, bridges, rigs, dams) stop a
+// hull. The fishing structures themselves (wrecks, timber, brush, rocks, oyster
+// beds...) are low in the water and you can drive right over them.
+const BUILT_SOLIDS={bridge:1,dock:1,boatdock:1,oil_rig:1,power_plant:1,dam:1,tailrace:1,waterfall:1};
 function keepOffSolids(o){
-  const list=activeStructures();
+  const list=activeStructures(), mp=mpActive();
   for(let pass=0;pass<3;pass++){
     let moved=false;
     for(let i=0;i<list.length;i++){
+      if(!mp&&!BUILT_SOLIDS[list[i].kind])continue;
       const shapes=solidShapes(list[i]);
       if(!shapes)continue;
       for(let b=0;b<shapes.length;b++){if(_pushHull(o, shapes[b]))moved=true;}
@@ -11948,7 +12186,7 @@ function gateNeedsLicense(tz){
 // worldSwapBlock() uses: session state, then activity, then destination.
 // Returns '' when the jump is legal, else a sentence to show the player.
 function regionTravelBlock(z){
-  if(!isFresh())return 'Region travel is a freshwater thing.';
+  if(worldOf(z)!==curWorldId())return 'Switch worlds first.';
   if(activeTournament||tourn.active||tourn.coop)return 'You can\u2019t change regions during a match.';
   if(_worldSwapping)return 'Already travelling.';
   if(typeof surfActive!=='undefined'&&surfActive)return 'Leave the surf first.';
@@ -11957,7 +12195,7 @@ function regionTravelBlock(z){
   if(typeof flyPhase!=='undefined'&&flyPhase!=='idle')return 'Finish the drift first.';
   if(typeof snagPhase!=='undefined'&&snagPhase!=='idle')return 'Reel the treble in first.';
   if(typeof phase!=='undefined'&&phase!=='idle')return 'Reel your line in first.';
-  if(!freshUnlocked())return 'Reach Level '+FRESH_UNLOCK_LVL+' to unlock the freshwater.';
+  if(isFresh()&&!freshUnlocked())return 'Reach Level '+FRESH_UNLOCK_LVL+' to unlock the freshwater.';
   if(z===S.zone)return 'You\u2019re already here.';
   return gateBlockReason(z);
 }
@@ -12688,7 +12926,7 @@ else if(s.kind==='crab_trap'){
       else{ctx.fillStyle='rgba(255,70,70,'+(dark*.9)+')';ctx.beginPath();ctx.arc(x+28,y-27,2.2,0,6.28);ctx.fill();}
     }
   }else if(s.kind==='baitball'){
-    const rr_=(i)=>{const v=Math.sin(i*127.1+x*.71+y*.39)*43758.5;return v-Math.floor(v);};
+    const rr_=(i)=>{const v=Math.sin(i*127.1+sx*.71+sy*.39)*43758.5;return v-Math.floor(v);};
     // dark massed core under the shimmer
     const bg2=ctx.createRadialGradient(x, y,2,x, y,26);
     bg2.addColorStop(0,'rgba(30,52,60,.45)');bg2.addColorStop(1,'rgba(30,52,60,0)');
@@ -14728,9 +14966,6 @@ function drawSportfisher(dark){
 // sharp billed bow, sleek body, dorsal sail fin and a sickle tail.
 function drawMarlinBoat(dark){
   const now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
-  // wake shadow
-  ctx.fillStyle='rgba(0,18,32,.4)';
-  ctx.beginPath();ctx.moveTo(0,-44);ctx.quadraticCurveTo(40,4,28,54);ctx.quadraticCurveTo(0,64,-28,54);ctx.quadraticCurveTo(-40,4,0,-44);ctx.closePath();ctx.fill();
   // long marlin bill (spear) off the bow
   ctx.lineCap='round';
   ctx.strokeStyle='#23262e';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(0,-44);ctx.lineTo(0,-84);ctx.stroke();
@@ -17494,7 +17729,9 @@ const TROLL_STRUCT_R=150;
 // half land. There the zone is the WATER inside a much wider reach: it starts
 // at the shoreline and runs further out, and is drawn clipped to the water.
 const TROLL_STRUCT_R_FRESH=260;
-function trollRingR(){return shoreScene()?TROLL_STRUCT_R_FRESH:TROLL_STRUCT_R;}
+// Multiplayer gets a wider ring: the spots are contested, so a pass nearby counts.
+const TROLL_MP_MULT=1.5;
+function trollRingR(){const r=shoreScene()?TROLL_STRUCT_R_FRESH:TROLL_STRUCT_R;return mpActive()?Math.round(r*TROLL_MP_MULT):r;}
 let _trollBiteAt=0;
 function trollStructNear(){
   const wx=ORIGIN.x+camera.x, wy=ORIGIN.y+camera.y, R=trollRingR();
@@ -17979,6 +18216,7 @@ let sdewLunar=false;                           // Astronaut "Lunar Sun": this fi
 // starts you back at round 1, which is what the 5 rubies are actually buying.
 let sdewRound=1, sdewRounds=1;
 function sdewRoundsFor(){
+  if(hookedFish&&hookedFish.rarity==='ultra')return 5;   // ultras go five rounds
   if(sdewSurf)return 3;
   if(sdewIce&&iceMode==='alaska')return 3;
   return 1;
@@ -19293,7 +19531,7 @@ function flashRigGap(){
 document.getElementById('zone-pill').addEventListener('click',()=>{
   // Freshwater opens the Regions board (licences, lock state, where you are);
   // saltwater keeps the plain travel hint, since it has no licence system.
-  if(isFresh()&&!mpActive()&&!activeTournament){openRegionsModal();return;}
+  if(!mpActive()&&!activeTournament){isFresh()?openRegionsModal():openSaltTravelModal();return;}
   const g=gatesFor();
   const move=isFresh()&&curZone().walk?'hike':'drive';
   const hint=g.map(x=>(gateBlockReason(x.tz)?'Locked: ':'')+x.label+(x.dir==='deeper'?' ('+move+' north)':' ('+move+' south)')).join(' · ');
@@ -19333,6 +19571,31 @@ function openRegionsModal(){
     +rows
     +'<div class="mrow"><span class="ml">Your cash</span><span class="mv">'+coinGet('fresh').toLocaleString()+'</span></div>'
     +'<div class="mfact">Tap any open region to travel there. The edge gates still work if you\u2019d rather drive it.</div>';
+  document.getElementById('modal-bg').classList.add('show');
+}
+
+// Saltwater fast travel: the three zones, gated by the boat only.
+function openSaltTravelModal(){
+  let rows='';
+  worldZones('salt').forEach(function(z){
+    const zn=ZONES[z], here=(S.zone===z), block=regionTravelBlock(z);
+    let right, act='';
+    if(here)right='<span style="color:var(--text-soft);font-weight:800;">You are here</span>';
+    else if(!block){
+      right='<span style="color:#1f9d57;font-weight:800;">Travel \u203a</span>';
+      act=' style="cursor:pointer;" onclick="regionTeleport('+z+')" title="Travel to '+zn.name+'"';
+    }
+    else right='<span style="color:#b58b53;font-weight:800;">'+block+'</span>';
+    rows+='<div class="mrow"'+act+'>'
+      +'<span class="ml">'+(here?'\u25b8 ':'')+zn.name+'<span style="opacity:.6;font-weight:600;"> \u00b7 '+zn.sub+'</span></span>'
+      +'<span class="mv">'+right+'</span></div>';
+  });
+  const modal=document.getElementById('modal');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">\u00d7</span>'
+    +'<div class="mname" style="margin-bottom:2px;">Fast Travel</div>'
+    +'<div class="ws-sub" style="margin:4px 0 10px;">Jump straight to any water your boat can handle.</div>'
+    +rows
+    +'<div class="mfact">The edge gates still work if you\u2019d rather drive it.</div>';
   document.getElementById('modal-bg').classList.add('show');
 }
 
@@ -19469,6 +19732,7 @@ document.querySelectorAll('.menu-tab').forEach(t=>t.addEventListener('click',()=
     if(t.dataset.mtab!=='quests'){stopQuestCountdown();}
     if(t.dataset.mtab==='friends'){loadFriendRequests();}
     if(t.dataset.mtab==='settings'){renderSettings();}
+    if(t.dataset.mtab==='guide'){renderGuide();}
     if(t.dataset.mtab==='projects'){renderProjectsPanel();}
     if(t.dataset.mtab==='logbook'){tutNotify('logbook');}
     if(t.dataset.mtab==='projects'){tutNotify('projects');}
@@ -19652,6 +19916,8 @@ function renderShop(){return withLobbyShopZone(_renderShopNow);}
 function _renderShopNow(){
   const wg=document.getElementById('wallet-gold');if(wg)wg.textContent=coinGet().toLocaleString();
   const wi=document.getElementById('wallet-coin-icon');if(wi)wi.className=isFresh()?'cash-s':'coin-s';
+  const wa=document.getElementById('wallet-ad');if(wa)wa.style.display=TTNative.adsAvailable()?'':'none';
+  const wai=document.getElementById('wallet-ad-icon');if(wai)wai.className=isFresh()?'cash-s':'coin-s';
   const wr=document.getElementById('wallet-rubies');if(wr)wr.textContent=S.rubies||0;
   // Folder tabs. Pets & Crowns now live in the Projects tab; leaders are owned
   // from the start and swapped on the rig bar, so neither appears in the shop.
