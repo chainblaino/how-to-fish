@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "pos": {
+      "$posKey": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.child('uid').val() === $uid && newData.child('wx').isNumber() && newData.child('wy').isNumber() && newData.child('t').isNumber()"
+        }
+      }
+    }
+  }
+}
