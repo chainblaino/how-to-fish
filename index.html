@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.1</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -523,6 +523,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .items-btn .ib-icon{width:16px;height:16px;border-radius:4px;background:repeating-linear-gradient(45deg,#ffe27a 0 4px,#ffb347 4px 8px);display:inline-block;}
   .cannon-btn{position:absolute;right:14px;bottom:264px;z-index:8;display:none;align-items:center;gap:7px;padding:10px 15px;border-radius:14px;border:2px solid #f0a070;background:linear-gradient(135deg,#5a4030,#2a1c12);color:#fff;font-weight:900;font-family:'Fredoka';font-size:14px;cursor:pointer;box-shadow:0 4px 0 #1a1008;user-select:none;-webkit-user-select:none;touch-action:manipulation;}
   .cannon-btn.show{display:flex;}
+  .snowball-ic{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dcecf6 60%,#a9cbe0);border:1.5px solid #8fb4cc;}
   .cannon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1008;}
   .cannon-btn.armed{border-color:#ffd24a;box-shadow:0 0 0 2px #ffd24a, 0 4px 0 #1a1008;}
   .cannon-btn .cb-ic{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7a7a82,#1a1a1e);display:inline-block;}
@@ -955,6 +956,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 #tut-arrow.show{display:block;}
 #tut-arrow.down{transform:rotate(180deg);}
 #tut-arrow.left{transform:rotate(-90deg);}
+#tut-arrow.right{transform:rotate(90deg);}
 #tut-arrow svg{display:block;animation:tutbob .9s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));}
 @keyframes tutbob{0%,100%{transform:translateY(0);}50%{transform:translateY(7px);}}
 .tut-npc-portrait{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:2px solid var(--accent);overflow:hidden;line-height:0;}
@@ -1352,7 +1354,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.1</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.2</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -1920,17 +1922,27 @@ function tutPointTick(){
   ar.classList.add('show');
   // A full-width row (a shop item) is aimed at its right end, where the buy button is.
   const cx=Math.max(18,Math.min(innerWidth-18,(el&&el.classList.contains('shop-item'))?r.right-46:r.left+r.width/2));
-  // Menu rows are wide and short: point at them from the right, pointing left.
+  const cy=r.top+r.height/2;
+  // Four places the arrow can sit around its target. Take the first that is on
+  // screen and stays clear of Clancy's speech box, so it never lands on his text.
+  const below={cls:'',      l:cx,             t:r.bottom+4};
+  const above={cls:'down',  l:cx,             t:r.top-38};
+  const right={cls:'left',  l:r.right+22,     t:cy-17};
+  const left ={cls:'right', l:r.left-22,      t:cy-17};
   const wideRow=r.width>140&&r.height<70&&r.left<innerWidth/2&&r.right+44<innerWidth;
-  ar.classList.toggle('left',wideRow);
-  if(wideRow){
-    ar.classList.remove('down');
-    ar.style.left=Math.min(innerWidth-20,r.right+22)+'px';ar.style.top=(r.top+r.height/2-17)+'px';
-  }else if(r.top+r.height/2<innerHeight/2){
-    ar.classList.remove('down');ar.style.left=cx+'px';ar.style.top=(r.bottom+4)+'px';     // below, pointing up
-  }else{
-    ar.classList.add('down');ar.style.left=cx+'px';ar.style.top=(r.top-38)+'px';         // above, pointing down
-  }
+  const order=wideRow?[right,below,above,left]:(cy<innerHeight/2?[below,above,right,left]:[above,below,right,left]);
+  const npc=document.getElementById('tut-npc');
+  const box=(npc&&npc.classList.contains('show'))?npc.getBoundingClientRect():null;
+  const fits=function(c){
+    const a={l:c.l-17,t:c.t-2,r:c.l+17,b:c.t+36};
+    if(a.l<2||a.r>innerWidth-2||a.t<2||a.b>innerHeight-2)return false;
+    if(box&&a.r>box.left-6&&a.l<box.right+6&&a.b>box.top-6&&a.t<box.bottom+6)return false;
+    return true;
+  };
+  const pick=order.find(fits)||order[0];
+  ar.classList.remove('down','left','right');
+  if(pick.cls)ar.classList.add(pick.cls);
+  ar.style.left=pick.l+'px';ar.style.top=pick.t+'px';
 }
 function tutPointStart(){if(!_tutArrowT)_tutArrowT=setInterval(tutPointTick,200);tutPointTick();}
 function tutPointStop(){if(_tutArrowT){clearInterval(_tutArrowT);_tutArrowT=null;}const ar=document.getElementById('tut-arrow');if(ar)ar.classList.remove('show');}
@@ -1966,7 +1978,8 @@ function buildTutSteps(){
     {say:"No two fish want the same thing, and what they want changes with the <b>time of day</b>, the <b>weather</b> and the <b>season</b>. Some days they hammer <b>lures</b>; other days only natural <b>bait</b> will do. So always switch it up: try different baits and lures, work different <b>structure</b>, and change yer <b>method</b>, cork, jig, live bait, trolling, until ye find what's biting.",btn:"Got it"},
     {say:"Ye can check the conditions any time. See the <b>weather</b> up top? <b>Tap it</b> and I'll show ye the moon, tide, weather and wind, and how each one is helpin' or hurtin' the bite.",hint:"Tap the weather, top left",await:'conditions',point:['#env-pill']},
     {say:"That's yer forecast. Each line says how much it's boostin' or cuttin' the bite, and the <b>total</b> at the bottom sums it up. When the fish go quiet, check here first.",btn:"Got it",onBtn:function(){closeModal();}},
-    {say:"Now, there's <b>two worlds</b> to fish. See the <b>Travel to Freshwater</b> button up in the <b>top left</b>? Tap it to swap between the <b>saltwater</b> and the <b>freshwater</b>, and tap it again to come home. The freshwater opens at <b>Level 3</b>.",btn:"Two worlds!",point:['#world-pill']},
+    {say:"Now, there's <b>two worlds</b> to fish. See the <b>Travel to Freshwater</b> button up in the <b>top left</b>? Tap it to swap between the <b>saltwater</b> and the <b>freshwater</b>, and tap it again to head back. The freshwater opens at <b>Level 3</b>.",btn:"Two worlds!",point:['#world-pill']},
+    {say:"That same button has one more stop: <b>Home</b>. It's yer own place. Buy a house and furniture, paint the walls, mount yer best catch as a <b>trophy</b>, and every pet ye own lives there. Invite yer friends over to show it off.",btn:"Home sweet home",point:['#world-pill']},
     {say:"Each world keeps its own coin. <b>GOLD</b> is the saltwater wallet and <b>CASH</b> is the freshwater one, and they never convert, so earn each where ye spend it. Gear's the same: saltwater tackle stays in the salt, freshwater tackle in the fresh. <b>RUBIES</b> are the rare stuff that works everywhere: win them in tournaments and challenges for gear sets, abilities and special items.",btn:"Makes sense"},
     {say:"One more thing to keep an eye on: <b>Projects</b>. Open the menu <b>☰</b> and tap <b>Projects</b>.",hint:"Open ☰ → Projects",await:'projects',point:_tutMenuPoint('projects')},
     {say:"Every project is built from <b>parts</b>, one from each region. Every cast has a <b>1% chance</b> to reel up the part for that region, so fish all over. Finish the <b>Surf Drone</b> for faster surf fishing, the <b>Ruby Submarine</b> for free rubies every day, or the <b>Ice Shanty Heater</b> to earn more on the ice. Yer <b>pets</b> live in here too.",btn:"Got it",onBtn:function(){closeMenu();}},
@@ -2095,7 +2108,7 @@ function flushFreshIntro(){
   _pendingFreshIntro=false;
   clancyTalk([
     {say:"<b>Level 3!</b> The <b>freshwater</b> is open to ye now: lakes, rivers, swamps and mountain streams, with a whole new logbook of fish.",btn:"Where?"},
-    {say:"Tap the <b>Travel to Freshwater</b> button in the <b>top left</b> and head over. The same button brings ye back to the salt any time.",btn:"Got it"},
+    {say:"Tap the <b>Travel to Freshwater</b> button in the <b>top left</b> and head over. The same button brings ye back to the salt any time, and it's also the way <b>Home</b>, where ye decorate yer own place and hang a trophy.",btn:"Got it"},
     {say:"Mind yer wallet: freshwater runs on <b>CASH</b>, not gold, and ye earn it by fishing there. Ye'll start in the <b>Midwest</b>, and each new region needs its own <b>licence</b>, bought with cash.",btn:"Let's go!"}
   ]);
 }
@@ -3613,7 +3626,7 @@ function startTournamentMode(def){
     bountyList:(def.bounty?(def.bountyList||[]).slice():null), bountyIdx:0,
     limited:!!def.limited, limitedSpecies:{}, castLimit:def.castLimit||0, castsUsed:0,
     speciesCount:0,cannons:0,cannonHits:{},_ended:false};
-  cannonsSpawned=0;cannonBalls=[];_cannonArmed=false;_cannonDrag=null;
+  cannonsSpawned=0;cannonBalls=[];_cannonArmed=false;_cannonDrag=null;snowBalls=[];_frozenUntil=0;_throwKind='cannon';
   if(typeof updateCannonButton==='function')updateCannonButton();
   freezeClockForMatch();   // remember the player's real clock/season
   if(typeof AUDIO!=='undefined')AUDIO.setMood('tourn');
@@ -3858,7 +3871,7 @@ function endTournament(){
   document.body.classList.remove('tourn-active'); // shop unlocked again
   // Reset all ability effects and hide the ability button
   confusedUntil=0;knockVX=0;knockVY=0;blindUntil=0;immuneUntil=0;invisibleUntil=0;_abilityFx=[];
-  _webbedUntil=0;_webArm=null;_webHookSure=null;
+  _webbedUntil=0;_webArm=null;_webHookSure=null;snowBalls=[];_frozenUntil=0;_throwKind='cannon';
   jesterStacks=0;_sunBiteUntil=0;_frenzyUntil=0;_lunarSlowNext=false;_snaggedUntil=0;placedItems=[];_placeItemMode=null;_hornedUntil=0;
   const abtn=document.getElementById('ability-btn');if(abtn)abtn.classList.remove('show');
   const cbn=document.getElementById('cannon-btn');if(cbn){cbn.classList.remove('show');cbn.classList.remove('armed');}
@@ -4182,7 +4195,7 @@ function _restoreWorldAfterSession(){
   stopTournamentSync();
   tourn.active=false;tourn.coop=false;tourn.seed=null;tourn.ghosts=[];tourn.structs=[];tourn._leaderBots=null;tourn._trail=null;
   confusedUntil=0;knockVX=0;knockVY=0;blindUntil=0;immuneUntil=0;invisibleUntil=0;_abilityFx=[];
-  _webbedUntil=0;_webArm=null;_webHookSure=null;
+  _webbedUntil=0;_webArm=null;_webHookSure=null;snowBalls=[];_frozenUntil=0;_throwKind='cannon';
   jesterStacks=0;_sunBiteUntil=0;_frenzyUntil=0;_lunarSlowNext=false;_snaggedUntil=0;placedItems=[];_placeItemMode=null;_hornedUntil=0;
   const abtn=document.getElementById('ability-btn');if(abtn)abtn.classList.remove('show');
   const cbn=document.getElementById('cannon-btn');if(cbn){cbn.classList.remove('show');cbn.classList.remove('armed');}
@@ -5406,6 +5419,7 @@ const COSMETICS={
     {id:'astro_helmet',slot:'hat', name:'Astronaut Helmet',   icon:'hat-bucket', cost:0, lvl:1, desc:'Part of the Astronaut Set.',set:'astronaut',setOnly:true},
     {id:'robot_antenna',slot:'hat',name:'Robot Antenna',      icon:'hat-visor',  cost:0, lvl:1, desc:'Part of the Robot Set.',   set:'robot',   setOnly:true},
     {id:'webguy_mask', slot:'hat', name:'Web Mask',           icon:'hat-beanie', cost:0, lvl:1, desc:'Part of the Webguy Set.', set:'webguy', setOnly:true},
+    {id:'snow_helmet', slot:'hat', name:'Star Helmet',        icon:'hat-beanie', cost:0, lvl:1, desc:'Part of the Snowboarder Set.', set:'snowboarder', setOnly:true},
   ],
   shirts:[
     {id:'none',      slot:'shirt', name:'No Shirt',        icon:'shirt-none',       cost:0,     lvl:1, desc:'Living free.'},
@@ -5425,6 +5439,7 @@ const COSMETICS={
     {id:'astro_suit', slot:'shirt', name:'Spacesuit',      icon:'shirt-hoodie',    cost:0, lvl:1, desc:'Part of the Astronaut Set.',set:'astronaut',setOnly:true},
     {id:'robot_chest',slot:'shirt', name:'Robot Chassis',  icon:'shirt-vest',      cost:0, lvl:1, desc:'Part of the Robot Set.',  set:'robot',   setOnly:true},
     {id:'webguy_suit',slot:'shirt', name:'Web Suit',       icon:'shirt-hoodie',    cost:0, lvl:1, desc:'Part of the Webguy Set.', set:'webguy', setOnly:true},
+    {id:'snow_jacket',slot:'shirt', name:'Pink Shell Jacket', icon:'shirt-hoodie', cost:0, lvl:1, desc:'Part of the Snowboarder Set.', set:'snowboarder', setOnly:true},
   ],
   shades:[
     {id:'none',      slot:'shades', name:'No Shades',      icon:'shades-none',      cost:0,     lvl:1, desc:'Squinting into the sun.'},
@@ -5442,6 +5457,7 @@ const COSMETICS={
     {id:'astro_visor', slot:'shades',name:'Black Visor',    icon:'shades-mirror',   cost:0, lvl:1, desc:'Part of the Astronaut Set.',set:'astronaut',setOnly:true},
     {id:'robot_face',  slot:'shades',name:'Robot Face',     icon:'shades-mask',     cost:0, lvl:1, desc:'Part of the Robot Set.',  set:'robot',   setOnly:true},
     {id:'webguy_eyes', slot:'shades',name:'Web Eyes',       icon:'shades-mask',     cost:0, lvl:1, desc:'Part of the Webguy Set.', set:'webguy', setOnly:true},
+    {id:'snow_goggles', slot:'shades',name:'Snow Goggles',  icon:'shades-mirror',   cost:0, lvl:1, desc:'Part of the Snowboarder Set.', set:'snowboarder', setOnly:true},
   ],
 };
 // ── OUTFIT SETS (bought with rubies; bonus is passive, ability works in tournaments) ──
@@ -5487,6 +5503,10 @@ const SETS=[
    pieces:{hat:'webguy_mask',shirt:'webguy_suit',shades:'webguy_eyes'},
    bonus:'+50% movement speed · Highlights the ideal method, bait or lure, and leader for your target fish.',
    ability:'Web Shooter', abilityDesc:'Auto-targets the nearest angler and webs them in place: they can’t move for 60 seconds. With no angler in range it webs the nearest spot instead, and your next cast there is a guaranteed hook of the target fish if it lives at that spot. (90s cooldown)'},
+  {id:'snowboarder', name:'Snowboarder Set', cost:1000, fixedCost:true, color:'#e8458f', cd:0,
+   pieces:{hat:'snow_helmet',shirt:'snow_jacket',shades:'snow_goggles'},
+   bonus:'Fall & Winter: +100% movement speed and +50% luck.',
+   ability:'Snowball', abilityDesc:'5 snowballs per match, in your Items. Aim and throw them like a cannon. A hit freezes that angler solid for 90 seconds (no moving, no casting). You can only freeze each angler once.'},
 ];
 function setById(id){return SETS.find(function(s){return s.id===id;});}
 function equippedSetId(){
@@ -5512,7 +5532,7 @@ function startArtLoads(){
 }
 // Never wait forever: someone idling on the sign-in screen still gets the art.
 setTimeout(startArtLoads, 12000);
-const SET_ART_IDS=['assassin','astronaut','berserker','jeremy','jester','pirate','princess','robot','mermaid','webguy'];
+const SET_ART_IDS=['assassin','astronaut','berserker','jeremy','jester','pirate','princess','robot','mermaid','webguy','snowboarder'];
 function setHasArt(id){return SET_ART_IDS.includes(id);}
 function setImgSrc(id){return 'sets/'+id+'.png';}
 // Progressive-halving downscale to ~target px. Canvas drawImage doesn't
@@ -8975,6 +8995,7 @@ function playerMoveMult(){
   // V0.9 Jester set: +5% movement speed for every ability used against you this match
   if(set==='jester'&&jesterStacks>0)m*=(1+0.05*jesterStacks);
   if(set==='webguy')m*=1.50;                                  // Webguy set: +50% movement speed
+  if(set==='snowboarder'&&snowSeasonNow())m*=2.0;             // Snowboarder: +100% speed in fall & winter
   // V0.9 Slow Buoy item: crawl while inside any active buoy field
   m*=buoySlowMult();
   return m;
@@ -9022,6 +9043,7 @@ function playerLuckMult(){
     if(mp==='full')m*=1.50;           // full moon: +50% luck
     else if(mp!=='new')m*=1.15;       // neither: +15% luck (new moon is bite-only)
   }
+  if(set==='snowboarder'&&snowSeasonNow())m*=1.50;   // Snowboarder: +50% luck in fall & winter
   m*=lureColorBuffs().luck;           // soft-plastic colour micro-buff
   return m;
 }
@@ -10823,6 +10845,7 @@ function updateCannonButton(){
 }
 function armCannon(){
   if(cannonCount()<=0)return;
+  if(_throwKind!=='cannon'){_throwKind='cannon';_cannonArmed=false;}
   _cannonArmed=!_cannonArmed;
   setStatus(_cannonArmed?'Cannon armed: drag back from your boat to aim, release to fire.':'Cannon stowed.');
   const b=document.getElementById('cannon-btn');if(b)b.classList.toggle('armed',_cannonArmed);
@@ -10874,6 +10897,118 @@ function drawCannonAim(){
   ctx.setLineDash([]);ctx.strokeStyle='rgba(255,205,90,.95)';ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+dx/len*42,by+dy/len*42);ctx.stroke();
   ctx.restore();
+}
+
+// ── Snowboarder "Snowball" ──
+// Five per match, thrown with the same drag-back aim and flight as the bounty
+// cannon. A hit freezes that angler solid for FREEZE_MS: no driving, no casting
+// (a frozen bot's plan scores nothing for the window). Each angler can only be
+// frozen by you once per match; your snowballs pass straight through them after.
+const FREEZE_MS=90000, SNOWBALLS_PER_MATCH=5;
+let snowBalls=[], _frozenUntil=0, _throwKind='cannon';
+function snowSeasonNow(){const se=seasonNow();return se==='fall'||se==='winter';}
+function frozenNow(){return Date.now()<_frozenUntil;}
+function snowballsLeft(){
+  if(!activeTournament||equippedSetId()!=='snowboarder')return 0;
+  if(activeTournament.snowballs==null)activeTournament.snowballs=SNOWBALLS_PER_MATCH;
+  return activeTournament.snowballs;
+}
+function armSnowball(){
+  if(!activeTournament){toast('Snowballs are for matches.','#b58b53');return;}
+  if(snowballsLeft()<=0){toast('Out of snowballs for this match.','#b58b53');return;}
+  if(_cannonArmed&&_throwKind==='snow'){_cannonArmed=false;_cannonDrag=null;setStatus('Snowball tucked away.');return;}
+  _throwKind='snow';_cannonArmed=true;_cannonDrag=null;
+  const cb=document.getElementById('cannon-btn');if(cb)cb.classList.remove('armed');
+  setStatus('Snowball ready: drag back from your boat to aim, release to throw.');
+}
+function fireSnowball(dirx, diry, power){
+  if(snowballsLeft()<=0){_cannonArmed=false;return;}
+  activeTournament.snowballs--;
+  const sp=6+power*0.05;
+  snowBalls.push({wx:boat.wx, wy:boat.wy, vx:dirx*sp, vy:diry*sp, life:90, mine:true});
+  try{AUDIO.sfx('cast');}catch(e){}
+  _cannonArmed=false;_cannonJustFired=Date.now();_throwKind='cannon';
+  toast('Snowball away! '+activeTournament.snowballs+' left.','#e8458f');
+  if(typeof updateAbilityButton==='function')updateAbilityButton();
+}
+function freezeGhost(g){
+  const now=Date.now();
+  if(!activeTournament.snowHit)activeTournament.snowHit={};
+  activeTournament.snowHit[g.uid||g.name]=1;
+  if(g._immuneUntil&&now<g._immuneUntil){toast(g.name+' is Untouchable, the snowball just bounced off.','#b58b53');return;}
+  g._frozenUntil=now+FREEZE_MS;
+  if(g.real){if(typeof broadcastAbility==='function')broadcastAbility('freeze', g.uid, {dur:FREEZE_MS});}
+  else if(g.isBot&&typeof botSabotage==='function'){const sb=botSabotage(g.name), e=botMatchElapsed();if(sb){sb.muteFrom=e;sb.muteTo=e+FREEZE_MS;}}
+  spawnAbilityFx(g.wx, g.wy,'#cfefff','ring');
+  toast('Snowball hit! '+g.name+' is frozen solid for 90 seconds.','#3a9fd4');
+}
+function freezeMe(byName){
+  const now=Date.now();
+  if(now<immuneUntil){toast('Untouchable, a snowball bounced off!','#2aa890');return;}
+  _frozenUntil=now+FREEZE_MS;boat.vx=0;boat.vy=0;
+  if(equippedSetId()==='jester')jesterStacks++;
+  toast((byName?byName+'’s snowball':'A snowball')+' froze you solid! 90 seconds on ice.','#3a9fd4');
+  spawnAbilityFx(boat.wx, boat.wy,'#cfefff','ring');
+}
+function updateSnowballs(){
+  if(!snowBalls.length)return;
+  const now=Date.now(), hit=(activeTournament&&activeTournament.snowHit)||{};
+  for(let i=snowBalls.length-1;i>=0;i--){
+    const b=snowBalls[i];b.wx+=b.vx*frameScale;b.wy+=b.vy*frameScale;b.life-=frameScale;
+    if(b.mine){
+      let tgt=null;
+      for(const g of (tourn.ghosts||[])){
+        if((g._invisibleUntil||0)>now)continue;
+        if(g.real&&!g.hasReal)continue;
+        if(hit[g.uid||g.name])continue;          // already frozen once: it sails on past
+        if(dist(b.wx,b.wy,g.wx,g.wy)<26){tgt=g;break;}
+      }
+      if(tgt){freezeGhost(tgt);snowBalls.splice(i,1);continue;}
+    }else if(b.from&&dist(b.wx,b.wy,boat.wx,boat.wy)<28){
+      b.from._snowHitMe=true;freezeMe(b.from.name);snowBalls.splice(i,1);continue;
+    }
+    if(b.life<=0||b.wx<0||b.wy<0||b.wx>worldW()||b.wy>worldH())snowBalls.splice(i,1);
+  }
+}
+function drawSnowballs(){
+  for(const b of snowBalls){
+    const sx=b.wx-camera.x, sy=b.wy-camera.y;
+    if(sx<-30||sx>CW+30||sy<-30||sy>CH+30)continue;
+    ctx.save();
+    ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(sx,sy+8,6,2.5,0,0,6.28);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.strokeStyle='#a9cbe0';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(sx,sy,6,0,6.28);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(170,205,230,.7)';ctx.beginPath();ctx.arc(sx+2,sy+2,2.2,0,6.28);ctx.fill();
+    ctx.restore();
+  }
+}
+// A block of ice around a frozen boat.
+function drawIceBlock(sx, sy, r){
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.fillStyle='rgba(190,230,255,.42)';ctx.strokeStyle='rgba(235,250,255,.95)';ctx.lineWidth=2;
+  ctx.beginPath();
+  const pts=[[-r,-r*0.55],[-r*0.55,-r],[r*0.6,-r*0.92],[r,-r*0.4],[r*0.9,r*0.6],[r*0.35,r],[-r*0.7,r*0.85],[-r*1.02,r*0.2]];
+  pts.forEach(function(p,k){if(k)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);});
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(-r*0.6,-r*0.45);ctx.lineTo(-r*0.2,-r*0.75);ctx.moveTo(r*0.35,-r*0.55);ctx.lineTo(r*0.65,-r*0.2);ctx.stroke();
+  ctx.restore();
+}
+function drawFrozenGhosts(){
+  const now=Date.now();
+  for(const g of (tourn.ghosts||[])){
+    if(g._frozenUntil&&now<g._frozenUntil){const sx=g.wx-camera.x, sy=g.wy-camera.y;if(sx>-60&&sx<CW+60&&sy>-60&&sy<CH+60)drawIceBlock(sx, sy, 34);}
+  }
+}
+// A snowboarder bot lobs one at the player when close; it never re-freezes you.
+function botThrowSnowball(g, dp){
+  if(dp>460)return false;
+  if(g._snowLeft==null)g._snowLeft=SNOWBALLS_PER_MATCH;
+  if(g._snowLeft<=0||g._snowHitMe)return false;
+  g._snowLeft--;
+  const dx=boat.wx-g.wx, dy=boat.wy-g.wy, d=Math.hypot(dx,dy)||1;
+  snowBalls.push({wx:g.wx, wy:g.wy, vx:dx/d*7, vy:dy/d*7, life:110, from:g});
+  return true;
 }
 function assignBotLeaders(){
   const bots=tourn.ghosts.filter(function(g){return g.isBot;});
@@ -10981,6 +11116,7 @@ function updateGhosts(){
     }
     // webbed (Webguy Web Shooter): stuck where it sits
     if(g._webbedUntil&&now<g._webbedUntil)continue;
+    if(g._frozenUntil&&now<g._frozenUntil)continue;   // snowballed: frozen in place
     // confused: drift in a random direction (local effect, eases back after)
     if(g._confuseUntil&&now<g._confuseUntil){g._confuseAng=(g._confuseAng||0)+(Math.random()-.5)*0.22;g.wx+=Math.cos(g._confuseAng)*1.7*frameScale;g.wy+=Math.sin(g._confuseAng)*1.2*frameScale;clampGhost(g);continue;}
     // blinded by smoke: stall in place
@@ -11751,6 +11887,7 @@ function setupAbilityButton(){
 }
 function updateAbilityButton(){
   const btn=document.getElementById('ability-btn');if(!btn||!activeTournament)return;
+  if(equippedSetId()==='snowboarder'){const n=snowballsLeft();btn.querySelector('.ab-uses').textContent='×'+n;btn.disabled=n<=0;return;}
   const remain=Math.max(0,(activeTournament.abilityReadyAt||0)-Date.now());
   if(remain>0){btn.querySelector('.ab-uses').textContent=Math.ceil(remain/1000)+'s';btn.disabled=true;}
   else{btn.querySelector('.ab-uses').textContent='Ready';btn.disabled=false;}
@@ -11783,6 +11920,7 @@ function useAbility(){
   else if(setId==='robot')used=abilityHack();
   else if(setId==='mermaid')used=abilityFishFrenzy();
   else if(setId==='webguy')used=abilityWebShooter();
+  else if(setId==='snowboarder'){armSnowball();return;}
   if(used){AUDIO.sfx('ability');activeTournament.abilityReadyAt=Date.now()+(s.cd||30)*1000;updateAbilityButton();}
 }
 // Mermaid "Fish Frenzy": bite rate soars +200% for 10 seconds.
@@ -12033,7 +12171,7 @@ function popAnchorFromAbility(){
 }
 function applyIncomingAct(act){
   const now=Date.now();
-  const hostile=(act.type==='confuse'||act.type==='punch'||act.type==='plunder'||act.type==='trick'||act.type==='cannon'||act.type==='tnt'||act.type==='airhorn'||act.type==='web');
+  const hostile=(act.type==='confuse'||act.type==='punch'||act.type==='plunder'||act.type==='trick'||act.type==='cannon'||act.type==='tnt'||act.type==='airhorn'||act.type==='web'||act.type==='freeze');
   if(hostile&&now<immuneUntil){toast('Untouchable, blocked an ability!','#2aa890');return;}
   // A rival's cannonball costs you progress. The penalty fits the mode: bounty
   // knocks you back one species on the list, limited drops a species off your
@@ -12089,6 +12227,7 @@ function applyIncomingAct(act){
     publishMyPosition(true);
     return;
   }
+  if(act.type==='freeze'){_frozenUntil=now+((act.data&&act.data.dur)||FREEZE_MS);boat.vx=0;boat.vy=0;toast('A snowball froze you solid! 90 seconds on ice.','#3a9fd4');spawnAbilityFx(boat.wx, boat.wy,'#cfefff','ring');return;}
   if(act.type==='web'){_webbedUntil=now+((act.data&&act.data.dur)||WEB_MS);boat.vx=0;boat.vy=0;toast('You got webbed! Stuck in place for 60 seconds.','#2a62d8');spawnAbilityFx(boat.wx, boat.wy,'#eef2ff','ring');return;}
   if(act.type==='confuse'){confusedUntil=now+(act.data.dur||3000);confuseAng=Math.random()*6.28;popAnchorFromAbility();toast('You were confused!','#a872d8');spawnAbilityFx(boat.wx, boat.wy,'#c77ad8','hearts');}
   else if(act.type==='punch'){knockVX+=act.data.vx||0;knockVY+=act.data.vy||0;popAnchorFromAbility();const l=loseEquippedConsumable(0.10+Math.random()*0.05);toast('You got punched'+(l?' (-'+l+' bait/lures)':'')+'!','#c46f28');spawnAbilityFx(boat.wx, boat.wy,'#ff8a3a','impact');}
@@ -12124,6 +12263,7 @@ function botUseAbility(g, s, dp, now){
     if(equippedSetId()==='jester')jesterStacks++;
     toast(g.name+' punched you'+(lost?' (-'+lost+' bait/lures)':'')+'!','#c46f28');spawnAbilityFx(boat.wx, boat.wy,'#ff8a3a','impact');return true;
   }
+  if(g.set==='snowboarder')return botThrowSnowball(g, dp);
   if(g.set==='webguy'){
     if(dp>WEB_RANGE)return false;
     _webShots.push({x0:g.wx, y0:g.wy, x1:boat.wx, y1:boat.wy, age:0});
@@ -12383,18 +12523,18 @@ function openWorldSwap(){
 // wall. Prices: `cost` is gold or cash (buyer's choice); `ruby` is rubies only.
 const HOME_TYPES=[
   {id:'shack', name:'Fishing Shack', cost:0, desc:'A snug one-room shack on stilts. Everybody starts here.',
-   rooms:[{name:'Main Room', w:620, fd:300, wall:150, floor:'weathered', view:'sea', windows:1}]},
+   rooms:[{name:'Living Room', w:620, fd:300, wall:150, floor:'weathered', view:'sea', windows:1}]},
   {id:'bungalow', name:'Beach Bungalow', cost:60000, desc:'Bright and breezy, with two windows on the surf.',
-   rooms:[{name:'Main Room', w:720, fd:320, wall:160, floor:'bamboo', view:'sea', windows:2}]},
+   rooms:[{name:'Living Room', w:720, fd:320, wall:160, floor:'bamboo', view:'sea', windows:2}]},
   {id:'cabin', name:'Lake Cabin', cost:120000, desc:'Dark plank floors and a view across the lake.',
-   rooms:[{name:'Main Room', w:780, fd:340, wall:165, floor:'dark', view:'lake', windows:2}]},
-  {id:'lighthouse', name:'Lighthouse', ruby:500, desc:'Two rooms: the Lantern Room up top with porthole windows, and the Keeper’s Quarters.',
-   rooms:[{name:'Lantern Room', w:660, fd:330, wall:172, floor:'checker', view:'night', windows:2, round:true},
-          {name:'Keeper’s Quarters', w:620, fd:320, wall:165, floor:'dark', view:'sea', windows:1, round:true}]},
-  {id:'lodge', name:"Captain's Lodge", ruby:1500, desc:'Three rooms: a long Great Hall with tall windows, a Bunk Room and a Galley.',
-   rooms:[{name:'Great Hall', w:940, fd:390, wall:182, floor:'rich', view:'mountain', windows:3},
-          {name:'Bunk Room', w:640, fd:340, wall:172, floor:'dark', view:'lake', windows:1},
-          {name:'Galley', w:700, fd:340, wall:172, floor:'tile', view:'mountain', windows:2}]}
+   rooms:[{name:'Living Room', w:780, fd:340, wall:165, floor:'dark', view:'lake', windows:2}]},
+  {id:'lighthouse', name:'Lighthouse', ruby:500, desc:'Two rooms with porthole windows: a living room up in the light and a bedroom below.',
+   rooms:[{name:'Living Room', w:660, fd:330, wall:172, floor:'checker', view:'night', windows:2, round:true},
+          {name:'Bedroom', w:620, fd:320, wall:165, floor:'dark', view:'sea', windows:1, round:true}]},
+  {id:'lodge', name:"Captain's Lodge", ruby:1500, desc:'Three rooms: a long living room with tall windows and two bedrooms.',
+   rooms:[{name:'Living Room', w:940, fd:390, wall:182, floor:'rich', view:'mountain', windows:3},
+          {name:'Bedroom', w:640, fd:340, wall:172, floor:'dark', view:'lake', windows:1},
+          {name:'Bedroom 2', w:700, fd:340, wall:172, floor:'tile', view:'mountain', windows:2}]}
 ];
 const HOME_FLOORS=[
   {id:'f_weathered', name:'Weathered Planks', st:'weathered', cost:6000},
@@ -13274,7 +13414,7 @@ function homeIcon(key){
   }catch(e){}
   return (_homeIconCache[key]=cv.toDataURL());
 }
-const HOME_SHOP_TABS=[['type','Home Type'],['floor','Flooring'],['paint','Paint'],['wall','Wallpaper'],['deco','Decorations'],['furn','Furniture'],['ruby','<span class="gem-s"></span> Rubies']];
+const HOME_SHOP_TABS=[['type','Home Type'],['floor','Flooring'],['paint','Paint'],['wall','Wallpaper'],['deco','Decorations'],['furn','Furniture']];
 // Cheapest first; ruby items after every gold/cash item, cheapest ruby first.
 function _homePriceKey(x){return x.ruby?1e9+x.ruby:(x.cost||0);}
 function _homeSortByPrice(list){return list.slice().sort(function(a,b){return _homePriceKey(a)-_homePriceKey(b);});}
@@ -13343,17 +13483,6 @@ function renderHomeShop(){
   }
   else if(homeShopTab==='paint')rows=_homeSortByPrice(HOME_PAINTS).map(function(x){return _homeRowFor('paint',x);}).join('');
   else if(homeShopTab==='wall')rows=_homeSortByPrice(HOME_WALLPAPERS).map(function(x){return _homeRowFor('wall',x);}).join('');
-  else if(homeShopTab==='ruby'){
-    const all=[];
-    HOME_TYPES.forEach(function(x){if(x.ruby)all.push(['type',x]);});
-    HOME_FLOORS.forEach(function(x){if(x.ruby)all.push(['floor',x]);});
-    HOME_PAINTS.forEach(function(x){if(x.ruby)all.push(['paint',x]);});
-    HOME_WALLPAPERS.forEach(function(x){if(x.ruby)all.push(['wall',x]);});
-    HOME_ITEMS.forEach(function(x){if(x.ruby)all.push(['item',x]);});
-    all.sort(function(a,b){return a[1].ruby-b[1].ruby;});
-    rows='<div style="font-size:11px;color:var(--text-soft);margin:0 2px 8px;">Every home piece that costs rubies, all in one place.</div>'
-      +all.map(function(e){return _homeRowFor(e[0],e[1]);}).join('');
-  }
   else{
     rows=_homeSortByPrice(items(homeShopTab)).map(function(x){return _homeRowFor('item',x);}).join('');
     if(homeShopTab==='deco')rows='<div style="font-size:11px;color:var(--text-soft);margin:0 2px 8px;">Your Trophy Plaque is free: tap it at home to mount a catch.</div>'+rows;
@@ -16679,7 +16808,7 @@ function render(ts){
     const k=Math.min(1, (pressing?0.16:0.36)*frameScale);
     boat.vx+=(jdx*spd-boat.vx)*k;
     boat.vy+=(jdy*spd-boat.vy)*k;
-    if(webbedNow()){boat.vx=0;boat.vy=0;}   // webbed: going nowhere
+    if(webbedNow()||frozenNow()){boat.vx=0;boat.vy=0;}   // webbed or frozen: going nowhere
     // Punch / knockback impulse decays over time
     if(typeof knockVX!=='undefined'&&(Math.abs(knockVX)>0.05||Math.abs(knockVY)>0.05)){
       boat.wx+=knockVX*frameScale;boat.wy+=knockVY*frameScale;knockVX*=Math.pow(0.88,frameScale);knockVY*=Math.pow(0.88,frameScale);
@@ -16848,7 +16977,8 @@ function render(ts){
     drawAbilityFx();
     drawWebs();
     // Bounty cannon: move/draw the balls and the slingshot aim line
-    if(cannonsEnabled()){updateCannonBalls();drawCannonBalls();drawCannonAim();}
+    if(cannonsEnabled()){updateCannonBalls();drawCannonBalls();if(_throwKind==='cannon')drawCannonAim();}
+    updateSnowballs();drawSnowballs();drawFrozenGhosts();if(_throwKind==='snow')drawCannonAim();
   }
   // transition gates
   for(const gt of gatesFor()){
@@ -16885,6 +17015,7 @@ function render(ts){
   if(invisibleUntil>Date.now()){ctx.save();ctx.globalAlpha=0.35;drawBoat(sky.darkness);ctx.restore();}
   else drawBoat(sky.darkness);
   if(webbedNow())drawWebNet(boat.wx-camera.x, boat.wy-camera.y, 38, 0.85);
+  if(frozenNow())drawIceBlock(boat.wx-camera.x, boat.wy-camera.y, 36);
 
   // V0.9: pets float beside the boat
   try{drawPets();}catch(e){}
@@ -17179,7 +17310,8 @@ window.addEventListener('pointerup',function(e){
   const len=Math.hypot(pull.x,pull.y);
   _cannonDrag=null;
   if(len<14)return;                                   // too small a pull, keep armed
-  fireCannon(-pull.x/len, -pull.y/len, Math.min(120,len)); // launch opposite the pull
+  if(_throwKind==='snow')fireSnowball(-pull.x/len, -pull.y/len, Math.min(120,len));
+  else fireCannon(-pull.x/len, -pull.y/len, Math.min(120,len)); // launch opposite the pull
 });
 canvas.addEventListener('click',e=>{
   // The cannon swallows the tap that fired it (and taps while armed) so it doesn't cast.
@@ -17401,6 +17533,7 @@ function cast(x, y){
   // Limited Casts lobby: each angler gets a fixed number of casts.
   if(activeTournament&&activeTournament.limited&&(activeTournament.castsUsed||0)>=(activeTournament.castLimit||0)){setStatus('Out of casts! Sit tight. Most species when time runs out wins.');return;}
   // V0.9 Snag Rock: hung up, can't cast until it wears off.
+  if(frozenNow()){setStatus('Frozen solid! '+Math.ceil((_frozenUntil-Date.now())/1000)+'s until you thaw.');return;}
   if(_snaggedUntil>Date.now()){setStatus('Snagged on a rock,'+Math.ceil((_snaggedUntil-Date.now())/1000)+'s left. Hang tight.');return;}
   // V0.9: casting onto someone's snag rock hangs you up and removes the rock.
   if(placedItems.length&&checkSnagOnCast(x+camera.x, y+camera.y)){return;}
@@ -20644,6 +20777,13 @@ function openItems(){
     html+='<div class="opt '+(q>0?'':'disabled')+'" data-use="'+(q>0?it.id:'')+'"><div class="oi">'+svgIcon(it.icon,20)+'</div><div class="oinfo"><div class="on">'+it.name+tag+'</div><div class="od">'+it.desc+'</div></div><div class="oq">'+(q>0?'x'+q:'buy')+'</div></div>';
     if(q>0)any=true;
   });
+  if(activeTournament&&equippedSetId()==='snowboarder'){
+    const n=snowballsLeft();
+    html='<h3>Items</h3><div class="sub">Disposable gear bought with rubies. Tap one to use it.</div>'
+      +'<div class="opt '+(n>0?'':'disabled')+'" data-use="'+(n>0?'snowball':'')+'"><div class="oi"><span class="snowball-ic"></span></div><div class="oinfo"><div class="on">Snowball</div><div class="od">Snowboarder set. Drag back from your boat to aim, release to throw. A hit freezes that angler for 90 seconds, once per angler.</div></div><div class="oq">x'+n+'</div></div>'
+      +html.replace('<h3>Items</h3><div class="sub">Disposable gear bought with rubies. Tap one to use it.</div>','');
+    any=true;
+  }
   if(!any)html+='<div style="font-size:12.5px;color:var(--text-soft);text-align:center;padding:10px;">No '+(isFresh()?'freshwater':'saltwater')+' items yet. Buy them with rubies in the shop’s Items tab.</div>';
   html+='<button class="chooser-close" onclick="closeChooser()">Close</button>';
   c.innerHTML=html;
@@ -20800,7 +20940,7 @@ function checkSnagOnCast(wx, wy){
 document.getElementById('chooser-bg').addEventListener('click',e=>{
   if(e.target.id==='chooser-bg'){closeChooser();return;}
   const useOpt=e.target.closest('[data-use]');
-  if(useOpt){if(useOpt.dataset.use)useItem(useOpt.dataset.use);return;}
+  if(useOpt){if(useOpt.dataset.use==='snowball'){closeChooser();armSnowball();return;}if(useOpt.dataset.use)useItem(useOpt.dataset.use);return;}
   const opt=e.target.closest('.opt');if(!opt||!opt.dataset.pick)return;
   const[type, val, val2]=opt.dataset.pick.split(':');
   // "shop:<tab>:<sub>": a row for something you don't own yet. Close the
