@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.5</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -552,6 +552,16 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .tv-remote button.pwr{justify-content:center;background:#f6e3de;border-color:#e0a99a;color:#a8402a;}
   .tv-remote button.pwr.on{background:#e3f6f0;border-color:#2aa890;color:#1f7d6a;}
   .snowball-ic{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dcecf6 60%,#a9cbe0);border:1.5px solid #8fb4cc;}
+  /* V0.9.9.9.6 boss fight HUD: your health vs theirs */
+  .boss-hud{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:9;width:min(420px,92vw);display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(14,18,28,.9);border:2px solid #c43a32;border-radius:13px;padding:7px 11px;color:#fff;font-family:Fredoka,sans-serif;font-weight:800;font-size:11px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.4);}
+  .boss-hud .bh-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .boss-hud .bh-r{align-items:stretch;}
+  .boss-hud .bh-lbl,.boss-hud .bh-foe span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px;}
+  .boss-hud .bh-foe.down{opacity:.35;}
+  .boss-hud .bh-bar{height:8px;border-radius:5px;background:#3a1a1a;overflow:hidden;}
+  .boss-hud .bh-bar div{height:100%;border-radius:5px;transition:width .25s;}
+  .boss-hud .bh-vs{color:#ffd24a;font-size:13px;}
+  .boss-hud .bh-note{flex-basis:100%;text-align:center;color:#ffd9a0;font-size:10.5px;}
   .cannon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1008;}
   .cannon-btn.armed{border-color:#ffd24a;box-shadow:0 0 0 2px #ffd24a, 0 4px 0 #1a1008;}
   .cannon-btn .cb-ic{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7a7a82,#1a1a1e);display:inline-block;}
@@ -1393,7 +1403,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.5</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.6</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -1598,7 +1608,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="tut-npc" id="tut-npc">
   <div class="tut-npc-portrait" id="tut-npc-portrait"></div>
   <div class="tut-npc-body">
-    <div class="tut-npc-name">Captain Clancy</div>
+    <div class="tut-npc-name" id="tut-npc-name">Captain Clancy</div>
     <div class="tut-npc-say" id="tut-npc-say"></div>
     <div class="tut-npc-actions" id="tut-npc-actions"></div>
   </div>
@@ -2099,6 +2109,8 @@ function renderClancyTalk(){
   if(!_clancySeq)return;
   const s=_clancySeq[_clancyIdx];
   if(!s){endClancyTalk();return;}
+  // V0.9.9.9.6: a step can be spoken by someone else (the story bosses).
+  setTalkSpeaker(s.who);
   document.getElementById('tut-npc-say').innerHTML=s.say;
   const last=_clancyIdx>=_clancySeq.length-1;
   let html='<button class="tut-npc-btn" id="tut-npc-next">'+(s.btn||(last?'Got it':'Next'))+'</button>';
@@ -2109,8 +2121,22 @@ function renderClancyTalk(){
   const nb=document.getElementById('tut-npc-next');if(nb)nb.onclick=function(){_clancyIdx++;renderClancyTalk();};
   const sk=document.getElementById('tut-npc-skip');if(sk)sk.onclick=endClancyTalk;
 }
+function setTalkSpeaker(who){
+  const art=who&&typeof BOSS_ART!=='undefined'?BOSS_ART[who]:null;
+  const pt=document.getElementById('tut-npc-portrait'), nm=document.getElementById('tut-npc-name');
+  if(art){
+    // zoomed on the head: the art is a full figure
+    pt.innerHTML='<img src="'+art.img+'" style="width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(1.7);transform-origin:50% 8%;background:#eef1f4;">';
+    pt.style.borderColor=art.tint;if(nm){nm.textContent=art.name;nm.style.color='#ff9a8a';}
+  }else{
+    if(pt.dataset.who!=='clancy')pt.innerHTML=CLANCY_SVG;
+    pt.style.borderColor='';if(nm){nm.textContent='Captain Clancy';nm.style.color='';}
+  }
+  pt.dataset.who=art?who:'clancy';
+}
 function endClancyTalk(){
   _clancySeq=null;_clancyIdx=0;
+  setTalkSpeaker(null);
   document.getElementById('tut-npc').classList.remove('show');
   const cb=_clancyDone;_clancyDone=null;if(cb)try{cb();}catch(e){}
 }
@@ -3968,6 +3994,8 @@ function endTournament(){
   if(rank>=0&&typeof questEvent==='function'){const place=rank+1;if(!(place===1&&!playerHasResult))questEvent('tournPlace',{place:place});}
   const placed=(rank>=0&&rank<3&&playerHasResult);
   try{npcOnMatchEnd(rank, playerHasResult);}catch(e){}
+  // V0.9.9.9.6: top-3 finishes summon Realtor Carmen (10 of them). Lobbies count too.
+  if(placed){S.top3Count=(S.top3Count||0)+1;}
   let winnings=placed?prizes[rank]:0;   // rubies
   let goldWin=placed?goldPrizes[rank]:0;
   // Lobby winner (1st with a real result) scoops the whole ante pot. The gold
@@ -8064,6 +8092,11 @@ function normalizeState(){
   if(!S.challengerState||typeof S.challengerState!=='object')S.challengerState={};
   // V0.9.9.9.5: challenger gates, missions. Credits players already past a gate.
   try{npcMigrate();}catch(e){}
+  // V0.9.9.9.6 storyline: boss progress, the natural-time clock the 20-day boss
+  // retry runs on (Green Ice jumps S.clock, never this), and top-3 finishes.
+  if(!S.boss||typeof S.boss!=="object")S.boss={};
+  if(typeof S.bossMin!=="number")S.bossMin=0;
+  if(typeof S.top3Count!=="number")S.top3Count=S.tournamentWins||0;
   // V0.9.6: a single equipped pet (was: every owned pet at once). On first
   // migration default to the best owned pet; afterwards respect the player's pick.
   // V0.9.8.7: pets are an equipped SET (the Dragon opens four extra slots). Old
@@ -10889,10 +10922,10 @@ function bountyWinCheck(){
   }
 }
 // ── CANNON (Bounty only) ──
-function cannonCount(){return (activeTournament&&activeTournament.cannons)||0;}
+function cannonCount(){if(typeof bossLive==="function"&&bossLive())return bossFight.cannons.length;return (activeTournament&&activeTournament.cannons)||0;}
 // Cannons are always on in the daily Big Cast bounty; in a lobby the host decides
 // whether they're active and how many can spawn.
-function cannonsEnabled(){if(!activeTournament||!activeTournament.def)return false;const d=activeTournament.def;if(d.lobby)return !!d.cannonsOn;return isBounty();}
+function cannonsEnabled(){if(typeof bossLive==="function"&&bossLive())return true;if(!activeTournament||!activeTournament.def)return false;const d=activeTournament.def;if(d.lobby)return !!d.cannonsOn;return isBounty();}
 function cannonCap(){if(!activeTournament||!activeTournament.def)return 0;const d=activeTournament.def;if(d.lobby)return d.cannonsOn?(d.cannonCount||0):0;return isBounty()?10:0;}
 function maybeAwardCannon(){
   if(!cannonsEnabled()||cannonsSpawned>=cannonCap())return;
@@ -10907,6 +10940,7 @@ function updateCannonButton(){
   const b=document.getElementById('cannon-btn');if(!b)return;
   const show=cannonsEnabled()&&cannonCount()>0&&!(typeof surfActive!=='undefined'&&surfActive);
   b.classList.toggle('show',!!show);
+  if(show&&typeof bossLive==="function"&&bossLive()){b.innerHTML='<span class="cb-ic"></span>Cannon ×'+cannonCount()+' · '+bossFight.cannons[0].dmg+' dmg';return;}
   if(show)b.innerHTML='<span class="cb-ic"></span>Cannon ×'+cannonCount();
   else _cannonArmed=false;
 }
@@ -10919,9 +10953,12 @@ function armCannon(){
 }
 function fireCannon(dirx, diry, power){
   if(cannonCount()<=0)return;
-  activeTournament.cannons--;
+  // Boss fights fire the strongest loaded shot first; Bounty cannons are all alike.
+  let dmg=0;
+  if(typeof bossLive==="function"&&bossLive()){dmg=bossFight.cannons.shift().dmg;}
+  else activeTournament.cannons--;
   const sp=6+power*0.05;                       // medium pace; a longer pull adds a little
-  cannonBalls.push({wx:boat.wx,wy:boat.wy,vx:dirx*sp,vy:diry*sp,life:90});
+  cannonBalls.push({wx:boat.wx,wy:boat.wy,vx:dirx*sp,vy:diry*sp,life:90,dmg:dmg});
   try{AUDIO.sfx('cast');}catch(e){}
   _cannonArmed=false;_cannonJustFired=Date.now();
   const b=document.getElementById('cannon-btn');if(b)b.classList.remove('armed');
@@ -10931,6 +10968,7 @@ function updateCannonBalls(){
   if(!cannonBalls.length)return;
   for(let i=cannonBalls.length-1;i>=0;i--){
     const c=cannonBalls[i];c.wx+=c.vx;c.wy+=c.vy;c.life--;
+    if(c.dmg&&typeof bossFight!=="undefined"&&bossFight){const be=bossEnemyAt(c.wx,c.wy,46);if(be){bossCannonHit(be,c.dmg);cannonBalls.splice(i,1);continue;}if(c.life<=0||c.wx<0||c.wy<0||c.wx>worldW()||c.wy>worldH()){cannonBalls.splice(i,1);toast("Missed! Lead your shot.","#b58b53");}continue;}
     let hit=null;
     for(const g of (tourn.ghosts||[])){if((g._invisibleUntil||0)>Date.now())continue;if(dist(c.wx,c.wy,g.wx,g.wy)<26){hit=g;break;}}
     if(hit){
@@ -11382,7 +11420,7 @@ function applyRemotePos(p){
     }
   }
 }
-// V0.9.9.6: every catch is announced to the others in the match/world: a
+// V0.9.9.9.6: every catch is announced to the others in the match/world: a
 // floating tag over the angler who landed it plus a toast if they are in sight.
 function noteMyCatchForMp(f, w){
   if(!mpActive()||!f)return;
@@ -13031,6 +13069,7 @@ function homeRoomStyle(h,r){if(!Array.isArray(h.rs))h.rs=[];return h.rs[r]||(h.r
 function _homeCurRoom(){return (homeActive&&!homeHost)?homeRoom:0;}
 function homeBlock(){
   if(activeTournament||tourn.active||tourn.coop)return 'You can’t head home during a match.';
+  if(typeof bossLive==='function'&&bossLive())return 'Finish the boss fight first!';
   if(typeof surfActive!=='undefined'&&surfActive)return 'Leave the surf first.';
   if(typeof iceActive!=='undefined'&&iceActive)return 'Come off the ice first.';
   if(bobber&&bobber.active)return 'Reel your line in first.';
@@ -14084,6 +14123,7 @@ function regionTeleport(z){
 function tryGate(g){
   const now=performance.now?performance.now():Date.now();
   if(now<_gateCoolUntil)return;
+  if(typeof bossLive==='function'&&bossLive()){_gateCoolUntil=now+1500;toast('No running from a boss fight!','#c43a32');return;}
   // In a co op friends world everyone can roam all three zones together, no matter
   // what boat they own, the whole point is to fish side by side.
   const why=tourn.coop?'':gateBlockReason(g.tz);
@@ -17206,6 +17246,7 @@ function render(ts){
     const prog=(activeTournament.def&&activeTournament.def.coop)?(raw%1):Math.min(1,raw);
     S.clock=TOURN_DAY_START+prog*1440;
   }else{
+    S.bossMin=(S.bossMin||0)+dt*MIN_PER_SEC;   // V0.9.9.9.6: natural time only (boss retry)
     S.clock+=dt*MIN_PER_SEC; if(S.clock>1440*20){S.clock-=1440*20;S.gameYear=(S.gameYear||0)+1;if(typeof onNewGameYear==='function')onNewGameYear();} // 20-day year (5 days per season)
   }
   const h=hourNow(),sky=skyState(h),t=ts/1000;
@@ -17418,6 +17459,11 @@ function render(ts){
     // Bounty cannon: move/draw the balls and the slingshot aim line
     if(cannonsEnabled()){updateCannonBalls();drawCannonBalls();if(_throwKind==='cannon')drawCannonAim();}
     updateSnowballs();drawSnowballs();drawFrozenGhosts();if(_throwKind==='snow')drawCannonAim();
+  }
+  // V0.9.9.9.6 story bosses: arrive in the open world, fight there, call off in a match
+  if(typeof bossTick==='function'){
+    if(!mpActive()&&!surfActive)bossTick();
+    if(bossFight){bossUpdate();if(bossFight&&!mpActive()){bossDraw(t);drawAbilityFx();updateCannonBalls();drawCannonBalls();drawCannonAim();}}
   }
   // transition gates
   for(const gt of gatesFor()){
@@ -18217,6 +18263,7 @@ function tryEnterIce(){
   enterIce(mode);
 }
 function enterIce(mode){
+  if(typeof bossLive==='function'&&bossLive()){toast('Finish the boss fight first!','#c43a32');return;}
   if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   // Burn the auger HERE rather than in tryEnterIce, so every path into the mode
   // pays for its hole, and only once the entry has actually succeeded.
@@ -20668,6 +20715,7 @@ function tryEnterSurf(){
   enterSurf();
 }
 function enterSurf(){
+  if(typeof bossLive==='function'&&bossLive()){toast('Finish the boss fight first!','#c43a32');return;}
   if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   surfActive=true;surfPhase='idle';boat.anchored=true;
   const b=document.getElementById('surf-btn');if(b)b.classList.remove('show');
@@ -20925,6 +20973,7 @@ function land(f, w, perfect, bullseye){
   }
   S.caught[f.id]=(S.caught[f.id]||0)+1;
   if(typeof activeChallenge!=='undefined'&&activeChallenge)challengeOnCatch(f, w);
+  if(typeof bossFight!=="undefined"&&bossFight)bossOnCatch(f);   // V0.9.9.9.6: every catch loads a boss cannon
   const isNew=S.caught[f.id]===1;
   const prevBest=S.best[f.id]||0;const pb=w>prevBest;if(pb)S.best[f.id]=w;
   if(w>(+S.biggest||0)){S.biggest=w;S.biggestName=f.name;}
@@ -22167,7 +22216,7 @@ function renderStats(){
   document.getElementById('m-xptext').textContent=S.xp+' / '+need+' XP';
   document.getElementById('m-gear').innerHTML=svgIcon(curBoat().icon,16)+' '+curRod().name.split(' ')[0]+' \u00b7 '+curBraid().line+'lb';
   const acc=S.totalCatches+S.misses>0?Math.round(S.totalCatches/(S.totalCatches+S.misses)*100):0;
-  const rows=[['Total casts',S.totalCasts],['Fish landed',S.totalCatches],['Catch rate',acc+'%'],['Break-offs',S.breakoffs],['Gold earned (all time)',(S.goldEarned||0).toLocaleString()],['Cash earned (all time)',(S.cashEarned||0).toLocaleString()],['Region licences',(function(){const h=FRESH_LICENSES.filter(function(l){return hasLicense(l.zone);});return h.length?('Midwest + '+h.map(function(l){return ZONE_LBL[l.zone];}).join(', ')):'Midwest only';})()],['Species discovered',Object.keys(S.caught).length+' / '+FISH.length],['Biggest catch',S.biggest>0?fmtLb(S.biggest)+' lb '+S.biggestName:'none yet'],['Bullseye hits',(S.bullseyeTotal||0)+' (best streak '+(S.bullseyeBest||0)+')'],['Tournament wins',(S.tournamentWins||0)]];
+  const rows=[['Total casts',S.totalCasts],['Fish landed',S.totalCatches],['Catch rate',acc+'%'],['Break-offs',S.breakoffs],['Gold earned (all time)',(S.goldEarned||0).toLocaleString()],['Cash earned (all time)',(S.cashEarned||0).toLocaleString()],['Region licences',(function(){const h=FRESH_LICENSES.filter(function(l){return hasLicense(l.zone);});return h.length?('Midwest + '+h.map(function(l){return ZONE_LBL[l.zone];}).join(', ')):'Midwest only';})()],['Species discovered',Object.keys(S.caught).length+' / '+FISH.length],['Biggest catch',S.biggest>0?fmtLb(S.biggest)+' lb '+S.biggestName:'none yet'],['Bullseye hits',(S.bullseyeTotal||0)+' (best streak '+(S.bullseyeBest||0)+')'],['Tournament wins',(S.tournamentWins||0)],['Top-3 finishes',(S.top3Count||0)],['Story',(typeof bossesBeaten==='function'?(bossesBeaten()>=4?'Complete! Caldwell defeated':'Chapter '+(bossesBeaten()+1)+' of 4'):'')]];
   let html=rows.map(r=>'<div class="stat-line"><span class="sl-label">'+r[0]+'</span><span class="sl-val">'+r[1]+'</span></div>').join('');
   // V0.9.8.6: the two worlds prestige independently, so both are reported.
   [['salt','Saltwater','coins'],['fresh','Freshwater','cash']].forEach(function(row){
@@ -22611,9 +22660,13 @@ const CLANCY_TIPS=[
 ];
 function clancyBoatTip(){
   const list=isFresh()?CLANCY_TIPS_FRESH:CLANCY_TIPS;
-  const tip=list[Math.floor(Math.random()*list.length)];
+  // V0.9.9.9.6: once Caldwell is in the picture, Clancy sometimes talks story instead
+  const story=typeof storyChapterHtml==='function';
+  const tip=(story&&(bossesBeaten()>0||bossState().warned.kenneth)&&Math.random()<0.4)?clancyLoreTip():list[Math.floor(Math.random()*list.length)];
   const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
-  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'+_clancyHead()+'<div class="clancy-tip">&ldquo;'+tip+'&rdquo;</div>'+clancyGreenlandHint()+clancyTipsOffer();
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'+_clancyHead()+'<div class="clancy-tip">&ldquo;'+tip+'&rdquo;</div>'
+    +(story?'<div style="margin-top:10px;padding:9px 11px;border:1.5px solid #c43a32;border-radius:11px;background:rgba(196,58,50,.07);font-size:12.5px;line-height:1.5;"><div style="font-size:10.5px;font-weight:900;color:#c43a32;letter-spacing:.4px;margin-bottom:3px;">STORY</div>'+storyChapterHtml()+'</div>':'')
+    +clancyGreenlandHint()+clancyTipsOffer();
   bg.classList.add('show');try{AUDIO.sfx('open');}catch(e){}
 }
 function drawClancyBoat(sx, sy, t, dark){
@@ -22722,6 +22775,7 @@ function challengerActiveNow(ch){
 // The challenger for the current zone, if it should be present right now.
 function availableChallenger(){
   if(mpActive()||surfActive)return null;
+  if(typeof bossFight!=='undefined'&&bossFight)return null;   // not while a story boss is here
   const ch=CHALLENGERS.find(function(c){return c.zone===S.zone;});
   if(!ch)return null;
   // V0.9.9.9.5: before this world's first prestige they wait in their waters
@@ -22768,7 +22822,10 @@ function challengerIntro(ch){
     +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">'
       +'<span style="width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid '+ch.tint+';flex:none;background:#eef1f4;"><img src="'+challengerImgSrc(ch)+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'"></span>'
       +'<div><div class="mname">'+ch.name+'</div><div style="font-size:11px;color:var(--text-soft);text-transform:capitalize;">'+ch.region+' challenger</div></div></div>'
-    +'<div style="font-size:13px;color:var(--ink);line-height:1.55;margin-bottom:11px;font-style:italic;">“'+greet+'”</div>'
+    +'<div style="font-size:13px;color:var(--ink);line-height:1.55;margin-bottom:6px;font-style:italic;">“'+greet+'”</div>'
+    // V0.9.9.9.6: a line of story or gossip about the other anglers
+    +(function(){const l=typeof npcLoreLine==='function'?npcLoreLine(ch.id):'';
+      return l?'<div style="font-size:12px;color:var(--text-soft);line-height:1.5;margin-bottom:11px;font-style:italic;">“'+l+'”</div>':'<div style="margin-bottom:5px;"></div>';})()
     +'<div style="background:var(--parchment);border:2px solid #e7dcc7;border-radius:11px;padding:10px 11px;font-size:12.5px;line-height:1.5;margin-bottom:13px;"><b style="color:var(--accent);">'+def.title+'</b><br>'+def.desc+'<br><span style="color:var(--text-soft);font-size:11px;">Win and '+ch.name+' hands ye a random item.</span></div>'
     +'<div style="display:flex;gap:8px;"><button class="catch-ok" style="flex:1;margin:0;" onclick="startChallengerChallenge()">Accept</button><button class="chooser-close" style="flex:1;margin:0;" onclick="closeModal()">Not now</button></div>';
   bg.classList.add('show');
@@ -23411,6 +23468,753 @@ function _npcHomeHit(rp,T){
   if(!(homeHost&&homeHost.npc&&homeView&&homeView.npcAt))return false;
   const a=homeView.npcAt, s=_homeDepth(a.y,T);
   return Math.abs(rp.x-a.x)<36*s+8&&rp.y>T.wall+a.y-130*s&&rp.y<T.wall+a.y+14;
+}
+// ═══════════════════ STORYLINE + BOSS FIGHTS (V0.9.9.9.6) ═══════════════════
+// Patrick Caldwell, CEO of Caldwell Holdings, wants hotels, condos and power
+// plants on every shore, which would wreck the water and the fish in it. He sends
+// his people first: Bodyguard Kenneth, Realtor Carmen and Lawyer Aaron, then
+// comes himself with two bodyguards. Bosses arrive in order, each once its
+// requirement is met and the previous one is beaten.
+//
+// The fight happens in the open world. The boss's boat circles you and attacks;
+// drive to dodge. Every fish you land loads a cannon, and rarer fish hit harder.
+// Drag back from your boat to aim, release to fire. Lose and the boss leaves; it
+// comes back at a random time after 20 in-game days. That wait counts only time
+// that actually passes (S.bossMin), so Green Ice season jumps can't shorten it.
+
+const BOSS_ORDER=['kenneth','carmen','aaron','caldwell'];
+const BOSS_DAY_MIN=1440;                        // one in-game day, in game minutes
+const BOSS_RETRY_DAYS=20;
+const BOSS_PLAYER_HP=100;
+// Cannon damage by the rarity of the fish that loaded it.
+const BOSS_CANNON_DMG={common:10,uncommon:16,rare:26,epic:40,legendary:60,ultra:100};
+// Portraits (talk bar + intro) and in-world art.
+const BOSS_ART={
+  kenneth:   {img:'boss/kenneth.png',    boat:'boss boat/bodyguard boat.png', name:'Bodyguard Kenneth', short:'Kenneth', tint:'#3a3f48', skin:'#8a5a32'},
+  bodyguard2:{img:'boss/bodyguard2.png', boat:'boss boat/bodyguard boat.png', name:'Bodyguard 2',       short:'Bodyguard 2', tint:'#3a3f48', skin:'#f3c6a0'},
+  carmen:    {img:'boss/carmen.png',     boat:'boss boat/realtor boat.png',   name:'Realtor Carmen',    short:'Carmen', tint:'#c98a3a', skin:'#c98a5a', side:true},
+  aaron:     {img:'boss/aaron.png',      boat:'boss boat/lawyer boat.png',    name:'Lawyer Aaron',      short:'Aaron', tint:'#2a3f8a', skin:'#f0c090'},
+  caldwell:  {img:'boss/caldwell.png',   boat:'boss boat/ceo boat.png',       name:'CEO Patrick Caldwell', short:'Caldwell', tint:'#b8860b', skin:'#f0c8a0'}
+};
+const BOSS_SPRITE={}, BOSS_BOAT={};
+whenArtAllowed(function(){
+  Object.keys(BOSS_ART).forEach(function(id){
+    const a=BOSS_ART[id];
+    const im=new Image();
+    im.onload=function(){try{BOSS_SPRITE[id]=_downscaleHQ(im,256);}catch(e){BOSS_SPRITE[id]=im;}};
+    im.onerror=function(){};
+    im.src=a.img;
+    if(!BOSS_BOAT[a.boat]){
+      BOSS_BOAT[a.boat]=null;
+      const bi=new Image();
+      bi.onload=function(){try{BOSS_BOAT[a.boat]=_downscaleHQ(_keyOutPetBg(bi,212),384);}catch(e){BOSS_BOAT[a.boat]=bi;}};
+      bi.onerror=function(){};
+      bi.src=a.boat;
+    }
+  });
+},3);
+
+// Who each boss is, what summons them, and what they say.
+const BOSSES={
+  kenneth:{
+    hp:140, reward:{rubies:50,coins:3000}, kit:'punch',
+    req:function(){return (S.prestige||0)>=2||(S.fprestige||0)>=2;},
+    reqText:'Prestige twice in saltwater or freshwater',
+    progress:function(){return 'Saltwater Prestige '+Math.min(2,S.prestige||0)+'/2 or Freshwater Prestige '+Math.min(2,S.fprestige||0)+'/2';},
+    intro:[
+      {who:'kenneth',say:"So you're the angler Mr. Caldwell keeps hearing about. The one who won't sell. I'm <b>Kenneth</b>. I handle Mr. Caldwell's... problems."},
+      {who:'kenneth',say:"He wants a hotel right where you're floating. Before he spends a dime, he sent me to see how tough you really are."},
+      {who:'kenneth',say:"Let's find out. Try to keep that little boat in one piece.",btn:'Fight!'}],
+    taunt:["Is that all you've got?","I bench-press yachts.","Hold still. This'll only hurt a lot.","Mr. Caldwell doesn't pay me to miss.","You fish like you fight. Slowly."],
+    ouch:["Hey! This is a new suit!","Lucky shot.","Okay. That one stung."],
+    lose:[{who:'kenneth',say:"Alright, alright! You've got a strong arm, I'll give you that. Mr. Caldwell won't like this one bit."},
+          {who:'kenneth',say:"He'll send <b>Carmen</b> next. She smiles a lot. Don't fall for it."}],
+    win:[{who:'kenneth',say:"Just like I thought. Soft. I'll be back in a few weeks to see if you've toughened up. Mr. Caldwell is patient. I'm not."}]
+  },
+  carmen:{
+    hp:200, reward:{rubies:75,coins:6000}, kit:'carmen',
+    req:function(){return (S.top3Count||0)>=10;},
+    reqText:'Place top 3 in 10 tournament matches',
+    progress:function(){return 'Top-3 finishes '+Math.min(10,S.top3Count||0)+'/10';},
+    intro:[
+      {who:'carmen',say:"Hi there, sweetie! <b>Carmen</b>, Caldwell Holdings Realty. Kenneth told me all about you. He's still icing his ego."},
+      {who:'carmen',say:"Let's talk numbers. This whole shoreline is prime waterfront, and I'm ready to make you a <b>very</b> generous offer for your home. Hotels, condos, a marina... the works!"},
+      {who:'carmen',say:"No? Oh, honey. Everyone sells eventually. Let me help you decide.",btn:'Fight!'}],
+    taunt:["Location, location, location!","This purse costs more than your boat.","Sign here, here and here!","Final offer, sweetie!","Don't make me redo my lipstick."],
+    ouch:["My blowout!","Do you know what this blazer cost?","Rude!"],
+    lose:[{who:'carmen',say:"Ugh! Fine! No deal! Your little spot isn't worth it anyway."},
+          {who:'carmen',say:"But you can't out-fish a lawyer, sweetie. <b>Aaron</b> is going to bury you in paperwork."}],
+    win:[{who:'carmen',say:"Pleasure doing business! I'll put a SOLD sign on your dock. Kidding! ...Unless? See you in a few weeks, sweetie."}]
+  },
+  aaron:{
+    hp:260, reward:{rubies:100,coins:10000}, kit:'aaron',
+    req:function(){return (S.bullseyeTotal||0)>=3000;},
+    reqText:'Land 3,000 bullseye hits',
+    progress:function(){return 'Bullseye hits '+Math.min(3000,S.bullseyeTotal||0).toLocaleString()+'/3,000';},
+    intro:[
+      {who:'aaron',say:"<b>Aaron</b>, Esquire. Counsel for Caldwell Holdings. I'll keep this brief. Unlike my briefcase."},
+      {who:'aaron',say:"Under subsection 14-B of a statute I'm fairly sure exists, you have no right to fish these waters. Every fish you've caught is technically my client's property."},
+      {who:'aaron',say:"Justice must be served, and I will not stop until my client wins. Consider yourself <b>served</b>.",btn:'Fight!'}],
+    taunt:["Objection!","That cast was inadmissible.","Read the fine print!","I bill by the minute. Take your time.","You have the right to remain dry."],
+    ouch:["Sustained... ow.","That's assault with a deadly fish!","I'll see you in court!"],
+    lose:[{who:'aaron',say:"Fine. I'll file an appeal. Several appeals."},
+          {who:'aaron',say:"But my client does not lose. <b>Patrick Caldwell</b> is coming himself now, and he never comes alone."}],
+    win:[{who:'aaron',say:"Case closed. Court is adjourned... for twenty days. Then we appeal."}]
+  },
+  caldwell:{
+    hp:340, reward:{rubies:250,coins:25000}, kit:'ceo', guards:['kenneth','bodyguard2'], guardHp:120,
+    req:function(){return (S.prestige||0)>=5&&(S.fprestige||0)>=5;},
+    reqText:'Prestige 5 times in saltwater AND 5 times in freshwater',
+    progress:function(){return 'Saltwater Prestige '+Math.min(5,S.prestige||0)+'/5 · Freshwater Prestige '+Math.min(5,S.fprestige||0)+'/5';},
+    intro:[
+      {who:'caldwell',say:"Well, well. The little angler who cost me a bodyguard, a realtor and a <b>very</b> expensive lawyer. <b>Patrick Caldwell</b>. You've heard of me. Everyone has."},
+      {who:'caldwell',say:"Hotels on every beach. A power plant on every river. A parking lot where your favorite reef used to be. Fish don't pay rent. People do."},
+      {who:'kenneth',say:"Round two, angler. I've been practicing."},
+      {who:'caldwell',say:"Kenneth, boys, handle this. I don't get my hands dirty. I just throw money at problems.",btn:'Fight!'}],
+    taunt:["Money talks!","I could buy this ocean!","Do you know who I AM?","Make it rain!","Everyone has a price!","I own the water now!"],
+    shield:["Get past my boys first!","You can't touch me!","Security!"],
+    ouch:["My yacht!","Do you know what this hat cost?","That's coming out of your... oh, you don't have a salary."],
+    guardDown:{kenneth:"I'm out, boss. This one's the real deal.",bodyguard2:"Sorry, Mr. Caldwell. My contract says nothing about cannons."},
+    lose:[{who:'caldwell',say:"No! NO! My investors... my hotels... my ego!"},
+          {who:'caldwell',say:"Fine! Keep your precious fish! Caldwell Holdings is pulling out of the water. For now."}],
+    win:[{who:'caldwell',say:"Ha! Everyone has a price, and yours is cheap. Enjoy the view while it lasts. I'll be back in twenty days with bigger checks."}]
+  }
+};
+// Captain Clancy's story beats: the warning before each boss and what comes next.
+const BOSS_CLANCY={
+  kenneth:[
+    {say:"Ahoy, I've got bad news from the docks. A fella named <b>Patrick Caldwell</b>, richest man on the coast, has his eye on our waters."},
+    {say:"Hotels, condos, power plants, the works. Every one of 'em means poisoned water and dead fish. He won't come himself, not yet. He sends his people first."},
+    {say:"His bodyguard <b>Kenneth</b> has been askin' around for ye. When he shows: <b>drive to dodge</b>, keep fishin', and every fish ye land loads a <b>cannon</b>. Rarer fish hit harder!",btn:'Aye'}],
+  carmen:[
+    {say:"Caldwell's realtor, <b>Carmen</b>, is sailin' in with a checkbook. She'll try to buy ye out of yer own home."},
+    {say:"Same as before: dodge her purse and whatever else she flings, and answer with cannons. A legendary catch will knock her heels off!",btn:'Aye'}],
+  aaron:[
+    {say:"Trouble, matey. Caldwell's lawyer, <b>Aaron</b>, says ye've got no right to fish here. Don't ye believe a word of it."},
+    {say:"He throws that briefcase and a whole flurry of legal papers. Keep movin', and keep yer cannons loaded.",btn:'Aye'}],
+  caldwell:[
+    {say:"This is it. <b>Patrick Caldwell</b> himself is comin', on that gold-plated yacht of his."},
+    {say:"He hides behind two bodyguards, <b>Kenneth</b> and another big fella. Ye can't touch Caldwell till both are down. Then let him have it!",btn:'Aye'}]
+};
+const BOSS_NEXT_HINT={
+  kenneth:"Ye sent Kenneth packin'! Caldwell's realtor, <b>Carmen</b>, will come knockin' once ye prove yerself in tournaments: place <b>top 3 in 10</b> of 'em.",
+  carmen:"Carmen's offer is off the table! Next is Caldwell's lawyer, <b>Aaron</b>. Word is he's countin' every bullseye ye land. <b>3,000</b> of 'em and he'll serve ye papers.",
+  aaron:"The lawyer's gone quiet. Now <b>Caldwell</b> himself is comin', but he'll only face an angler who's mastered both worlds: <b>Prestige 5 in saltwater AND freshwater</b>.",
+  caldwell:"Caldwell's packed up his checkbook and gone. The reefs, the rivers, the lakes... they're safe because of ye. Every angler on the water owes ye one."
+};
+
+// ---- persistent state ----
+function bossState(){
+  if(!S.boss||typeof S.boss!=='object')S.boss={};
+  const b=S.boss;
+  if(!b.beaten||typeof b.beaten!=='object')b.beaten={};
+  if(typeof b.retryAt!=='number')b.retryAt=0;      // S.bossMin when the next attempt may start
+  if(!b.warned||typeof b.warned!=='object')b.warned={};
+  if(typeof b.losses!=='number')b.losses=0;
+  return b;
+}
+function bossesBeaten(){const b=bossState();return BOSS_ORDER.filter(function(id){return b.beaten[id];}).length;}
+// The next boss in line, or null once Caldwell is beaten.
+function nextBossId(){const b=bossState();for(const id of BOSS_ORDER){if(!b.beaten[id])return id;}return null;}
+function bossUnlocked(id){
+  const i=BOSS_ORDER.indexOf(id);if(i<0)return false;
+  for(let k=0;k<i;k++)if(!bossState().beaten[BOSS_ORDER[k]])return false;
+  return !!BOSSES[id].req();
+}
+// 0 = nothing beaten yet .. 4 = Caldwell beaten. NPC lore reads this.
+function storyStage(){return bossesBeaten();}
+
+// ---- the fight ----
+let bossFight=null;            // live fight state, never saved: a reload just re-arms the boss
+let _bossArriveAt=0;           // real ms when a warned boss sails in
+let _bossCheckT=0;
+function bossOpenWorldReady(){
+  if(mpActive()||surfActive||iceActive)return false;
+  if(typeof tut!=='undefined'&&tut.active)return false;
+  if(typeof activeChallenge!=='undefined'&&activeChallenge)return false;
+  if(phase!=='idle'&&phase!=='waiting')return false;
+  if(bossTalkBusy())return false;
+  return true;
+}
+function bossTalkBusy(){
+  const mb=document.getElementById('modal-bg');if(mb&&mb.classList.contains('show'))return true;
+  const cg=document.getElementById('catch-bg');if(cg&&cg.classList.contains('show'))return true;
+  const tn=document.getElementById('tut-npc');if(tn&&tn.classList.contains('show'))return true;
+  return false;
+}
+// Called every frame from render(); cheap until a boss is due.
+function bossTick(){
+  if(bossFight)return;
+  const now=Date.now();
+  if(now<_bossCheckT)return;
+  _bossCheckT=now+1000;
+  const id=nextBossId();if(!id||!bossUnlocked(id))return;
+  const b=bossState();
+  if((S.bossMin||0)<b.retryAt)return;
+  if(!bossOpenWorldReady())return;
+  // First time this boss is due: Clancy warns you, then it arrives ~12s later.
+  if(!b.warned[id]){
+    b.warned[id]=1;queueSave();
+    clancyTalk(BOSS_CLANCY[id],function(){_bossArriveAt=Date.now()+12000;});
+    return;
+  }
+  if(_bossArriveAt&&now<_bossArriveAt)return;
+  _bossArriveAt=0;
+  startBossFight(id);
+}
+function bossSpawnPoint(dist){
+  // A spot on open water `dist` from the boat. Freshwater has banks, so try
+  // several bearings and keep the first one that is wet.
+  for(let k=0;k<16;k++){
+    const a=Math.random()*6.28;
+    const x=Math.max(60,Math.min(worldW()-60,boat.wx+Math.cos(a)*dist));
+    const y=Math.max(60,Math.min(worldH()-60,boat.wy+Math.sin(a)*dist));
+    if(!shoreScene()||isWaterAt(x,y))return {x:x,y:y};
+  }
+  return {x:boat.wx+dist*0.6,y:boat.wy-dist*0.6};
+}
+function makeBossEnemy(key,hp,kit,opts){
+  opts=opts||{};
+  const sp=bossSpawnPoint(opts.dist||520);
+  return {key:key, hp:hp, maxHp:hp, kit:kit, wx:sp.x, wy:sp.y, heading:0, vx:0, vy:0,
+    orbitA:Math.random()*6.28, orbitDir:Math.random()<0.5?1:-1, orbitR:opts.orbitR||(kit==='punch'?230:300),
+    atkT:opts.firstAtk||3.2, state:'orbit', stT:0, down:false, shielded:!!opts.shielded, hitFlash:0, say:null, sayT:0,
+    lungeFrom:null, lungeTo:null, sayCD:4+Math.random()*4};
+}
+function startBossFight(id){
+  const B=BOSSES[id];
+  const enemies=[];
+  if(B.guards){
+    B.guards.forEach(function(g,i){enemies.push(makeBossEnemy(g,B.guardHp,'punch',{dist:440+i*60,firstAtk:4+i*1.6}));});
+    enemies.push(makeBossEnemy(id,B.hp,B.kit,{dist:600,orbitR:400,shielded:true,firstAtk:6}));
+  }else enemies.push(makeBossEnemy(id,B.hp,B.kit));
+  bossFight={id:id, enemies:enemies, hp:BOSS_PLAYER_HP, maxHp:BOSS_PLAYER_HP, cannons:[], proj:[], fx:[],
+    started:false, over:false, iframes:0, hurtFlash:0};
+  _cannonArmed=false;
+  try{AUDIO.setMood&&AUDIO.setMood('tourn');}catch(e){}
+  toast(BOSS_ART[id].name+' is here!','#c43a32');
+  bossHud();
+  // The intro plays while their boat sails in; the fight starts when it closes.
+  clancyTalk(B.intro,function(){
+    if(!bossFight||bossFight.id!==id)return;
+    bossFight.started=true;
+    setStatus('Boss fight! Drive to dodge. Every fish you land loads a cannon.');
+    updateCannonButton();
+  });
+}
+function bossLive(){return bossFight&&bossFight.started&&!bossFight.over;}
+// The fight holds still while you're reeling one in, reading a popup, or the
+// world is covered: you can't dodge from inside the fight mini-game.
+function bossPaused(){
+  if(!bossFight||!bossFight.started||bossFight.over)return true;
+  if(phase!=='idle'&&phase!=='waiting'&&phase!=='done')return true;
+  return bossTalkBusy();
+}
+function bossOnCatch(f){
+  if(!bossLive())return;
+  const dmg=BOSS_CANNON_DMG[f.rarity]||10;
+  bossFight.cannons.push({dmg:dmg, rarity:f.rarity});
+  bossFight.cannons.sort(function(a,b){return b.dmg-a.dmg;});
+  toast('Cannon loaded! '+(f.rarity.charAt(0).toUpperCase()+f.rarity.slice(1))+' fish: '+dmg+' damage.','#e0a93c');
+  updateCannonButton();
+}
+function bossAbort(){
+  // Pulled into a tournament, surf or ice: not a loss. The boss returns soon.
+  if(!bossFight)return;
+  bossFight=null;hideBossHud();
+  bossState().retryAt=(S.bossMin||0)+120;   // two in-game hours
+  _cannonArmed=false;updateCannonButton();
+}
+function bossEnemyAt(wx,wy,r){
+  if(!bossFight)return null;
+  for(const e of bossFight.enemies){if(e.down)continue;if(dist(wx,wy,e.wx,e.wy)<r+(e.key==='caldwell'?20:0))return e;}
+  return null;
+}
+// A cannonball reached an enemy.
+function bossCannonHit(e,dmg){
+  const B=BOSSES[bossFight.id];
+  if(e.shielded){
+    bossSay(e,(B.shield||["Can't touch me!"])[Math.floor(Math.random()*(B.shield||[1]).length)]);
+    spawnAbilityFx(e.wx,e.wy,'#ffd24a','shield');
+    toast('Blocked! Take down the bodyguards first.','#b58b53');
+    return;
+  }
+  const dealt=Math.min(e.hp,dmg);
+  e.hp=Math.max(0,e.hp-dmg);e.hitFlash=0.35;
+  spawnAbilityFx(e.wx,e.wy,'#ff8a3a','impact');
+  bossFight.fx.push({kind:'pow',wx:e.wx,wy:e.wy-30,t:0,life:0.8,text:'-'+dealt});
+  try{AUDIO.sfx('catch',{tier:2});}catch(_){}
+  if(e.hp<=0){bossEnemyDown(e);return;}
+  if(Math.random()<0.55){const src=(e.key==='caldwell'||!BOSSES[e.key])?B:BOSSES[e.key];bossSay(e,src.ouch[Math.floor(Math.random()*src.ouch.length)]);}
+}
+function bossEnemyDown(e){
+  e.down=true;e.state='down';e.stT=0;
+  spawnAbilityFx(e.wx,e.wy,'#ffd24a','impact');spawnAbilityFx(e.wx,e.wy,'#5a5a5a','smoke');
+  const B=BOSSES[bossFight.id];
+  if(B.guards&&e.key!==bossFight.id){
+    bossSay(e,B.guardDown[e.key]||'I quit!');
+    const left=bossFight.enemies.filter(function(x){return !x.down&&x.key!==bossFight.id;}).length;
+    if(!left){
+      const boss=bossFight.enemies.find(function(x){return x.key===bossFight.id;});
+      if(boss){boss.shielded=false;boss.orbitR=300;bossSay(boss,'Fine! I\'ll do it myself!');}
+      toast('Both bodyguards are down! Caldwell is open!','#e0a93c');
+    }else toast(BOSS_ART[e.key].short+' is down! One bodyguard left.','#e0a93c');
+    return;
+  }
+  if(bossFight.enemies.every(function(x){return x.down;}))bossFightOver(true);
+}
+function bossHurtPlayer(dmg,src){
+  if(!bossFight||bossFight.over||bossFight.iframes>0)return;
+  if(immuneUntil>Date.now()){toast('Untouchable, blocked the hit!','#2aa890');bossFight.iframes=0.8;return;}
+  bossFight.hp=Math.max(0,bossFight.hp-dmg);
+  bossFight.iframes=0.9;bossFight.hurtFlash=0.35;
+  spawnAbilityFx(boat.wx,boat.wy,'#ff5a4a','impact');
+  try{AUDIO.sfx('fail');}catch(_){}
+  if(bossFight.hp<=0)bossFightOver(false);
+}
+function bossFightOver(won){
+  const f=bossFight;if(!f||f.over)return;
+  f.over=true;f.won=won;
+  _cannonArmed=false;
+  const id=f.id, B=BOSSES[id], b=bossState();
+  hideBossHud();updateCannonButton();
+  setStatus(won?'Boss defeated! Cast again whenever you\'re ready.':'Back to fishing. Cast again.');
+  try{AUDIO.setMood&&AUDIO.setMood('calm');}catch(e){}
+  if(won){
+    b.beaten[id]=true;b.retryAt=0;
+    S.rubies=(S.rubies||0)+B.reward.rubies;
+    coinAdd(B.reward.coins,curWorldId());
+    if(typeof updatePills==='function')updatePills();
+    queueSave();
+    try{AUDIO.sfx('level');}catch(e){}
+    clancyTalk(B.lose,function(){
+      bossFight=null;
+      const cur=isFresh()?'cash':'gold';
+      const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
+      modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'
+        +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">'
+        +'<span style="width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid '+BOSS_ART[id].tint+';flex:none;background:#eef1f4;"><img src="'+BOSS_ART[id].img+'" style="width:100%;height:100%;object-fit:cover;object-position:top;"></span>'
+        +'<div><div class="mname" style="color:var(--grass-dark);">'+BOSS_ART[id].name+' defeated!</div><div style="font-size:11px;color:var(--text-soft);">Chapter '+(BOSS_ORDER.indexOf(id)+1)+' of 4</div></div></div>'
+        +'<div style="background:#e2f3ef;border:2px solid var(--grass);border-radius:11px;padding:10px;font-size:13px;font-weight:800;text-align:center;margin-bottom:12px;">Reward: <span class="gem-s"></span> '+B.reward.rubies+' rubies · '+B.reward.coins.toLocaleString()+' '+cur+'</div>'
+        +'<button class="catch-ok" style="width:100%;margin:0;" onclick="closeModal();bossAfterWin(\''+id+'\')">Onward</button>';
+      bg.classList.add('show');
+    });
+  }else{
+    b.losses++;
+    // Back at a random moment after 20 in-game days of real play time.
+    b.retryAt=(S.bossMin||0)+BOSS_RETRY_DAYS*BOSS_DAY_MIN+Math.floor(Math.random()*BOSS_DAY_MIN);
+    queueSave();
+    clancyTalk(B.win,function(){
+      bossFight=null;
+      clancyTalk([{say:"Shake it off, matey. "+BOSS_ART[id].short+" will be back in about <b>20 days</b>. Stock up on bait and come back swingin'. Green Ice won't rush 'em, mind ye."}]);
+    });
+  }
+}
+function bossAfterWin(id){
+  clancyTalk([{say:BOSS_NEXT_HINT[id],btn:id==='caldwell'?'Hooray!':'Aye'}]);
+}
+
+// ---- per-frame update ----
+function bossSay(e,text){e.say=text;e.sayT=2.6;}
+function bossUpdate(){
+  const f=bossFight;if(!f)return;
+  const dt=(1/60)*frameScale;
+  // Fled into a tournament, the surf or the ice: call it off without a penalty.
+  if(mpActive()||surfActive||iceActive){bossAbort();return;}
+  for(const e of f.enemies){e.hitFlash=Math.max(0,e.hitFlash-dt);if(e.sayT>0)e.sayT-=dt;}
+  for(let i=f.fx.length-1;i>=0;i--){f.fx[i].t+=dt;if(f.fx[i].t>=f.fx[i].life)f.fx.splice(i,1);}
+  // Defeated boats drift away; the intro boat sails in before the fight starts.
+  for(const e of f.enemies){
+    if(e.down){e.stT+=dt;const a=Math.atan2(e.wy-boat.wy,e.wx-boat.wx);e.wx+=Math.cos(a)*90*dt;e.wy+=Math.sin(a)*90*dt;continue;}
+    if(!f.started||f.over)bossSteer(e,dt,0.6);
+  }
+  if(bossPaused())return;
+  f.iframes=Math.max(0,f.iframes-dt);f.hurtFlash=Math.max(0,f.hurtFlash-dt);
+  const B=BOSSES[f.id];
+  for(const e of f.enemies){
+    if(e.down)continue;
+    e.sayCD-=dt;
+    if(e.sayCD<=0&&!e.sayT){
+      e.sayCD=6+Math.random()*6;
+      const src=BOSSES[e.key]||B;
+      if(!(e.key==='bodyguard2'))bossSay(e,src.taunt[Math.floor(Math.random()*src.taunt.length)]);
+      else bossSay(e,["Nothing personal.","Boss says you're done.","Stay down."][Math.floor(Math.random()*3)]);
+    }
+    if(e.kit==='punch')bossPunchAI(e,dt);
+    else{bossSteer(e,dt,1);bossRangedAI(e,dt);}
+  }
+  bossUpdateProj(dt);
+}
+// Circle the player at orbitR, staying on water.
+function bossWet(x,y){return !shoreScene()||isWaterAt(x,y);}
+function bossSteer(e,dt,speedMul){
+  e.orbitA+=e.orbitDir*0.32*dt;
+  // Freshwater has banks and islands: slide the orbit point round to open water.
+  let tx=boat.wx+Math.cos(e.orbitA)*e.orbitR, ty=boat.wy+Math.sin(e.orbitA)*e.orbitR;
+  for(let k=0;k<12&&!bossWet(tx,ty);k++){
+    e.orbitA+=e.orbitDir*0.5;
+    tx=boat.wx+Math.cos(e.orbitA)*e.orbitR;ty=boat.wy+Math.sin(e.orbitA)*e.orbitR;
+  }
+  let dx=tx-e.wx, dy=ty-e.wy;const d=Math.hypot(dx,dy)||1;
+  const sp=Math.min(d,(e.key==='caldwell'?110:150)*(speedMul||1)*dt);
+  // Head straight there, or veer up to 90° either way to get round a bank.
+  const base=Math.atan2(dy,dx);let moved=false;
+  for(const off of [0,0.45,-0.45,0.9,-0.9,1.4,-1.4]){
+    const nx=e.wx+Math.cos(base+off)*sp, ny=e.wy+Math.sin(base+off)*sp;
+    if(!bossWet(nx,ny))continue;
+    e.vx=nx-e.wx;e.vy=ny-e.wy;e.wx=nx;e.wy=ny;moved=true;break;
+  }
+  if(!moved){e.vx=0;e.vy=0;}
+  if(Math.hypot(e.vx,e.vy)>0.2)e.heading=Math.atan2(e.vy,e.vx)+Math.PI/2;
+  bossUnstick(e,dt,d);
+}
+// Some lakes are a maze of points and coves. A boss that has made no headway
+// for 3s swings round to fresh water near you, so it can never sit out a fight.
+function bossUnstick(e,dt,d){
+  // in position, or closing in: not stuck
+  if(d<=40||(e._lastD!=null&&d<e._lastD-0.5)){e._stuck=0;}
+  else e._stuck=(e._stuck||0)+dt;
+  e._lastD=d;
+  if(e._stuck>3&&d>40){
+    const sp=bossSpawnPoint(e.orbitR);
+    spawnAbilityFx(e.wx,e.wy,'#cfe8ff','ring');
+    e.wx=sp.x;e.wy=sp.y;e._stuck=0;e._lastD=null;
+    e.orbitA=Math.atan2(sp.y-boat.wy,sp.x-boat.wx);
+    spawnAbilityFx(e.wx,e.wy,'#cfe8ff','ring');
+  }
+}
+// Kenneth and the bodyguards: circle, wind up, then lunge in for a big punch.
+function bossPunchAI(e,dt){
+  e.stT+=dt;
+  if(e.state==='orbit'){
+    bossSteer(e,dt,1);
+    e.atkT-=dt;
+    const d=dist(e.wx,e.wy,boat.wx,boat.wy);
+    if(e.atkT<=0&&d<520){e.state='windup';e.stT=0;e.lungeTo={x:boat.wx,y:boat.wy};}
+  }else if(e.state==='windup'){
+    // 0.85s tell: the fist pulls back and a red ring marks where he's aiming.
+    if(e.stT>=0.85){
+      // aim where the boat is NOW, plus a little lead: standing still gets you hit
+      e.lungeTo={x:boat.wx+boat.vx*10,y:boat.wy+boat.vy*10};
+      e.lungeFrom={x:e.wx,y:e.wy};e.state='lunge';e.stT=0;e._hitDone=false;
+    }
+  }else if(e.state==='lunge'){
+    const tx=e.lungeTo.x, ty=e.lungeTo.y;
+    let dx=tx-e.wx, dy=ty-e.wy;const d=Math.hypot(dx,dy)||1;
+    const sp=Math.min(d,620*dt);
+    const nx=e.wx+dx/d*sp, ny=e.wy+dy/d*sp;
+    if(!shoreScene()||isWaterAt(nx,ny)){e.wx=nx;e.wy=ny;}
+    e.heading=Math.atan2(dy,dx)+Math.PI/2;
+    if(!e._hitDone&&dist(e.wx,e.wy,boat.wx,boat.wy)<50){
+      e._hitDone=true;
+      const ux=(boat.wx-e.wx)/(dist(e.wx,e.wy,boat.wx,boat.wy)||1), uy=(boat.wy-e.wy)/(dist(e.wx,e.wy,boat.wx,boat.wy)||1);
+      if(bossFight.iframes<=0&&!(immuneUntil>Date.now())){
+        knockVX+=ux*11;knockVY+=uy*11;popAnchorFromAbility();
+        bossFight.fx.push({kind:'pow',wx:boat.wx,wy:boat.wy-26,t:0,life:0.7,text:'POW!'});
+      }
+      bossHurtPlayer(13,e);
+    }
+    if(d<6||e.stT>0.75){e.state='recover';e.stT=0;}
+  }else if(e.state==='recover'){
+    if(e.stT>0.7){e.state='orbit';e.stT=0;e.atkT=2.6+Math.random()*1.8;}
+  }
+}
+// Carmen, Aaron and Caldwell throw things. Lobs land on a marked circle; papers fly straight.
+function bossRangedAI(e,dt){
+  e.atkT-=dt;
+  if(e.atkT>0)return;
+  const lead=function(s){return {x:boat.wx+boat.vx*s*40,y:boat.wy+boat.vy*s*40};};
+  const near=function(r){const a=Math.random()*6.28,d=Math.random()*r;return {x:boat.wx+Math.cos(a)*d,y:boat.wy+Math.sin(a)*d};};
+  if(e.kit==='carmen'){
+    if(Math.random()<0.5){const p=lead(1.15);bossLob(e,'purse',p.x,p.y,1.15,38,14);bossSay(e,'Catch!');}
+    else{['lipstick','compact','perfume'].forEach(function(k,i){const p=near(80);bossLob(e,k,p.x,p.y,0.95+i*0.15,24,7);});}
+    e.atkT=2.4+Math.random()*0.9;
+  }else if(e.kit==='aaron'){
+    if(Math.random()<0.45){const p=lead(1.3);bossLob(e,'briefcase',p.x,p.y,1.3,44,16);bossSay(e,'Objection!');}
+    else{
+      const a0=Math.atan2(boat.wy-e.wy,boat.wx-e.wx);
+      for(let i=-2;i<=2;i++){const a=a0+i*0.2;bossFight.proj.push({kind:'paper',wx:e.wx,wy:e.wy,vx:Math.cos(a)*300,vy:Math.sin(a)*300,life:2.4,r:20,dmg:6,spin:Math.random()*6});}
+    }
+    e.atkT=2.2+Math.random()*0.8;
+  }else if(e.kit==='ceo'){
+    if(e.shielded){
+      // hanging back behind the bodyguards: the odd handful of cash
+      for(let i=0;i<3;i++){const p=near(110);bossLob(e,'cash',p.x,p.y,1.1+i*0.2,26,6);}
+      e.atkT=4.6+Math.random()*1.4;return;
+    }
+    if(Math.random()<0.4){const p=lead(1.25);bossLob(e,'moneybag',p.x,p.y,1.25,46,18);bossSay(e,'Money talks!');}
+    else{for(let i=0;i<7;i++){const p=near(120);bossLob(e,'cash',p.x,p.y,1.0+i*0.12,26,6);}bossSay(e,'Make it rain!');}
+    e.atkT=2.0+Math.random()*0.8;
+  }
+}
+function bossLob(e,kind,tx,ty,dur,r,dmg){
+  bossFight.proj.push({kind:kind,lob:true,sx:e.wx,sy:e.wy-20,tx:tx,ty:ty,t:0,dur:dur,r:r,dmg:dmg,spin:Math.random()*6});
+}
+function bossUpdateProj(dt){
+  const P=bossFight.proj;
+  for(let i=P.length-1;i>=0;i--){
+    const p=P[i];
+    if(p.lob){
+      p.t+=dt;
+      if(p.t>=p.dur){
+        if(dist(boat.wx,boat.wy,p.tx,p.ty)<p.r+14)bossHurtPlayer(p.dmg,p);
+        spawnAbilityFx(p.tx,p.ty,p.kind==='cash'||p.kind==='moneybag'?'#5ab65a':'#cfe8ff',p.kind==='cash'||p.kind==='moneybag'?'coins':'ring');
+        P.splice(i,1);
+      }
+    }else{
+      p.wx+=p.vx*dt;p.wy+=p.vy*dt;p.life-=dt;p.spin+=dt*9;
+      if(dist(boat.wx,boat.wy,p.wx,p.wy)<p.r+10){bossHurtPlayer(p.dmg,p);P.splice(i,1);continue;}
+      if(p.life<=0)P.splice(i,1);
+    }
+  }
+}
+
+// ---- drawing ----
+function bossDraw(t){
+  const f=bossFight;if(!f)return;
+  // landing markers first, so the boats and items draw over them
+  for(const p of f.proj){
+    if(!p.lob)continue;
+    const sx=p.tx-camera.x, sy=p.ty-camera.y, k=Math.min(1,p.t/p.dur);
+    ctx.save();
+    ctx.fillStyle='rgba(255,60,50,'+(0.10+0.22*k)+')';ctx.beginPath();ctx.arc(sx,sy,p.r,0,6.28);ctx.fill();
+    ctx.strokeStyle='rgba(255,80,60,.9)';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(sx,sy,p.r,0,6.28);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,90,70,.55)';ctx.beginPath();ctx.arc(sx,sy,p.r*k,0,6.28);ctx.fill();
+    ctx.restore();
+  }
+  for(const e of f.enemies)bossDrawEnemy(e,t);
+  for(const p of f.proj){
+    let wx,wy,lift=0;
+    if(p.lob){const k=Math.min(1,p.t/p.dur);wx=p.sx+(p.tx-p.sx)*k;wy=p.sy+(p.ty-p.sy)*k;lift=Math.sin(k*Math.PI)*90;}
+    else{wx=p.wx;wy=p.wy;}
+    const sx=wx-camera.x, sy=wy-camera.y-lift;
+    if(sx<-60||sx>CW+60||sy<-60||sy>CH+60)continue;
+    if(p.lob){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(sx,sy+lift+4,9,4,0,0,6.28);ctx.fill();}
+    bossDrawItem(p.kind,sx,sy,(p.spin||0)+t*(p.lob?6:0));
+  }
+  // comic hit text
+  for(const x of f.fx){
+    const sx=x.wx-camera.x, sy=x.wy-camera.y-x.t*30, k=x.t/x.life;
+    ctx.save();ctx.globalAlpha=1-k;ctx.translate(sx,sy);ctx.scale(1+0.4*(1-k),1+0.4*(1-k));
+    if(x.text==='POW!'){
+      ctx.fillStyle='#ffd24a';ctx.strokeStyle='#c43a32';ctx.lineWidth=2.5;ctx.beginPath();
+      for(let i=0;i<16;i++){const a=i/16*6.28, r=i%2?14:26;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r*0.8);}ctx.closePath();ctx.fill();ctx.stroke();
+    }
+    ctx.font='900 '+(x.text==='POW!'?14:18)+'px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(40,10,0,.85)';ctx.strokeText(x.text,0,0);
+    ctx.fillStyle=x.text==='POW!'?'#c43a32':'#ffe08a';ctx.fillText(x.text,0,0);
+    ctx.restore();
+  }
+  // red edge flash when you get hit
+  if(f.hurtFlash>0){
+    const a=f.hurtFlash/0.35*0.45;
+    const g=ctx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*0.3,CW/2,CH/2,Math.max(CW,CH)*0.7);
+    g.addColorStop(0,'rgba(255,0,0,0)');g.addColorStop(1,'rgba(220,20,20,'+a.toFixed(3)+')');
+    ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);
+  }
+  updateBossHud();
+}
+function bossDrawEnemy(e,t){
+  const art=BOSS_ART[e.key];
+  const sx=e.wx-camera.x, sy=e.wy-camera.y;
+  if(sx<-140||sx>CW+140||sy<-160||sy>CH+140)return;
+  const big=e.key==='caldwell';
+  ctx.save();
+  if(e.down){ctx.globalAlpha=Math.max(0,1-e.stT/2.2);}
+  ctx.translate(sx,sy+Math.sin(t*1.3+e.orbitA)*2);
+  // wake behind a moving boat
+  const spd=Math.hypot(e.vx,e.vy);
+  if(spd>0.6||e.state==='lunge'){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;const ba=e.heading+Math.PI/2;
+    for(let i=1;i<=3;i++){ctx.beginPath();ctx.arc(Math.cos(ba)*i*16,Math.sin(ba)*i*16,10+i*5,0,6.28);ctx.stroke();}}
+  // the boat
+  const boatImg=BOSS_BOAT[art.boat];
+  if(_spriteReady(boatImg)){
+    const iw=boatImg.width||boatImg.naturalWidth, ih=boatImg.height||boatImg.naturalHeight;
+    ctx.save();
+    if(art.side){const W=128,H=W*ih/iw;if(Math.sin(e.heading)<0)ctx.scale(-1,1);ctx.drawImage(boatImg,-W/2,-H/2,W,H);}
+    else{const H=big?156:(e.key==='aaron'?112:100),W=H*iw/ih;ctx.rotate(e.heading);ctx.drawImage(boatImg,-W/2,-H/2,W,H);}
+    ctx.restore();
+  }else{ctx.fillStyle=art.tint;ctx.beginPath();ctx.ellipse(0,0,26,44,e.heading,0,6.28);ctx.fill();}
+  // wind-up tell: pulsing red ring + "!" (punchers)
+  if(e.state==='windup'){
+    const k=e.stT/0.85;
+    ctx.strokeStyle='rgba(255,60,50,'+(0.5+0.5*Math.sin(t*30))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,40+k*14,0,6.28);ctx.stroke();
+  }
+  // the character, upright, with a little squash and stretch
+  const spr=BOSS_SPRITE[e.key];
+  const NS=big?74:60;
+  let sq=1, shake=0;
+  if(e.state==='windup'){sq=1-0.08*Math.sin(Math.min(1,e.stT/0.85)*Math.PI/2);shake=Math.sin(t*60)*1.6;}
+  else if(e.state==='lunge'){sq=1.1;}
+  ctx.save();ctx.translate(shake,-10);ctx.scale(1/sq,sq);
+  if(_spriteReady(spr)){
+    const iw=spr.width||spr.naturalWidth, ih=spr.height||spr.naturalHeight, W=NS*iw/ih;
+    ctx.drawImage(spr,-W/2,-NS*0.62,W,NS);
+    if(e.hitFlash>0){ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(255,255,255,'+(e.hitFlash/0.35*0.7)+')';ctx.fillRect(-W/2,-NS*0.62,W,NS);ctx.globalCompositeOperation='source-over';}
+  }
+  ctx.restore();
+  // punch animation: the arm winds back, then a big fist shoots out with speed lines
+  if(e.kit==='punch'&&(e.state==='windup'||e.state==='lunge'||(e.state==='recover'&&e.stT<0.25))){
+    let ax,ay;
+    if(e.lungeTo){ax=e.lungeTo.x-e.wx;ay=e.lungeTo.y-e.wy;}else{ax=boat.wx-e.wx;ay=boat.wy-e.wy;}
+    const al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;
+    let reach;
+    if(e.state==='windup')reach=-10-8*Math.min(1,e.stT/0.85);
+    else if(e.state==='lunge')reach=34+Math.sin(Math.min(1,e.stT/0.25)*Math.PI/2)*22;
+    else reach=56*(1-e.stT/0.25);
+    const fx=ax*reach, fy=ay*reach-8;
+    ctx.strokeStyle='#1e2228';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ax*8,ay*8-8);ctx.lineTo(fx,fy);ctx.stroke();
+    if(e.state==='lunge'){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(fx-ax*14+ay*i*7,fy-ay*14-ax*i*7);ctx.lineTo(fx-ax*34+ay*i*7,fy-ay*34-ax*i*7);ctx.stroke();}}
+    ctx.fillStyle=art.skin;ctx.strokeStyle='#1a1a1a';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(fx,fy,e.state==='lunge'?11:9,0,6.28);ctx.fill();ctx.stroke();
+    ctx.beginPath();for(let i=-1;i<=1;i++){ctx.moveTo(fx+ay*i*4-ax*2,fy-ax*i*4-ay*2);ctx.lineTo(fx+ay*i*4+ax*5,fy-ax*i*4+ay*5);}ctx.stroke();
+    if(e.state==='windup'){ctx.fillStyle='#ffd24a';ctx.strokeStyle='#5a1a10';ctx.lineWidth=3;ctx.font='900 22px Fredoka, sans-serif';ctx.textAlign='center';ctx.strokeText('!',0,-NS*0.62-14);ctx.fillText('!',0,-NS*0.62-14);}
+  }
+  // shield bubble while bodyguards still stand
+  if(e.shielded){ctx.strokeStyle='rgba(255,210,74,'+(0.45+0.2*Math.sin(t*3))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-6,62,0,6.28);ctx.stroke();
+    ctx.fillStyle='rgba(255,210,74,.08)';ctx.fill();}
+  // name + health bar
+  if(!e.down){
+    const bw=big?96:76, by=-NS*0.62-30;
+    ctx.fillStyle='rgba(10,20,30,.75)';roundRect(ctx,-bw/2-3,by-15,bw+6,24,6);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='800 10px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(art.short,0,by-7);
+    ctx.fillStyle='#3a1a1a';roundRect(ctx,-bw/2,by,bw,6,3);ctx.fill();
+    ctx.fillStyle=e.shielded?'#c9a43a':'#e2483a';roundRect(ctx,-bw/2,by,Math.max(0,bw*e.hp/e.maxHp),6,3);ctx.fill();
+  }
+  // speech bubble
+  if(e.say&&e.sayT>0){
+    ctx.globalAlpha=Math.min(1,e.sayT/0.4)*(e.down?Math.max(0,1-e.stT/2.2):1);
+    ctx.font='700 11px Fredoka, sans-serif';
+    const tw=Math.min(180,ctx.measureText(e.say).width), by=-NS*0.62-58;
+    ctx.fillStyle='#fffdf6';ctx.strokeStyle='#2a1a0a';ctx.lineWidth=1.5;
+    roundRect(ctx,-tw/2-8,by-12,tw+16,22,9);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-5,by+10);ctx.lineTo(0,by+17);ctx.lineTo(5,by+10);ctx.fill();
+    ctx.fillStyle='#2a1a0a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.say,0,by-1,180);
+  }
+  ctx.restore();
+}
+// Hand-drawn thrown items.
+function bossDrawItem(kind,x,y,rot){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.lineWidth=1.6;ctx.strokeStyle='#2a1a0a';
+  if(kind==='purse'){
+    ctx.strokeStyle='#7a3a5a';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,-6,7,Math.PI,0);ctx.stroke();
+    ctx.fillStyle='#e36fa0';ctx.strokeStyle='#2a1a0a';ctx.lineWidth=1.6;roundRect(ctx,-11,-6,22,15,4);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffd24a';ctx.fillRect(-3,-1,6,4);
+  }else if(kind==='lipstick'){
+    ctx.fillStyle='#d8b04a';ctx.fillRect(-3,-2,6,10);ctx.strokeRect(-3,-2,6,10);
+    ctx.fillStyle='#d61f3a';ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(-3,-8);ctx.lineTo(3,-11);ctx.lineTo(3,-2);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(kind==='compact'){
+    ctx.fillStyle='#f4a6c8';ctx.beginPath();ctx.arc(0,0,8,0,6.28);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#cfe8ff';ctx.beginPath();ctx.arc(0,0,4.5,0,6.28);ctx.fill();
+  }else if(kind==='perfume'){
+    ctx.fillStyle='rgba(200,150,230,.9)';roundRect(ctx,-6,-4,12,13,3);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#d8b04a';ctx.fillRect(-2.5,-9,5,5);ctx.strokeRect(-2.5,-9,5,5);
+  }else if(kind==='briefcase'){
+    ctx.strokeStyle='#2a1a0a';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,-9,5,Math.PI,0);ctx.stroke();
+    ctx.fillStyle='#1e2a4a';ctx.lineWidth=1.6;roundRect(ctx,-14,-9,28,19,3);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#d8b04a';ctx.fillRect(-3,-2,6,4);ctx.fillRect(-13,-1,26,1.4);
+  }else if(kind==='paper'){
+    ctx.fillStyle='#fbfbf4';ctx.fillRect(-7,-9,14,18);ctx.strokeRect(-7,-9,14,18);
+    ctx.strokeStyle='#8a8a8a';ctx.lineWidth=1;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-4,-5+i*4);ctx.lineTo(4,-5+i*4);ctx.stroke();}
+    ctx.strokeStyle='#d61f3a';ctx.beginPath();ctx.moveTo(-4,7);ctx.lineTo(2,7);ctx.stroke();
+  }else if(kind==='cash'){
+    ctx.fillStyle='#6abf5a';ctx.fillRect(-11,-6,22,12);ctx.strokeRect(-11,-6,22,12);
+    ctx.fillStyle='#2a6a2a';ctx.font='900 9px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',0,0.5);
+  }else if(kind==='moneybag'){
+    ctx.fillStyle='#c8a46a';ctx.beginPath();ctx.ellipse(0,3,12,11,0,0,6.28);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(0,-12);ctx.lineTo(5,-7);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#2a6a2a';ctx.font='900 12px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',0,4);
+  }
+  ctx.restore();
+}
+// ---- HUD: your health on the left, theirs on the right ----
+function bossHud(){
+  let el=document.getElementById('boss-hud');
+  if(!el){el=document.createElement('div');el.id='boss-hud';el.className='boss-hud';
+    const host=document.getElementById('ocean')?document.getElementById('ocean').parentElement:document.body;host.appendChild(el);}
+  el.style.display='';
+  return el;
+}
+function hideBossHud(){const el=document.getElementById('boss-hud');if(el)el.style.display='none';}
+function updateBossHud(){
+  const f=bossFight;if(!f||f.over)return;
+  const el=bossHud();
+  const B=BOSSES[f.id];
+  const foes=f.enemies.filter(function(e){return !e.down;});
+  const main=f.enemies.find(function(e){return e.key===f.id;});
+  const key=(main&&main.shielded)?'guards':'boss';
+  const pHp=Math.round(f.hp), sig=pHp+'|'+f.enemies.map(function(e){return e.hp+(e.down?'d':'')+(e.shielded?'s':'');}).join(',')+'|'+f.started;
+  if(el._sig===sig)return;el._sig=sig;
+  const bar=function(v,m,col){return '<div class="bh-bar"><div style="width:'+Math.max(0,100*v/m).toFixed(1)+'%;background:'+col+';"></div></div>';};
+  let foeHtml='';
+  if(B.guards){
+    foeHtml=f.enemies.map(function(e){return '<div class="bh-foe'+(e.down?' down':'')+'"><span>'+BOSS_ART[e.key].short+(e.shielded?' 🛡':'')+'</span>'+bar(e.hp,e.maxHp,e.shielded?'#c9a43a':'#e2483a')+'</div>';}).join('');
+  }else if(main){
+    foeHtml='<div class="bh-foe"><span>'+BOSS_ART[f.id].name+' '+Math.ceil(main.hp)+'/'+main.maxHp+'</span>'+bar(main.hp,main.maxHp,'#e2483a')+'</div>';
+  }
+  el.innerHTML='<div class="bh-side"><div class="bh-lbl">YOU '+pHp+'/'+f.maxHp+'</div>'+bar(f.hp,f.maxHp,f.hp>40?'#3ac46a':'#e2a23a')+'</div>'
+    +'<div class="bh-vs">VS</div><div class="bh-side bh-r">'+foeHtml+'</div>'
+    +(f.started?'':'<div class="bh-note">'+BOSS_ART[f.id].name+' approaches…</div>')
+    +(key==='guards'?'<div class="bh-note">Defeat both bodyguards to reach Caldwell</div>':'');
+}
+// ---- Story panel (Clancy's boat + Stats) ----
+function storyChapterHtml(){
+  const id=nextBossId();
+  const n=bossesBeaten();
+  if(!id)return '<b>The End.</b> Caldwell Holdings has left the water. The fish are safe, thanks to you.';
+  const art=BOSS_ART[id], B=BOSSES[id];
+  const b=bossState();
+  let line='<b>Chapter '+(n+1)+': '+art.name+'</b><br>';
+  if(!bossUnlocked(id))line+='Summoned when you: '+B.reqText+'.<br><span style="color:var(--text-soft);">'+B.progress()+'</span>';
+  else if((S.bossMin||0)<b.retryAt){const days=Math.max(1,Math.ceil((b.retryAt-(S.bossMin||0))/BOSS_DAY_MIN));line+='Regrouping after your last fight. Back in about <b>'+days+' in-game day'+(days===1?'':'s')+'</b>.';}
+  else line+='On the way. Keep fishing in the open water.';
+  return line;
+}
+// What the NPC challengers say about the story and about each other.
+const NPC_LORE={
+  marley:{gossip:["Trisha out on di nearshore talk faster than a tarpon jump, mon. Good heart though.","Ol' Clancy teach me mi first knot. Respect di Captain, ya?"],
+    early:"Bad vibes on di wind, mon. Some rich man, Caldwell, wan' put a hotel on mi reef.",
+    mid:"Mi hear ya chase off Caldwell's people. Di reef singin' for ya, mon.",
+    end:"Caldwell gone! Di whole reef dancin' tonight, mon."},
+  trisha:{gossip:["Okay so Magellan? Literally always talking about maps. Like, bestie, we have GPS.","Marley is such a vibe. He gave me a shell bracelet and I'm obsessed."],
+    early:"Bestie, there's this CEO, Patrick Caldwell? He wants condos on the sandbar. So not the vibe.",
+    mid:"You totally bodied Caldwell's crew. I posted about it. It's trending.",
+    end:"Caldwell is canceled. Like, actually. The ocean is healing, bestie."},
+  magellan:{gossip:["Captain Clancy and I once weathered a storm that would make a kraken weep.","Young Trisha calls my charts 'retro'. I choose to take it as a compliment."],
+    early:"I have charted a dark shape on the horizon: Caldwell Holdings, buying every coastline it can reach.",
+    mid:"The tide turns in your favor, navigator. Caldwell's agents are in retreat.",
+    end:"An empire of greed, turned back by a single angler. That belongs in the history books."},
+  cletus:{gossip:["Scarlett down south? Fancy talker. Makes a mean sweet tea, though.","That Brody feller keeps callin' plays at the fish. Fish don't listen, son."],
+    early:"Some big-city feller named Caldwell wants a power plant on my crick. Over my dead catfish.",
+    mid:"Heard ye whupped Caldwell's folks. Ol' Cletus is proud of ye, partner.",
+    end:"Caldwell's gone for good! Root beer's on me, partner."},
+  scarlett:{gossip:["Cletus is a dear, but that man has never once owned a matching pair of socks.","Nanuq up north is so patient, darlin'. I'd have frozen my curls clean off."],
+    early:"There's a gentleman, and I use that word loosely, named Patrick Caldwell who wants to pave my bayou for a casino. The nerve.",
+    mid:"Word on the porch is you've been sending Caldwell's people home with their tails between their legs. Bless your heart.",
+    end:"You saved the bayou, sugar. I'll be telling that story at every supper for a year."},
+  brody:{gossip:["Cletus says I call too many plays. Cletus doesn't know a blitz from a bluegill.","Scarlett brought cookies to the lake once. MVP move."],
+    early:"Scouting report: a CEO named Caldwell wants to dam the Northern lakes. That's a personal foul, rookie.",
+    mid:"You're running up the score on Caldwell's team! Keep that drive alive.",
+    end:"Caldwell's out of the game for good. The championship ring is yours, champ."},
+  nanuq:{gossip:["Brody is loud, but his heart is warm. Like a fire in the snow.","Captain Clancy visits sometimes. He tells stories that are mostly true."],
+    early:"The wind brings bad news. A man called Caldwell wants to mine the mountain and spoil the lakes.",
+    mid:"You stand against Caldwell's people the way the mountain stands against the wind. Good.",
+    end:"The ice is quiet again. The fish thank you, friend, in their own way."}
+};
+function npcLoreLine(id){
+  const L=NPC_LORE[id];if(!L)return '';
+  if(Math.random()<0.5)return L.gossip[Math.floor(Math.random()*L.gossip.length)];
+  const s=storyStage();
+  return s===0?L.early:(s>=4?L.end:L.mid);
+}
+// Clancy's lore lines, mixed into his tips once the story is underway.
+function clancyLoreTip(){
+  const s=storyStage();
+  const early=["Patrick Caldwell's been buyin' up marinas. Mark my words, that man's trouble.","Marley says Caldwell wants a hotel on his reef. Over my barnacled body."];
+  const mid=["Caldwell's people keep comin' because ye keep winnin'. That's a good sign, matey.","Scarlett tells me the whole bayou's cheerin' for ye. So's Nanuq, in his quiet way."];
+  const end=["Ye saved these waters. I'll be tellin' that tale till my beard touches the deck.","Trisha says ye're 'trending'. I don't know what that means, but I'm proud of ye."];
+  const L=s===0?early:(s>=4?end:mid);
+  return L[Math.floor(Math.random()*L.length)];
 }
 // ── Account deletion (App Store guideline 5.1.1(v): accounts must be deletable
 // from inside the app). Wipes every doc keyed to this player, then the auth
