@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.4</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -400,6 +400,15 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .shop-action.buy.ruby-buy.cant{background:#d9a3ab;}
   .home-ic{width:44px;height:44px;object-fit:contain;border-radius:9px;background:rgba(255,255,255,.55);flex:none;}
   .ws-home:disabled{opacity:.5;cursor:default;}
+  .ws-npc-why{font-size:11px;line-height:1.4;color:var(--text-soft);text-align:center;margin-top:5px;}
+  .ws-npc-why:empty{display:none;}
+  .npc-house-row{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-top:6px;border:2px solid #e7dcc7;border-radius:12px;background:#fffaf0;cursor:pointer;}
+  .npc-house-row:hover{background:#fff3dc;}
+  .npc-house-row .nhr-pic{width:42px;height:42px;border-radius:50%;overflow:hidden;border:2px solid;flex:none;background:#eef1f4;}
+  .npc-house-row .nhr-pic img{width:100%;height:100%;object-fit:cover;transform:scale(1.55) translateY(9%);}
+  .npc-house-row .nhr-txt{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--text-soft);line-height:1.35;}
+  .npc-house-row .nhr-txt b{font-family:'Fredoka';font-size:14px;color:var(--ink);}
+  .npc-house-row .nhr-go{font-size:22px;color:var(--wood);font-weight:800;}
   .ws-home .wsh-ic{flex:none;}
   .ws-home .wsn{font-family:'Fredoka';font-size:15px;font-weight:700;}
   .home-scene{position:fixed;inset:0;z-index:185;display:none;background:#0c141c;touch-action:none;user-select:none;-webkit-user-select:none;}
@@ -1384,7 +1393,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.4</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.5</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -1521,6 +1530,8 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
     <div class="ws-why" id="ws-why"></div>
     <button class="ws-go" id="ws-go" onclick="confirmWorldSwap()">Head to the Freshwater</button>
     <button class="ws-home" id="ws-home" onclick="goHome()"><svg class="wsh-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.2 11.4 12 4.2l8.8 7.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.2v8.9c0 .5.4.9.9.9h3.6v-5.4h3.8V20h3.6c.5 0 .9-.4.9-.9v-8.9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg><span class="wsn">Home</span></button>
+    <button class="ws-home ws-npc" id="ws-npc" onclick="openNpcHousePicker()"><svg class="wsh-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2.6 12.2 8 7.6l5.4 4.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.4 11v8.4h7.2V11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M12.2 8.6 16.4 5l5 4.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.6 8v11.4h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg><span class="wsn">Visit a Challenger</span></button>
+    <div class="ws-npc-why" id="ws-npc-why"></div>
   </div>
 </div>
 <div class="home-scene" id="home-scene">
@@ -2691,6 +2702,19 @@ const GUIDE_SECTIONS=[
       '<b>Epic</b>: pays <span class="gem-s"></span> 15 rubies.',
       '<b>Legendary</b>: pays <span class="gem-s"></span> 25 rubies.',
       'Rewards pay out the moment you finish. There’s nothing to claim.']);}},
+  {id:'challengers', label:'Challengers', html:function(){
+    return '<p>Every region has a challenger: Marley, Trisha and Magellan in the salt; Cletus, Scarlett, Brody and Nanuq in fresh water.</p>'
+    +'<h4>Gate challenges</h4>'
+    +_gList(['Until a world’s <b>first prestige</b>, each challenger waits in their waters with one challenge. Finish it to travel into the next region.',
+      CHALLENGERS.map(function(c){return '<b>'+c.name+'</b> ('+ZONE_LBL[c.zone]+'): '+NPC_GATE[c.id].text;}).join('<br>'),
+      'Magellan and Nanuq guard the last regions, so their challenge comes before that world’s prestige instead.',
+      'After the first prestige they go back to dropping by once a year with a random challenge and an item prize.'])
+    +'<h4>Their houses</h4>'
+    +_gList(['Once you’ve prestiged and finished every challenger’s challenge, the <b>Travel to</b> pill offers <b>Visit a Challenger</b>.',
+      'Tap the challenger in their house for a mission. Missions pay gold or cash, and sometimes rubies, and get harder and richer as you go.',
+      'Missions use the fish of their region. Magellan also sends you surf fishing, Brody ice fishing in the Northern, and Nanuq onto the Alaskan ice. Some missions are multiplayer.',
+      'Don’t like a mission? Ask for something else. Finished ones are collected at their house.',
+      'After <b>20 missions</b> each challenger gives one final request. It pays a decoration only they give out, for your own home.']);}},
   {id:'prestige', label:'Prestige & Pets', html:function(){
     const pet=function(w){return PETS.filter(function(p){return (p.world||'salt')===w&&!p.reward;}).map(function(p){return '<b>'+p.name+'</b> (prestige '+p.prestige+'): '+p.buff;});};
     return '<h4>Prestige</h4>'
@@ -3943,6 +3967,7 @@ function endTournament(){
   const playerHasResult=variety?((activeTournament.speciesCount||0)>0):((activeTournament.biggestWeight||0)>0);
   if(rank>=0&&typeof questEvent==='function'){const place=rank+1;if(!(place===1&&!playerHasResult))questEvent('tournPlace',{place:place});}
   const placed=(rank>=0&&rank<3&&playerHasResult);
+  try{npcOnMatchEnd(rank, playerHasResult);}catch(e){}
   let winnings=placed?prizes[rank]:0;   // rubies
   let goldWin=placed?goldPrizes[rank]:0;
   // Lobby winner (1st with a real result) scoops the whole ante pot. The gold
@@ -5953,6 +5978,7 @@ function nonUltraSpecies(w){
 function prestigeEligible(w){
   w=w||curWorldId();
   if(prestigeOf(w)>=PRESTIGE_MAX)return false;
+  if(npcPrestigeHold(w))return false;      // V0.9.9.9.5: Magellan / Nanuq hold the first prestige
   const pool=nonUltraSpecies(w);
   if(!pool.length)return false;
   return pool.every(function(f){return (S.caught[f.id]||0)>0;});
@@ -5991,7 +6017,7 @@ function showPrestigeOffer(w){
     (w==='fresh'
       ? "Well I'll be, ye've caught <b>every fish in fresh water!</b> That earns ye a <b>Freshwater Prestige</b>. "
         +"It wipes yer cash, freshwater gear and logbook back to the start, but "
-        +"yer <b>licences are bought for good</b>, so every region stays open. Saltwater is untouched:<br>"
+        +"yer <b>region licences</b> reset too, so ye buy each one again. Saltwater is untouched:<br>"
       : "Blow me down, ye’ve caught <b>every fish in the sea!</b> That earns ye a <b>Saltwater Prestige</b>. "
         +"It wipes yer coins, saltwater gear and level back to the start, but in return:<br>")
     +prestigeRewardLine(next, w)
@@ -6104,7 +6130,7 @@ function doPrestige(w){
 // Prestige from the Stats tab (player declined Clancy's offer earlier).
 function prestigeFromStats(w){
   w=w||curWorldId();
-  if(!prestigeEligible(w)){toast('Catch every non-Ultra species in '+(w==='fresh'?'fresh water':'saltwater')+' first.','#b58b53');return;}
+  if(!prestigeEligible(w)){const ho=npcPrestigeHold(w);toast(ho?('Finish '+ho.name+'’s challenge first: '+NPC_GATE[ho.id].short+'.'):('Catch every non-Ultra species in '+(w==='fresh'?'fresh water':'saltwater')+' first.'),'#b58b53');return;}
   if(typeof closeMenu==='function')closeMenu();
   setTimeout(function(){showPrestigeOffer(w);},250);
 }
@@ -8036,6 +8062,8 @@ function normalizeState(){
   // V0.9.6: NPC challengers. Track the in-game year and per-challenger progress.
   if(typeof S.gameYear!=='number')S.gameYear=0;
   if(!S.challengerState||typeof S.challengerState!=='object')S.challengerState={};
+  // V0.9.9.9.5: challenger gates, missions. Credits players already past a gate.
+  try{npcMigrate();}catch(e){}
   // V0.9.6: a single equipped pet (was: every owned pet at once). On first
   // migration default to the best owned pet; afterwards respect the player's pick.
   // V0.9.8.7: pets are an equipped SET (the Dragon opens four extra slots). Old
@@ -12545,6 +12573,8 @@ function openWorldSwap(){
   go.textContent='Head to the '+WORLDS[to].name;
   go.disabled=!!why;
   const hb=document.getElementById('ws-home');if(hb){const hw=homeBlock();hb.disabled=!!hw;hb.title=hw||'';}
+  {const nb=document.getElementById('ws-npc'), ny=document.getElementById('ws-npc-why');
+   if(nb){const lk=npcHousesLock(), hw=homeBlock();nb.disabled=!!(lk||hw);nb.title=lk||hw||'';if(ny)ny.textContent=lk||'';}}
   document.getElementById('ws-bg').classList.add('show');
   AUDIO.sfx('open');
 }
@@ -12807,7 +12837,120 @@ const HOME_ITEMS=[
   {id:'clock', name:'Wall Clock', cat:'deco', on:'wall', w:50, h:50, cost:5000, draw:function(c,w,h){const d=new Date();c.fillStyle='#7a4f2a';c.beginPath();c.arc(0,0,w/2,0,6.28);c.fill();c.fillStyle='#f4efe4';c.beginPath();c.arc(0,0,w/2-5,0,6.28);c.fill();c.strokeStyle='#3d3d3d';c.lineWidth=2.5;const ha=((d.getHours()%12)+d.getMinutes()/60)/12*6.28-Math.PI/2, ma=d.getMinutes()/60*6.28-Math.PI/2;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(ha)*9,Math.sin(ha)*9);c.moveTo(0,0);c.lineTo(Math.cos(ma)*15,Math.sin(ma)*15);c.stroke();}},
   {id:'flags', name:'Pennant Flags', cat:'deco', on:'wall', w:160, h:40, cost:4000, draw:function(c,w,h){c.strokeStyle='#7a6a4a';c.lineWidth=1.5;c.beginPath();c.moveTo(-w/2,-h/2);c.quadraticCurveTo(0,-h/2+16,w/2,-h/2);c.stroke();const cols=['#c0533a','#d9a33a','#3a7fb8','#5b8f4a','#8a5aa8'];for(let i=0;i<7;i++){const x=-w/2+12+i*(w-24)/6, y=-h/2+16*(1-Math.pow((x/(w/2)),2))*0.95;c.fillStyle=cols[i%cols.length];c.beginPath();c.moveTo(x-8,y);c.lineTo(x+8,y);c.lineTo(x,y+18);c.closePath();c.fill();}}},
   {id:'shelf', name:'Wall Shelf', cat:'deco', on:'wall', w:100, h:46, cost:6000, draw:function(c,w,h){c.fillStyle='#8d5c31';c.fillRect(-w/2,h/2-8,w,8);c.fillStyle='#6e4626';c.fillRect(-w/2+10,h/2,6,8);c.fillRect(w/2-16,h/2,6,8);c.fillStyle='#3a7fb8';_hRR(c,-w/2+10,h/2-30,14,22,3);c.fill();c.fillStyle='#d9a33a';c.beginPath();c.arc(4,h/2-16,8,0,6.28);c.fill();c.fillStyle='#e9e2d2';c.fillRect(w/2-34,h/2-24,18,16);}},
-  {id:'mountedrod', name:'Mounted Rod', cat:'deco', on:'wall', w:160, h:30, cost:9000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+20,-6,8,14);c.fillRect(w/2-28,-6,8,14);c.strokeStyle='#2a2a2a';c.lineWidth=3;c.beginPath();c.moveTo(-w/2,-2);c.lineTo(w/2,-2);c.stroke();c.fillStyle='#8a8f98';c.beginPath();c.arc(-w/2+40,4,7,0,6.28);c.fill();c.fillStyle='#c0533a';c.fillRect(-w/2,-5,18,6);}}
+  {id:'mountedrod', name:'Mounted Rod', cat:'deco', on:'wall', w:160, h:30, cost:9000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+20,-6,8,14);c.fillRect(w/2-28,-6,8,14);c.strokeStyle='#2a2a2a';c.lineWidth=3;c.beginPath();c.moveTo(-w/2,-2);c.lineTo(w/2,-2);c.stroke();c.fillStyle='#8a8f98';c.beginPath();c.arc(-w/2+40,4,7,0,6.28);c.fill();c.fillStyle='#c0533a';c.fillRect(-w/2,-5,18,6);}},
+  // V0.9.9.9.5: one decoration per challenger, earned from their final mission.
+  // Never sold (`npc`), so the shop and homeBuy skip them.
+  {id:'npc_drum', npc:'marley', sym:true, name:'Riddim Drum', cat:'deco', on:'floor', w:60, h:100, draw:function(c,w,h){
+    c.strokeStyle='#4a2e16';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(-18,0);c.lineTo(-11,-22);c.moveTo(18,0);c.lineTo(11,-22);c.stroke();
+    const top=-h+10;
+    c.save();c.beginPath();c.moveTo(-22,top);c.quadraticCurveTo(-32,-h*0.5,-15,-14);c.lineTo(15,-14);c.quadraticCurveTo(32,-h*0.5,22,top);c.closePath();c.clip();
+    const cols=['#d23a2a','#f2c230','#2f9a3e'], bh=(h-24)/3;
+    for(let i=0;i<3;i++){c.fillStyle=cols[i];c.fillRect(-34,top+i*bh,68,bh+1);}
+    c.fillStyle='rgba(255,255,255,.18)';c.fillRect(-17,top,7,h);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(9,top,16,h);
+    c.restore();
+    c.strokeStyle='rgba(60,40,20,.6)';c.lineWidth=1.5;for(let x=-16;x<=16;x+=8){c.beginPath();c.moveTo(x,top+3);c.lineTo(x*1.12,top+24);c.stroke();}
+    c.fillStyle='#4a2e16';c.fillRect(-23,top+22,46,3);
+    c.fillStyle='#efe2c4';c.beginPath();c.ellipse(0,top,22,6,0,0,6.28);c.fill();c.strokeStyle='#6e4626';c.lineWidth=3;c.stroke();
+  }},
+  {id:'npc_vanity', npc:'trisha', name:'Glam Vanity', cat:'deco', on:'floor', w:112, h:142, sw:64, light:true, draw:function(c,w,h,o){
+    const on=!(o&&o.off);
+    c.fillStyle='#c27598';c.fillRect(-w/2+8,-18,7,18);c.fillRect(w/2-15,-18,7,18);
+    c.fillStyle='#d98bb0';c.fillRect(-w/2+6,-46,w-12,28);
+    c.fillStyle='#f6d2e2';c.fillRect(-w/2+12,-42,(w-30)/2,20);c.fillRect(3,-42,(w-30)/2,20);
+    c.fillStyle='#d9a33a';c.beginPath();c.arc(-w/4+2,-32,2.6,0,6.28);c.fill();c.beginPath();c.arc(w/4-2,-32,2.6,0,6.28);c.fill();
+    c.fillStyle='#e7a3c2';_hRR(c,-w/2,-58,w,13,4);c.fill();
+    c.fillStyle='#f6d2e2';_hRR(c,-38,-h,76,84,30);c.fill();
+    const g=c.createLinearGradient(-30,-h+8,30,-64);g.addColorStop(0,'#e4f5fc');g.addColorStop(1,'#a9d0e4');c.fillStyle=g;_hRR(c,-29,-h+9,58,66,24);c.fill();
+    c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.moveTo(-16,-h+15);c.lineTo(-7,-h+15);c.lineTo(-21,-80);c.lineTo(-26,-86);c.closePath();c.fill();
+    const bulbs=[[-38,-h+24],[-40,-h+46],[-38,-h+68],[38,-h+24],[40,-h+46],[38,-h+68],[-20,-h+2],[0,-h-2],[20,-h+2]];
+    bulbs.forEach(function(p){
+      if(on){const gl=c.createRadialGradient(p[0],p[1],1,p[0],p[1],11);gl.addColorStop(0,'rgba(255,244,190,.9)');gl.addColorStop(1,'rgba(255,244,190,0)');c.fillStyle=gl;c.beginPath();c.arc(p[0],p[1],11,0,6.28);c.fill();}
+      c.fillStyle=on?'#fff8d8':'#d8cdb4';c.beginPath();c.arc(p[0],p[1],4.5,0,6.28);c.fill();
+    });
+    c.fillStyle='#c0335a';c.fillRect(24,-66,6,9);c.fillStyle='#e9e2d2';c.fillRect(24,-70,6,4);
+    c.fillStyle='rgba(200,150,220,.85)';_hRR(c,-36,-70,12,13,3);c.fill();c.fillStyle='#d9a33a';c.fillRect(-32,-74,4,4);
+  }},
+  {id:'npc_globe', npc:'magellan', sym:true, name:'Explorer’s Globe', cat:'deco', on:'floor', w:72, h:112, draw:function(c,w,h){
+    c.strokeStyle='#6e4626';c.lineWidth=5;c.lineCap='round';
+    c.beginPath();c.moveTo(-24,0);c.lineTo(0,-34);c.lineTo(24,0);c.moveTo(0,-2);c.lineTo(0,-34);c.stroke();
+    c.fillStyle='#8d5c31';c.fillRect(-5,-46,10,14);
+    const cy=-h+40, R=31;
+    const g=c.createRadialGradient(-11,cy-11,4,0,cy,R);g.addColorStop(0,'#86cbe9');g.addColorStop(1,'#2a6f9c');
+    c.fillStyle=g;c.beginPath();c.arc(0,cy,R,0,6.28);c.fill();
+    c.save();c.beginPath();c.arc(0,cy,R,0,6.28);c.clip();
+    c.fillStyle='#d9c48a';
+    c.beginPath();c.ellipse(-11,cy-9,11,7,0.4,0,6.28);c.fill();
+    c.beginPath();c.ellipse(9,cy+9,8,12,-0.3,0,6.28);c.fill();
+    c.beginPath();c.ellipse(16,cy-15,6,4,0,0,6.28);c.fill();
+    c.beginPath();c.ellipse(-20,cy+14,5,6,0.2,0,6.28);c.fill();
+    c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;
+    c.beginPath();c.ellipse(0,cy,R,R*0.35,0,0,6.28);c.stroke();c.beginPath();c.ellipse(0,cy,R*0.42,R,0,0,6.28);c.stroke();
+    c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(8,cy+4,R,0,6.28);c.arc(-4,cy-6,R,0,6.28,true);c.fill();
+    c.restore();
+    c.strokeStyle='#d9a33a';c.lineWidth=3.5;c.beginPath();c.arc(0,cy,R+5,Math.PI*0.5,Math.PI*1.5);c.stroke();
+    c.fillStyle='#d9a33a';c.beginPath();c.arc(0,cy-R-5,3.5,0,6.28);c.fill();
+    c.strokeStyle='#b8862a';c.lineWidth=4;c.beginPath();c.moveTo(0,cy+R+5);c.lineTo(0,-44);c.stroke();
+  }},
+  {id:'npc_banjo', npc:'cletus', name:'Old Banjo', cat:'deco', on:'wall', w:58, h:132, draw:function(c,w,h){
+    const py=h/2-27;
+    c.fillStyle='#3a2410';c.fillRect(-2,-h/2-6,4,8);
+    c.fillStyle='#6e4626';c.fillRect(-5,-h/2+16,10,py+h/2-30);
+    c.fillStyle='#3a2410';_hRR(c,-9,-h/2,18,22,4);c.fill();
+    c.fillStyle='#e9e2d2';for(let i=0;i<3;i++){c.beginPath();c.arc(-11,-h/2+5+i*7,2.2,0,6.28);c.fill();c.beginPath();c.arc(11,-h/2+5+i*7,2.2,0,6.28);c.fill();}
+    c.strokeStyle='#d9c48a';c.lineWidth=1;for(let y=-h/2+28;y<py-28;y+=9){c.beginPath();c.moveTo(-5,y);c.lineTo(5,y);c.stroke();}
+    c.fillStyle='#a8a8a8';c.beginPath();c.arc(0,py,27,0,6.28);c.fill();
+    c.fillStyle='#f3ead2';c.beginPath();c.arc(0,py,21,0,6.28);c.fill();
+    c.fillStyle='#7a7a7a';for(let i=0;i<14;i++){const a=i*Math.PI/7;c.beginPath();c.arc(Math.cos(a)*24,py+Math.sin(a)*24,1.6,0,6.28);c.fill();}
+    c.fillStyle='#6e4626';c.fillRect(-8,py+5,16,3);
+    c.fillStyle='#8a8a8a';c.fillRect(-4,py+18,8,7);
+    c.strokeStyle='rgba(70,70,70,.85)';c.lineWidth=0.8;
+    [-3,-1,1,3].forEach(function(x){c.beginPath();c.moveTo(x,-h/2+20);c.lineTo(x*1.4,py+19);c.stroke();});
+  }},
+  {id:'npc_gramophone', npc:'scarlett', name:'Gramophone', cat:'deco', on:'floor', w:84, h:126, sw:58, draw:function(c,w,h){
+    c.fillStyle='#4a2e16';c.fillRect(-w/2+10,-6,8,6);c.fillRect(w/2-18,-6,8,6);
+    c.fillStyle='#6e4626';c.fillRect(-w/2+6,-46,w-12,40);
+    c.fillStyle='#8d5c31';c.fillRect(-w/2+2,-52,w-4,8);
+    c.fillStyle='#5a381c';c.fillRect(-w/2+13,-38,w-26,24);
+    c.strokeStyle='#d9a33a';c.lineWidth=1.5;c.strokeRect(-w/2+16,-35,w-32,18);
+    c.fillStyle='#1d1d1d';c.beginPath();c.ellipse(4,-56,24,6,0,0,6.28);c.fill();
+    c.fillStyle='#a8323a';c.beginPath();c.ellipse(4,-56,6,1.8,0,0,6.28);c.fill();
+    c.strokeStyle='#b8862a';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(20,-56);c.quadraticCurveTo(24,-74,8,-82);c.stroke();
+    const bx=-12, by=-h+14, ang=-0.32;
+    const g=c.createLinearGradient(-40,-h,12,-80);g.addColorStop(0,'#f2cf6a');g.addColorStop(1,'#a87a22');
+    c.fillStyle=g;c.beginPath();c.moveTo(4,-80);
+    c.quadraticCurveTo(-6,-92,bx-27*Math.cos(ang),by-27*Math.sin(ang));
+    c.lineTo(bx+27*Math.cos(ang),by+27*Math.sin(ang));
+    c.quadraticCurveTo(10,-96,11,-82);c.closePath();c.fill();
+    c.fillStyle='#e6bb4c';c.beginPath();c.ellipse(bx,by,27,11,ang,0,6.28);c.fill();
+    c.fillStyle='#6e4a14';c.beginPath();c.ellipse(bx+1,by+1,18,6.5,ang,0,6.28);c.fill();
+    c.strokeStyle='rgba(255,240,200,.5)';c.lineWidth=1.5;c.beginPath();c.ellipse(bx,by,27,11,ang,Math.PI,6.28);c.stroke();
+  }},
+  {id:'npc_jersey', npc:'brody', name:'Signed Jersey', cat:'deco', on:'wall', w:100, h:112, draw:function(c,w,h){
+    c.fillStyle='#2a2a2a';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#ece6d8';c.fillRect(-w/2+6,-h/2+6,w-12,h-12);
+    const t=-h/2+16;
+    c.fillStyle='#c43a32';c.beginPath();
+    c.moveTo(-14,t);c.lineTo(-38,t+10);c.lineTo(-32,t+31);c.lineTo(-22,t+27);c.lineTo(-22,h/2-14);c.lineTo(22,h/2-14);c.lineTo(22,t+27);c.lineTo(32,t+31);c.lineTo(38,t+10);c.lineTo(14,t);
+    c.quadraticCurveTo(0,t+10,-14,t);c.closePath();c.fill();
+    c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(-35,t+18);c.lineTo(-25,t+15);c.moveTo(35,t+18);c.lineTo(25,t+15);c.stroke();
+    c.fillStyle='#fff';c.textAlign='center';c.textBaseline='alphabetic';
+    c.font='800 8px Nunito, sans-serif';c.fillText('BRODY',0,t+21);
+    c.font='900 28px Fredoka, sans-serif';c.fillText('12',0,t+50);
+    c.strokeStyle='#1d2a4a';c.lineWidth=1.3;c.beginPath();c.moveTo(-15,t+62);c.bezierCurveTo(-7,t+52,-1,t+68,7,t+57);c.quadraticCurveTo(12,t+52,17,t+61);c.stroke();
+  }},
+  {id:'npc_lantern', npc:'nanuq', sym:true, name:'Ice Lantern', cat:'deco', on:'floor', w:58, h:84, light:true, draw:function(c,w,h,o){
+    const on=!(o&&o.off), cy=-h*0.42;
+    if(on){const gl=c.createRadialGradient(0,cy,4,0,cy,72);gl.addColorStop(0,'rgba(255,205,130,.42)');gl.addColorStop(1,'rgba(255,205,130,0)');c.fillStyle=gl;c.beginPath();c.arc(0,cy,72,0,6.28);c.fill();}
+    const g=c.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'rgba(196,232,248,.94)');g.addColorStop(.5,'rgba(236,250,255,.88)');g.addColorStop(1,'rgba(168,212,234,.94)');
+    c.fillStyle=g;_hRR(c,-w/2,-h,w,h,11);c.fill();
+    if(on){const ig=c.createRadialGradient(0,cy,2,0,cy,24);ig.addColorStop(0,'rgba(255,232,165,1)');ig.addColorStop(1,'rgba(255,190,90,0)');c.fillStyle=ig;c.beginPath();c.arc(0,cy,24,0,6.28);c.fill();}
+    c.fillStyle='#f3ead2';c.fillRect(-5,cy+4,10,16);
+    if(on){c.fillStyle='#ffb547';c.beginPath();c.ellipse(0,cy-2,3.5,7,0,0,6.28);c.fill();c.fillStyle='#fff3c0';c.beginPath();c.ellipse(0,cy,1.6,3.5,0,0,6.28);c.fill();}
+    c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.4;
+    c.beginPath();c.moveTo(-w/2+8,-h+14);c.lineTo(-w/2+16,-h+30);c.lineTo(-w/2+11,-h+42);c.moveTo(w/2-10,-h+50);c.lineTo(w/2-18,-h+62);c.stroke();
+    c.strokeStyle='rgba(110,170,205,.85)';c.lineWidth=2;_hRR(c,-w/2,-h,w,h,11);c.stroke();
+    c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-w/2+5,-h+6,5,h-14);
+  }}
+
 ];
 const HOME_ITEM_BY={};HOME_ITEMS.forEach(function(it){HOME_ITEM_BY[it.id]=it;});
 const HOME_MAX_ITEMS=80;
@@ -12869,7 +13012,7 @@ function homeDefaults(){
   return h;
 }
 function _homeUid(){return 'i'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
-function homeTypeOf(h){return HOME_TYPES.find(function(t){return t.id===(h&&h.type);})||HOME_TYPES[0];}
+function homeTypeOf(h){if(h&&h.npcType)return h.npcType;return HOME_TYPES.find(function(t){return t.id===(h&&h.type);})||HOME_TYPES[0];}
 // Extra rooms (bought with rubies) belong to YOU, not the house: they sit
 // after the home type's own rooms, and come with you when you move.
 const HOME_EXTRA_MAX=6, _homeRoomsCache={};
@@ -13208,6 +13351,7 @@ function _homeDraw(now){
   list.push({y:homeMe.y,f:function(){_homeDrawPerson(c,homeMe.x,homeMe.y,T,_homeMeLook(),homeHost?(fbUsername||'You'):'',homeMe,now);}});
   Object.keys(homeVisitors).forEach(function(k){const v=homeVisitors[k];if((v.r|0)!==homeRoom)return;list.push({y:v.y,f:function(){_homeDrawPerson(c,v.x,v.y,T,v,v.name,v,now);_homeDrawVisitorPets(c,v,T,now);}});});
   homePets.forEach(function(p){if(!p.follow&&p.r!==homeRoom)return;list.push({y:p.y,f:function(){_homeDrawPet(c,p.id,p.x,p.y,p.face,T,now,Math.hypot(p.tx-p.x,p.ty-p.y)>2);}});});
+  if(homeHost&&homeHost.npc&&h.npcAt){const na=h.npcAt;list.push({y:na.y,f:function(){_npcDrawInHome(c,homeHost.npc,na.x,na.y,T,now);}});}
   list.sort(function(a,b){return a.y-b.y;}).forEach(function(e){e.f();});
   if(homeEdit&&homeSel){const it=h.items.find(function(x){return x.u===homeSel;});if(it&&(it.r|0)===homeRoom){const r=_homeItemRect(it,T);c.strokeStyle='#ffd24a';c.lineWidth=3;c.setLineDash([8,6]);c.strokeRect(r.x-4,r.y-4,r.w+8,r.h+8);c.setLineDash([]);}}
   if(homeEdit){c.fillStyle='rgba(255,210,74,.12)';c.fillRect(0,0,T.w,T.wall);}
@@ -13358,6 +13502,7 @@ function _homePointerDown(e){
     else{homeSel=null;if(door)_homeGoDoor(door);else if(rp.y>=T.wall)_homeWalkTo(rp,T);}
     _homeEditPanel();return;
   }
+  if(_npcHomeHit(rp,T)){openNpcMissions(homeHost.npc);return;}
   if(door){_homeGoDoor(door);return;}
   if(hit&&!homeHost){
     if(hit.id==='trophy'){openTrophyPicker(hit.u);return;}
@@ -13563,6 +13708,7 @@ function homePublishSoon(ms){
 // ---- Live presence: walk around together ----
 function _homePresenceStart(){
   _homePresenceStop();
+  if(homeHost&&homeHost.npc)return;      // a challenger's house is single-player
   if(!fbUser||!fbRtdb)return;
   const host=homeHost?homeHost.uid:fbUser.uid;
   _homePresRoom=fbRtdb.ref('pos/home_'+_rtdbKey(host));
@@ -13629,7 +13775,7 @@ function _homeHud(){
   const T=homeTypeOf(homeView), R=homeRoomDef(homeView,homeRoom);
   const title=homeHost?(homeHost.name+'’s Home'):'Your Home';
   hud.innerHTML='<button class="hh-btn" onclick="leaveHome()">← Leave</button>'
-    +(homeHost?'':'<div class="hh-acts"><button class="hh-btn" onclick="openMenuTab(\'shop\')">Shop</button>'
+    +(homeHost?(homeHost.npc?'<div class="hh-acts"><button class="hh-btn" onclick="openNpcMissions(\''+homeHost.npc+'\')">Talk to '+homeHost.name+'</button></div>':''):'<div class="hh-acts"><button class="hh-btn" onclick="openMenuTab(\'shop\')">Shop</button>'
       +'<button class="hh-btn'+(homeEdit?' on':'')+'" onclick="toggleHomeEdit()">'+(homeEdit?'Done':'Decorate')+'</button>'
       +'<button class="hh-btn" onclick="openHomeInvite()">Invite</button></div>');
 }
@@ -13733,7 +13879,7 @@ function renderHomeShop(){
   const reg=document.getElementById('shop-region');if(reg){reg.style.display='';reg.innerHTML='<span class="sr-name">Home Shop</span><span class="sr-sub">'+(many?'Decorating the '+R.name+' · ':'')+'pay with gold, cash or rubies</span>';}
   document.getElementById('shop-tabs').innerHTML=HOME_SHOP_TABS.map(function(t){return '<div class="shop-tab'+(t[0]==='ruby'?' ruby':'')+(homeShopTab===t[0]?' active':'')+'" data-stab="home_'+t[0]+'">'+t[1]+'</div>';}).join('');
   let rows='';
-  const items=function(cat){return HOME_ITEMS.filter(function(it){return it.cat===cat;}).map(function(it){return it.id==='trophy'?_homeCat('item','trophy'):it;});};
+  const items=function(cat){return HOME_ITEMS.filter(function(it){return it.cat===cat&&!it.npc;}).map(function(it){return it.id==='trophy'?_homeCat('item','trophy'):it;});};
   if(homeShopTab==='type'){
     rows=_homeSortByPrice(HOME_TYPES).map(function(x){return _homeRowFor('type',x);}).join('');
     const ex=h.extra|0, full=ex>=HOME_EXTRA_MAX;
@@ -13759,7 +13905,7 @@ function renderHomeShop(){
   document.getElementById('shop-list').innerHTML=rows;
 }
 function homeBuy(kind,id,wallet){
-  const h=homeDefaults(), x=_homeCat(kind,id);if(!x)return;
+  const h=homeDefaults(), x=_homeCat(kind,id);if(!x||x.npc)return;
   if(wallet==='ruby'){
     if(!x.ruby)return;
     if((S.rubies||0)<x.ruby){toast('Not enough rubies.','#b3402a');return;}
@@ -13873,6 +14019,9 @@ function enterWorld(tz, arriveDir){
 function gateBlockReason(tz){
   const w=worldOf(tz);
   const req=ZONE_REQ[tz];
+  // V0.9.9.9.5: the previous region's challenger holds the way until their
+  // gate challenge is done (only before that world's first prestige).
+  {const ng=npcGateBlock(tz);if(ng)return ng;}
   // Licence first: in freshwater it is the real wall, and naming the craft or
   // the fly combo before it would send the player shopping for the wrong thing.
   if(req&&req.check&&!req.check())return 'Need '+req.label+' for '+ZONE_LBL[tz];
@@ -13897,6 +14046,7 @@ function gateBlockReason(tz){
 // than just refusing. Craft no longer gate freshwater travel (the licence grants
 // the region's starter), so the licence being absent is enough.
 function gateNeedsLicense(tz){
+  if(npcGateBlock(tz))return false;
   const req=ZONE_REQ[tz];
   return !!(req&&req.license&&!hasLicense(tz));
 }
@@ -20797,6 +20947,7 @@ function land(f, w, perfect, bullseye){
     &&!(typeof sdewIce!=='undefined'&&sdewIce)
     &&!(typeof surfActive!=='undefined'&&surfActive);
   if(_flyBonus){xp*=2;gold*=2;}
+  try{npcOnCatch(f, w, _flyBonus);}catch(e){}
   if(isNew){xp*=3;gold*=2;}
   if(perfect){xp=Math.round(xp*1.4);gold=Math.round(gold*1.4);}
   if(bullseye){gold*=2;}
@@ -20986,7 +21137,7 @@ function goReview(){
     if(id)open(id);else toast('Couldn’t reach the App Store just now.','#b58b53');
   }).catch(function(){toast('Couldn’t reach the App Store just now.','#b58b53');});
 }
-function closeCatch(){if(_reviewDue){_reviewDue=false;maybeAskReview();}document.getElementById('catch-bg').classList.remove('show');if(surfActive){surfPhase='idle';phase='idle';startSurfWait();return;}if(phase==='caught'){phase='idle';setStatus('Cast again, or rig up to target something new.');}}
+function closeCatch(){if(_reviewDue){_reviewDue=false;maybeAskReview();}else if(_npcGateDue)npcShowGateDue();document.getElementById('catch-bg').classList.remove('show');if(surfActive){surfPhase='idle';phase='idle';startSurfWait();return;}if(phase==='caught'){phase='idle';setStatus('Cast again, or rig up to target something new.');}}
 
 // ===================== UI =====================
 function setStatus(m){document.getElementById('status').textContent=m;}
@@ -22040,7 +22191,9 @@ function renderStats(){
         +'</div>';
     }else if(lvl<PRESTIGE_MAX){
       const remain=pool.filter(function(f){return !(S.caught[f.id]>0);}).length;
-      html+='<div style="font-size:11px;color:var(--text-soft);text-align:center;margin-top:8px;">'+label+' prestige: <b>'+remain+'</b> species to go.</div>';
+      const ho=npcPrestigeHold(wid);
+      html+='<div style="font-size:11px;color:var(--text-soft);text-align:center;margin-top:8px;">'+label+' prestige: <b>'+remain+'</b> species to go'
+        +(ho?(remain?', plus ':'. Then ')+'<b>'+ho.name+'’s challenge</b> ('+NPC_GATE[ho.id].short+')':'')+'.</div>';
     }
   });
   html+='<div style="font-size:11px;color:var(--text-soft);text-align:center;margin-top:6px;">Sound &amp; graphics are in the &#9881; Settings tab.</div>';
@@ -22571,6 +22724,14 @@ function availableChallenger(){
   if(mpActive()||surfActive)return null;
   const ch=CHALLENGERS.find(function(c){return c.zone===S.zone;});
   if(!ch)return null;
+  // V0.9.9.9.5: before this world's first prestige they wait in their waters
+  // with the gate challenge, and leave once it is done.
+  if(npcGateMode(ch)){
+    if(typeof tut!=='undefined'&&tut.active)return null;
+    if(npcGateSt(ch.id).done)return null;
+    if(!ch._gateSeen){ch._gateSeen=1;if(typeof toast==='function')toast(ch.name+' has a challenge for you. Tap their boat to hear it.','#e0a93c');}
+    return ch;
+  }
   if(challengerState(ch.id).beatenYear===(S.gameYear||0))return null; // already beaten this in-game year
   if(!challengerActiveNow(ch))return null;                            // not in their visit window
   // Announce the visit once, the first time we see them this window.
@@ -22593,6 +22754,7 @@ let activeChallenge=null, _chalInt=null, _introChallenger=null, _introDef=null;
 function tapChallenger(ch){
   if(activeChallenge||_chalSeqActive())return;
   if(driving()){setStatus('Drop anchor near '+ch.name+' to take the challenge.');return;}
+  if(npcGateMode(ch)){npcGateIntro(ch);return;}
   challengerIntro(ch);
 }
 function _chalSeqActive(){return document.getElementById('modal-bg').classList.contains('show');}
@@ -22730,8 +22892,525 @@ function drawNpcInBoat(boatImg, sprite, t, label, sub, accent, bobSeed, opts){
 }
 function drawChallengerBoat(ch, sx, sy, t, dark){
   ctx.save();ctx.translate(sx, sy);
-  drawNpcInBoat(NPC_BOAT[ch.id], CHALLENGER_SPRITE[ch.id], t, ch.name, 'Tap to challenge', ch.tint, ch.zone);
+  let sub='Tap to challenge';
+  if(npcGateMode(ch)){const pr=npcGateProg(ch.id);sub=pr.have?('Challenge '+pr.have+'/'+pr.need):'Tap for challenge';}
+  drawNpcInBoat(NPC_BOAT[ch.id], CHALLENGER_SPRITE[ch.id], t, ch.name, sub, ch.tint, ch.zone);
   ctx.restore();
+}
+
+// ═══════════════════ CHALLENGER GATES, HOUSES AND MISSIONS (V0.9.9.9.5) ═══════════════════
+// Before a world's FIRST prestige each challenger holds the way on: finish their
+// gate challenge to travel into the next region. The last one in each world
+// (Magellan, Nanuq) holds the prestige itself. A gate is done once; after that
+// world's first prestige the challengers go back to their yearly visits with
+// random challenges. Once every gate is done and you have prestiged, the Travel
+// menu lets you visit each challenger's house and take their missions: 20, then a
+// final one that pays a decoration only that challenger gives out.
+const NPC_GATE={
+  marley:  {fish:'snook', minW:19, n:1, text:'Catch a Snook of 19 lb or more.', short:'a 19 lb Snook'},
+  trisha:  {fish:'hogfish', n:10, text:'Catch 10 Hogfish.', short:'10 Hogfish'},
+  magellan:{fish:'marlin', minW:500, n:1, text:'Catch a Blue Marlin of 500 lb or more.', short:'a 500 lb Blue Marlin'},
+  cletus:  {fish:'largemouth', minW:13, n:1, text:'Catch a Largemouth Bass of 13 lb or more.', short:'a 13 lb Largemouth Bass'},
+  scarlett:{fish:'alligatorgar', n:1, text:'Catch an Alligator Gar.', short:'an Alligator Gar'},
+  brody:   {fish:'northernpike', n:20, text:'Catch 20 Northern Pike.', short:'20 Northern Pike'},
+  nanuq:   {set:['gilatrout','apachetrout','tigertrout'], fly:true, text:'Catch a Gila Trout, an Apache Trout and a Tiger Trout, each on the fly.', short:'a Gila, Apache and Tiger Trout on the fly'}
+};
+const NPC_TALK={
+  marley:{gate:'Irie, mon! Before ya sail out past de reef, show Marley ya got de touch. Bring me a big Snook, nineteen pounds or more, ya?',
+    gateDone:'Wicked catch, mon! De reef open up fi ya now. Go on, de Nearshore waitin’. Me see ya again after ya prestige, ya?',
+    ask:['Irie! Got a likkle job fi ya, mon.','Ya come at de right time, bredren. Help Marley out?','Every likkle ting gonna be alright if ya do dis fi me.'],
+    thanks:['Bless up, mon! Dis one fi you.','Respec’! Ya did it, one love.'],
+    fin:'Ya been a true bredren. One last ting, den me riddim drum is yours.',
+    all:'Nuttin’ left to ask, mon. Play dat drum loud, ya?'},
+  trisha:{gate:'Hiii bestie! Okay so, nobody gets to Offshore without the Trisha seal of approval. Ten Hogfish. Go slay.',
+    gateDone:'Ten Hogfish?! You literally ate that. Offshore is all yours, bestie. See you after your prestige, okay?',
+    ask:['Bestie! I need a favor, it’s literally so important.','Okay don’t judge, but I have a teeny tiny request.','Hiii! You’re like, my favorite angler. Help me out?'],
+    thanks:['OMG you did it! Here, take this, you earned it.','Slay! You’re literally the best. Here.'],
+    fin:'Okay, last one, and it’s huge. Do this and my glam vanity is yours. Like, for real.',
+    all:'We’re literally besties now. Is the vanity giving? It’s giving.'},
+  magellan:{gate:'No sailor leaves my waters for a fresh start until they have faced the giant. Land a Blue Marlin of five hundred pounds.',
+    gateDone:'Five hundred pounds of blue fury! You are a true navigator. When you begin again, I shall be waiting with new trials.',
+    ask:['Ah, navigator. My charts have a gap only you can fill.','A new expedition awaits. Will you sail it for me?','The sea keeps her secrets. Help me uncover another.'],
+    thanks:['A discovery worthy of the logbook! Your reward.','Splendid seamanship. Take this, with my thanks.'],
+    fin:'One final voyage, navigator. Complete it and my explorer’s globe is yours.',
+    all:'You have charted every sea I know. Let the globe guide your next adventure.'},
+  cletus:{gate:'Hold yer horses, partner! Ain’t nobody headin’ down South ’til they land a hawg. Thirteen-pound Largemouth, y’hear?',
+    gateDone:'Well I’ll be! That there’s a hawg! The South’s open, partner. I’ll see ye again after ye prestige.',
+    ask:['Howdy, partner! Got some chores need doin’.','Pull up a stump. Ol’ Cletus needs a hand.','Reckon ye could help me out with somethin’?'],
+    thanks:['Hoo-wee! Ye done it! Here’s yer pay, partner.','Well butter my biscuit, that’s fine work. Take this.'],
+    fin:'Last favor, partner, and it’s a big ’un. Do it and my ol’ banjo is yers.',
+    all:'Ain’t nothin’ left to do but pick that banjo, partner.'},
+  scarlett:{gate:'Darlin’, the Northern is a long journey. First, dance with the old queen of the bayou: bring me an Alligator Gar.',
+    gateDone:'Why, you landed the queen herself! The Northern awaits, sugar. Do call on me again after you prestige.',
+    ask:['Sugar, would you do a lady a small kindness?','Darlin’, I have a little favor to ask.','Come in, come in. I’ve a task for my favorite partner.'],
+    thanks:['Bless your heart, you did it! A little something for you.','You lead so beautifully, darlin’. Do take this.'],
+    fin:'One last dance, darlin’. Finish it and my gramophone is yours to keep.',
+    all:'Every dance is done, sugar. Do play a waltz on that gramophone for me.'},
+  brody:{gate:'Rookie, you want the Mountains? Earn it. Twenty Northern Pike. That’s your two-minute drill.',
+    gateDone:'Twenty pike! That’s a touchdown, champ. The Mountains are open. See you after your prestige, rookie.',
+    ask:['Huddle up! Here’s the play.','Coach says you’re ready. Here’s your next drill.','Game day! I’ve got a play with your name on it.'],
+    thanks:['Touchdown! Here’s your cut, MVP.','What a play! You earned this, champ.'],
+    fin:'Championship game, MVP. Win this one and my signed jersey goes on your wall.',
+    all:'Hall of Fame stuff, champ. Hang that jersey proud.'},
+  nanuq:{gate:'Before you begin again, show me you can talk to the high streams. A Gila, an Apache and a Tiger Trout, each on the fly.',
+    gateDone:'The high streams answered you. You are ready to begin again, friend. I will be here when you return.',
+    ask:['Sit by the fire, friend. I have a task for you.','The cold country asks something of you.','Warm your hands, then listen. There is work to do.'],
+    thanks:['Well done, friend. Take this, and stay warm.','The ice is proud of you. This is yours.'],
+    fin:'One last trial, friend. Finish it and my ice lantern will light your home.',
+    all:'There is nothing more to teach. Let the lantern keep you warm.'}
+};
+// ---- State: S.npc = {v, g:{id:{p,done,set}}, m:{id:{i,cur,rr}}} ----
+function npcSt(){
+  if(!S.npc||typeof S.npc!=='object')S.npc={};
+  const n=S.npc;
+  if(!n.g||typeof n.g!=='object')n.g={};
+  if(!n.m||typeof n.m!=='object')n.m={};
+  return n;
+}
+function npcGateSt(id){const n=npcSt();const g=n.g[id]||(n.g[id]={p:0,done:0,set:[]});if(!Array.isArray(g.set))g.set=[];return g;}
+// Run from normalizeState(), so it sees the loaded save. Players already past a
+// gate from an older version keep their way open; records that already meet a
+// gate count.
+function npcMigrate(){
+  const n=npcSt();
+  if(n.v)return;
+  const caught=S.caught||{}, best=S.best||{};
+  CHALLENGERS.forEach(function(ch){
+    const G=NPC_GATE[ch.id];if(!G)return;
+    const g=npcGateSt(ch.id), w=worldOf(ch.zone);
+    if(prestigeOf(w)>=1){g.done=1;return;}
+    if(G.set){if(G.set.every(function(id){return (caught[id]||0)>0;}))g.done=1;return;}
+    if(G.minW){if((best[G.fish]||0)>=G.minW)g.done=1;}
+    else{g.p=Math.min(G.n,caught[G.fish]||0);if(g.p>=G.n)g.done=1;}
+    const nx=_npcNext(ch);
+    if(!g.done&&nx&&_npcReached(nx.zone))g.done=1;
+  });
+  n.v=1;
+}
+function _npcReached(z){
+  const w=worldOf(z);
+  if(worldOf(S.zone)===w&&S.zone>=z)return true;
+  if(S.lastZone&&S.lastZone[w]>=z)return true;
+  if(w==='fresh'&&typeof hasLicense==='function'&&hasLicense(z))return true;
+  return FISH.some(function(f){return f.zone===z&&!f.surf&&!f.alaska&&((S.caught||{})[f.id]||0)>0;});
+}
+// The challenger in the next region of the same world (null for the last one).
+function _npcNext(ch){return CHALLENGERS.find(function(c){return c.zone===ch.zone+1&&worldOf(c.zone)===worldOf(ch.zone);})||null;}
+function npcGateMode(ch){return prestigeOf(worldOf(ch.zone))===0;}
+function npcGateOpen(ch){return npcGateMode(ch)&&!npcGateSt(ch.id).done;}
+function npcGateCleared(ch){return !!npcGateSt(ch.id).done||prestigeOf(worldOf(ch.zone))>=1;}
+function npcGateProg(id){
+  const G=NPC_GATE[id], g=npcGateSt(id);
+  if(G.set)return {have:G.set.filter(function(x){return g.set.indexOf(x)>=0;}).length, need:G.set.length};
+  return {have:Math.min(g.p||0,G.n), need:G.n};
+}
+// Travel into region tz: blocked while the previous region's challenger still
+// holds their gate. '' when open.
+function npcGateBlock(tz){
+  const prev=CHALLENGERS.find(function(c){return c.zone===tz-1;});
+  if(!prev||worldOf(prev.zone)!==worldOf(tz)||!npcGateOpen(prev))return '';
+  return 'Finish '+prev.name+'’s challenge first: '+NPC_GATE[prev.id].short+'.';
+}
+// The last challenger of a world holds that world's first prestige.
+function npcPrestigeHold(w){
+  const last=CHALLENGERS.filter(function(c){return worldOf(c.zone)===w;}).pop();
+  return (last&&npcGateOpen(last))?last:null;
+}
+let _npcGateDue=null;
+function _npcLater(msg,col){setTimeout(function(){toast(msg,col);},1500);}
+function _npcGateCatch(f,w,cx){
+  CHALLENGERS.forEach(function(ch){
+    if(!npcGateOpen(ch))return;
+    const G=NPC_GATE[ch.id], g=npcGateSt(ch.id);
+    if(G.set){
+      if(G.set.indexOf(f.id)<0||g.set.indexOf(f.id)>=0)return;
+      if(G.fly&&!cx.fly){_npcLater(ch.name+' wants that '+f.name+' caught on the fly.','#b58b53');return;}
+      g.set.push(f.id);
+    }else{
+      if(f.id!==G.fish)return;
+      if(G.minW&&w<G.minW){_npcLater('That '+f.name+' was '+fmtLb(w)+' lb. '+ch.name+' wants '+G.minW+' lb or more.','#b58b53');return;}
+      g.p=(g.p||0)+1;
+    }
+    const pr=npcGateProg(ch.id);
+    if(pr.have>=pr.need){
+      g.done=1;
+      const rw=grantRandomChallengeItem(ch);
+      _npcLater(ch.name+'’s challenge complete!','#2aa890');
+      _npcGateDue={ch:ch, rw:rw};
+    }else _npcLater(ch.name+'’s challenge: '+pr.have+'/'+pr.need,'#e0a93c');
+  });
+}
+function _npcHead(ch,sub){
+  return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">'
+    +'<span style="width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid '+ch.tint+';flex:none;background:#eef1f4;"><img src="'+challengerImgSrc(ch)+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'"></span>'
+    +'<div><div class="mname">'+ch.name+'</div><div style="font-size:11px;color:var(--text-soft);">'+sub+'</div></div></div>';
+}
+function _npcQuote(s){return '<div style="font-size:13px;color:var(--ink);line-height:1.55;margin-bottom:11px;font-style:italic;">“'+s+'”</div>';}
+function _npcBox(inner,ok){return '<div style="background:'+(ok?'#e2f3ef':'var(--parchment)')+';border:2px solid '+(ok?'var(--grass)':'#e7dcc7')+';border-radius:11px;padding:10px 11px;font-size:12.5px;line-height:1.5;margin-bottom:13px;">'+inner+'</div>';}
+function _npcBar(have,need,col){
+  const pct=Math.round(100*Math.min(1,have/Math.max(1,need)));
+  return '<div style="display:flex;align-items:center;gap:8px;margin-top:7px;"><div style="flex:1;height:8px;border-radius:5px;background:#e7dcc7;overflow:hidden;"><div style="width:'+pct+'%;height:100%;background:'+(col||'var(--grass)')+';"></div></div><b style="font-size:12px;">'+have+'/'+need+'</b></div>';
+}
+function _npcUnlockLine(ch){
+  const nx=_npcNext(ch);
+  if(nx)return 'Finish it to open the <b>'+ZONE_LBL[nx.zone]+'</b>.';
+  return 'Finish it before your first <b>'+(worldOf(ch.zone)==='fresh'?'freshwater':'saltwater')+' prestige</b>.';
+}
+function npcGateIntro(ch){
+  const G=NPC_GATE[ch.id], T=NPC_TALK[ch.id], pr=npcGateProg(ch.id), g=npcGateSt(ch.id);
+  let detail='';
+  if(G.set)detail='<div style="margin-top:6px;">'+G.set.map(function(id){const f=FISH.find(function(x){return x.id===id;});const ok=g.set.indexOf(id)>=0;
+    return '<span style="display:inline-block;margin:2px 6px 2px 0;font-weight:800;color:'+(ok?'var(--grass-dark)':'var(--text-soft)')+';">'+(ok?'✓ ':'○ ')+(f?f.name:id)+'</span>';}).join('')+'</div>';
+  const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'
+    +_npcHead(ch,ZONE_LBL[ch.zone]+' challenger')
+    +_npcQuote(T.gate)
+    +_npcBox('<b style="color:var(--accent);">Challenge</b><br>'+G.text+'<br><span style="color:var(--text-soft);font-size:11.5px;">'+_npcUnlockLine(ch)+'</span>'+detail+_npcBar(pr.have,pr.need,ch.tint))
+    +'<button class="catch-ok" style="width:100%;margin:0;" onclick="closeModal()">On it!</button>';
+  bg.classList.add('show');
+}
+function npcGateDoneModal(d){
+  const ch=d.ch, T=NPC_TALK[ch.id], nx=_npcNext(ch);
+  const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'
+    +'<div class="mname" style="color:var(--grass-dark);margin-bottom:6px;">'+ch.name+'’s challenge complete!</div>'
+    +_npcQuote(T.gateDone)
+    +_npcBox('<b>'+(nx?('The '+ZONE_LBL[nx.zone]+' is open!'):('Your '+(worldOf(ch.zone)==='fresh'?'freshwater':'saltwater')+' prestige is unlocked once your logbook is full.'))+'</b>'
+      +(d.rw?'<br>Reward: '+d.rw.qty+'× '+d.rw.name:'')
+      +'<br><span style="color:var(--text-soft);font-size:11.5px;">After your first prestige, '+ch.name+' goes back to dropping by with random challenges.</span>',true)
+    +'<button class="catch-ok" style="width:100%;margin:0;" onclick="closeModal();if(typeof maybePrestigeOffer===\'function\')setTimeout(maybePrestigeOffer,400);">Nice!</button>';
+  bg.classList.add('show');
+  try{AUDIO.sfx('level');}catch(e){}
+}
+function npcShowGateDue(){
+  if(!_npcGateDue)return;
+  const d=_npcGateDue;_npcGateDue=null;
+  if(typeof mpActive==='function'&&mpActive())return;   // the toast already said so
+  setTimeout(function(){npcGateDoneModal(d);},350);
+}
+
+// ---- Missions ----
+const NPC_MISSIONS=20;
+const NPC_RAR=['common','uncommon','rare','epic','legendary'];
+const NPC_PAY={marley:1, trisha:1.25, magellan:1.6, cletus:1, scarlett:1.25, brody:1.5, nanuq:1.8};
+const NPC_SPECIAL={magellan:'surf', nanuq:'ak', brody:'nice'};
+const NPC_FINAL={
+  marley:{k:'big', f:'tarpon', w:140}, trisha:{k:'big', f:'goliath', w:300}, magellan:{k:'big', f:'bluefin', w:350},
+  cletus:{k:'big', f:'bluecat', w:75}, scarlett:{k:'big', f:'alligatorgar', w:200}, brody:{k:'big', f:'muskie', w:48},
+  nanuq:{k:'big', f:'sheefish', w:45}
+};
+const NPC_DECO={marley:'npc_drum', trisha:'npc_vanity', magellan:'npc_globe', cletus:'npc_banjo', scarlett:'npc_gramophone', brody:'npc_jersey', nanuq:'npc_lantern'};
+function npcMisSt(id){const n=npcSt();const m=n.m[id]||(n.m[id]={i:0,cur:null,rr:0});m.i=Math.max(0,m.i|0);return m;}
+function _npcFishName(id){const f=FISH.find(function(x){return x.id===id;});return f?f.name:'fish';}
+function _aAn(s){return (/^[AEIOU]/i.test(s)?'an ':'a ')+s;}
+function _npcW(a,b,frac){
+  let w=a+(b-a)*frac;
+  w=w>=20?Math.round(w/5)*5:(w>=5?Math.round(w):Math.round(w*2)/2);
+  return Math.max(w, Math.round((a+(b-a)*0.2)*2)/2);
+}
+function npcMakeMission(ch, i, rr){
+  const rnd=mulberry32(strHash('npcm_'+ch.id+'_'+i+'_'+(rr||0)));
+  const pick=function(a){return a[Math.floor(rnd()*a.length)];};
+  const tier=Math.min(4,Math.floor(i/4)), ri=function(f){return RARITY_ORDER.indexOf(f.rarity);};
+  const pool=FISH.filter(function(f){return f.zone===ch.zone&&!f.surf&&!f.ice&&!f.alaska&&f.rarity!=='ultra';});
+  let m;
+  if(i>=NPC_MISSIONS)m=Object.assign({n:1},NPC_FINAL[ch.id]);
+  else if(i%6===5){
+    const k=pick(tier<2?['mpc','mpt']:['mpc','mpt','mpw']);
+    m={k:k, n:k==='mpc'?4+tier*3:(k==='mpt'?1+Math.floor(tier/2):1)};
+  }
+  else if(NPC_SPECIAL[ch.id]&&i%4===2){
+    const sp=NPC_SPECIAL[ch.id];
+    if(sp==='nice')m={k:'nice', n:4+tier*3};
+    else{
+      const sub=FISH.filter(function(f){return (sp==='surf'?f.surf:f.alaska)&&f.rarity!=='ultra'&&ri(f)>=2&&ri(f)<=tier;});
+      if(tier>=2&&sub.length)m={k:sp, f:pick(sub).id, n:1};
+      else m={k:sp, n:sp==='surf'?1+tier:2+tier*2};
+    }
+  }
+  else if(ch.id==='nanuq'&&i%4===1)m={k:'fly', n:4+tier*3};
+  else{
+    const k=pick(['sp','sp','big','any','rar']);
+    if(k==='sp'){
+      let c=pool.filter(function(f){return ri(f)<=tier&&ri(f)>=Math.max(0,tier-2);});if(!c.length)c=pool;
+      const f=pick(c);m={k:'sp', f:f.id, n:Math.max(1,Math.round((6-ri(f)*1.25)*(1+tier*0.3)))};
+    }else if(k==='big'){
+      let c=pool.filter(function(f){return ri(f)<=Math.min(4,tier+1)&&f.size[1]-f.size[0]>=2;});if(!c.length)c=pool;
+      const f=pick(c);m={k:'big', f:f.id, w:_npcW(f.size[0],f.size[1],0.35+0.12*tier), n:1};
+    }else if(k==='any')m={k:'any', z:ch.zone, n:6+tier*6+Math.floor(rnd()*5)};
+    else{const r=Math.min(4,2+Math.floor(tier/2));m={k:'rar', z:ch.zone, r:r, n:[3,4,2,3,1][tier]};}
+  }
+  m.i=i;m.p=0;m.acc=0;m.done=0;
+  return m;
+}
+function npcMissionText(m){
+  const fn=_npcFishName;
+  const where=function(id){const f=FISH.find(function(x){return x.id===id;});return f&&f.alaska?' on the Alaskan ice':(f&&f.surf?' surf fishing':'');};
+  switch(m.k){
+    case 'sp': return (m.n===1?'Catch '+_aAn(fn(m.f)):'Catch '+m.n+' '+fn(m.f))+'.';
+    case 'big': return 'Catch '+_aAn(fn(m.f))+' of '+(m.w%1?fmtLb(m.w):m.w)+' lb or more'+where(m.f)+'.';
+    case 'any': return 'Catch '+m.n+' fish in the '+ZONE_LBL[m.z]+'.';
+    case 'rar': {const rn=NPC_RAR[m.r].charAt(0).toUpperCase()+NPC_RAR[m.r].slice(1);
+      return 'Catch '+(m.n===1?_aAn(rn):m.n+' '+rn)+(m.r<4?'-or-better':'')+' fish in the '+ZONE_LBL[m.z]+'.';}
+    case 'surf': return m.f?'Catch '+_aAn(fn(m.f))+' surf fishing.':'Catch '+(m.n===1?'a shark':m.n+' sharks')+' surf fishing.';
+    case 'ak': return m.f?'Catch '+_aAn(fn(m.f))+' on the Alaskan ice.':'Catch '+m.n+' fish on the Alaskan ice.';
+    case 'nice': return 'Catch '+m.n+' fish ice fishing in the Northern.';
+    case 'fly': return 'Catch '+m.n+' fish on the fly in the Mountains.';
+    case 'mpc': return 'Catch '+m.n+' fish in multiplayer matches.';
+    case 'mpt': return m.n===1?'Finish in the top 3 of a multiplayer match.':'Finish in the top 3 of '+m.n+' multiplayer matches.';
+    case 'mpw': return 'Win a multiplayer match.';
+  }
+  return 'Help out.';
+}
+function npcMissionReward(ch,i){
+  const c=Math.round((600+450*i+120*i*i)*(NPC_PAY[ch.id]||1)/50)*50;
+  return {c:c, w:worldOf(ch.zone), ru:(i<NPC_MISSIONS&&i%5===4)?5*(1+Math.floor(i/5)):0};
+}
+function _npcMisHit(m,f,w,cx){
+  const ri=RARITY_ORDER.indexOf(f.rarity), reg=function(){return f.zone===m.z&&!f.surf&&!f.alaska;};
+  switch(m.k){
+    case 'sp': return f.id===m.f;
+    case 'big': return f.id===m.f&&w>=m.w;
+    case 'any': return reg();
+    case 'rar': return reg()&&ri>=RARITY_ORDER.indexOf(NPC_RAR[m.r]);
+    case 'surf': return !!f.surf&&(!m.f||f.id===m.f);
+    case 'ak': return !!f.alaska&&(!m.f||f.id===m.f);
+    case 'nice': return cx.iceN&&f.zone===5&&!f.alaska;
+    case 'fly': return cx.fly&&f.zone===6;
+    case 'mpc': return cx.mp;
+  }
+  return false;
+}
+function _npcMisStep(ch,m){
+  m.p=Math.min(m.n,(m.p||0)+1);
+  if(m.p>=m.n){m.done=1;const here=homeActive&&homeHost&&homeHost.npc===ch.id;_npcLater(ch.name+'’s mission is done! '+(here?'Talk to ':'Visit ')+ch.name+(here?'':'’s house')+' to collect.','#2aa890');}
+  else if(m.n<=12||m.p%5===0)_npcLater(ch.name+'’s mission: '+m.p+'/'+m.n,'#e0a93c');
+  queueSave();
+}
+// Hooked from land() on every catch the player makes.
+function npcOnCatch(f,w,fly){
+  if(!f)return;
+  const cx={fly:!!fly,
+    iceN:!!(typeof iceActive!=='undefined'&&iceActive&&typeof iceMode!=='undefined'&&iceMode==='northern'),
+    mp:!!((typeof activeTournament!=='undefined'&&activeTournament)||(typeof mpActive==='function'&&mpActive()))};
+  _npcGateCatch(f,w,cx);
+  const n=npcSt();
+  CHALLENGERS.forEach(function(ch){
+    const ms=n.m[ch.id], m=ms&&ms.cur;
+    if(!m||!m.acc||m.done)return;
+    if(_npcMisHit(m,f,w,cx))_npcMisStep(ch,m);
+  });
+}
+// Hooked from endTournament() once the final standings are known.
+function npcOnMatchEnd(rank,has){
+  if(!(rank>=0&&has))return;
+  const n=npcSt();
+  CHALLENGERS.forEach(function(ch){
+    const ms=n.m[ch.id], m=ms&&ms.cur;
+    if(!m||!m.acc||m.done)return;
+    if((m.k==='mpt'&&rank<3)||(m.k==='mpw'&&rank===0))_npcMisStep(ch,m);
+  });
+}
+function _npcPick(a){return a[Math.floor(Math.random()*a.length)];}
+function _npcRewardText(ch,i){
+  const rw=npcMissionReward(ch,i);
+  let s='<span class="'+(rw.w==='fresh'?'cash-s':'coin-s')+'"></span> '+rw.c.toLocaleString()+' '+coinLabel(rw.w);
+  if(rw.ru)s+=' &nbsp;+&nbsp; <span class="gem-s"></span> '+rw.ru+' rubies';
+  if(i>=NPC_MISSIONS){const d=HOME_ITEM_BY[NPC_DECO[ch.id]];s+='<br>+ the <b>'+(d?d.name:'decoration')+'</b>, a decoration only '+ch.name+' gives out';}
+  return s;
+}
+function _npcTrack(ms,ch){
+  let h='<div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:10px;">';
+  for(let k=0;k<=NPC_MISSIONS;k++){
+    const done=k<ms.i, cur=k===ms.i, fin=k===NPC_MISSIONS;
+    h+='<span style="width:'+(fin?16:11)+'px;height:11px;border-radius:'+(fin?'3px':'50%')+';background:'+(done?ch.tint:(cur?'#fff':'#e7dcc7'))+';border:1.5px solid '+(done||cur?ch.tint:'#d8ccb4')+';"></span>';
+  }
+  return h+'</div>';
+}
+function openNpcMissions(id){
+  const ch=challengerById(id), T=NPC_TALK[id];if(!ch||!T)return;
+  const ms=npcMisSt(id), deco=HOME_ITEM_BY[NPC_DECO[id]];
+  const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
+  let html='<span class="close-x" onclick="closeModal()">×</span>'+_npcHead(ch,NPC_HOUSES[id].name);
+  if(ms.i>NPC_MISSIONS){
+    html+=_npcTrack(ms,ch)+_npcQuote(T.all)
+      +_npcBox('You’ve finished every mission for '+ch.name+'. The <b>'+(deco?deco.name:'decoration')+'</b> is yours: place it from <b>Decorate</b> at home.',true)
+      +'<button class="catch-ok" style="width:100%;margin:0;" onclick="closeModal()">See ya</button>';
+  }else{
+    if(!ms.cur)ms.cur=npcMakeMission(ch,ms.i,ms.rr);
+    const m=ms.cur, fin=ms.i>=NPC_MISSIONS;
+    html+=_npcTrack(ms,ch)
+      +_npcQuote(m.done?_npcPick(T.thanks):(fin?T.fin:_npcPick(T.ask)))
+      +_npcBox('<b style="color:var(--accent);">'+(fin?'Final request':'Mission '+(ms.i+1)+' of '+NPC_MISSIONS)+'</b><br>'+npcMissionText(m)
+        +(m.acc?_npcBar(m.p||0,m.n,ch.tint):'')
+        +'<div style="margin-top:7px;font-size:12px;">Reward: '+_npcRewardText(ch,ms.i)+'</div>', m.done);
+    if(m.done)html+='<button class="catch-ok" style="width:100%;margin:0;" onclick="npcClaim(\''+id+'\')">Collect reward</button>';
+    else if(!m.acc)html+='<div style="display:flex;gap:8px;"><button class="catch-ok" style="flex:1;margin:0;" onclick="npcAccept(\''+id+'\')">Accept</button>'
+      +(fin?'':'<button class="chooser-close" style="flex:1;margin:0;" onclick="npcReroll(\''+id+'\')">Something else?</button>')+'</div>';
+    else html+='<div style="display:flex;gap:8px;"><button class="catch-ok" style="flex:1;margin:0;" onclick="closeModal()">On it!</button>'
+      +(fin?'':'<button class="chooser-close" style="flex:1;margin:0;" onclick="npcReroll(\''+id+'\')" title="Your progress on this one is lost">Swap mission</button>')+'</div>';
+  }
+  modal.innerHTML=html;
+  bg.classList.add('show');
+  queueSave();
+}
+function npcAccept(id){
+  const ms=npcMisSt(id);if(!ms.cur)return;
+  ms.cur.acc=1;ms.cur.p=0;queueSave();
+  toast('Mission accepted.','#2aa890');
+  openNpcMissions(id);
+}
+function npcReroll(id){
+  const ch=challengerById(id), ms=npcMisSt(id);if(ms.i>=NPC_MISSIONS)return;
+  ms.rr=(ms.rr||0)+1;ms.cur=npcMakeMission(ch,ms.i,ms.rr);queueSave();
+  openNpcMissions(id);
+}
+function npcClaim(id){
+  const ch=challengerById(id), ms=npcMisSt(id), m=ms.cur;if(!m||!m.done)return;
+  const rw=npcMissionReward(ch,ms.i), fin=ms.i>=NPC_MISSIONS;
+  coinAdd(rw.c,rw.w);
+  if(rw.ru)S.rubies=(S.rubies||0)+rw.ru;
+  let msg='+'+rw.c.toLocaleString()+' '+coinLabel(rw.w)+(rw.ru?' and +'+rw.ru+' rubies':'');
+  if(fin){
+    const h=homeDefaults(), did=NPC_DECO[id];
+    h.own.items[did]=(h.own.items[did]||0)+1;
+    homeChanged&&homeChanged();
+  }
+  ms.i++;ms.cur=null;ms.rr=0;
+  try{AUDIO.sfx('coin');}catch(e){}
+  if(typeof updatePills==='function')updatePills();
+  queueSave();
+  if(fin){
+    const d=HOME_ITEM_BY[NPC_DECO[id]];
+    const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
+    modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'
+      +'<div class="mname" style="color:var(--grass-dark);margin-bottom:6px;">Every mission done!</div>'
+      +_npcQuote(NPC_TALK[id].all)
+      +'<div style="text-align:center;margin-bottom:10px;"><img src="'+homeIcon(NPC_DECO[id])+'" style="width:88px;height:88px;border-radius:12px;background:#f3ead2;" alt=""></div>'
+      +_npcBox('<b>You earned the '+(d?d.name:'decoration')+'.</b> Only '+ch.name+' gives these out. Place it from <b>Decorate</b> at your home.<br>'+msg,true)
+      +'<button class="catch-ok" style="width:100%;margin:0;" onclick="closeModal()">Amazing!</button>';
+    bg.classList.add('show');
+    try{AUDIO.sfx('level');}catch(e){}
+    return;
+  }
+  toast(msg,'#2aa890');
+  openNpcMissions(id);
+}
+
+// ---- Houses ----
+// One room each, furnished to suit the owner. Items: [id, x, y, rotation, tint, extra].
+const NPC_HOUSES={
+  marley:{name:'Marley’s Reggae Shack', p:'p_moss', w:'w_bamboo', pets:['otter'], at:[400,210],
+    room:{name:'Shack', w:780, fd:340, wall:172, floor:'bamboo', view:'sea', windows:2},
+    items:[['flags',390,30],['art_sunset',92,82],['lifering',700,80],['rug_round',400,240,0,2],['hammock',620,64],
+      ['npc_drum',150,150],['palm',52,58],['palm',735,215],['barrel',260,60],['lamp',520,58],['fern',735,60]]},
+  trisha:{name:'Trisha’s Beach Club', p:'p_coral', pets:[], at:[560,230],
+    room:{name:'Beach Club', w:780, fd:340, wall:172, floor:'tile', view:'sea', windows:2},
+    items:[['sign',390,46,0,0,{t:'BESTIE BEACH CLUB'}],['art_sunset',92,82],['clock',700,70],['rug_round',390,215,0,7],
+      ['npc_vanity',110,60],['sofa',390,96,0,7],['coffeetable',390,200],['lamp',250,58],['fern',680,58],['palm',740,250],['armchair',150,250,1,7]]},
+  magellan:{name:'Magellan’s Chart Room', p:'p_navy', pets:[], at:[390,215],
+    room:{name:'Chart Room', w:780, fd:340, wall:172, floor:'rich', view:'sea', windows:1},
+    items:[['shelf',96,52],['art_light',230,84],['wheel',540,78],['trophy',682,84,0,0,{f:'marlin',fw:588}],
+      ['rug_long',390,240,0,3],['bookshelf',62,56],['desk',190,70],['npc_globe',560,96],['chest',700,210],['lamp',300,56],['anchor',96,118]]},
+  cletus:{name:'Cletus’s Crick Cabin', w:'w_plaid', pets:['dog'], at:[470,220],
+    room:{name:'Cabin', w:780, fd:340, wall:172, floor:'weathered', view:'lake', windows:1},
+    items:[['sign',390,132,0,0,{t:'CLETUS’ CRICK'}],['npc_banjo',170,86],['mountedrod',600,40],['net',610,112],['art_fish',60,70],
+      ['rug_round',400,240,0,0],['stove',100,60],['armchair',250,170,0,5],['barrel',690,60],['workbench',540,60],['stool',330,250,0,3]]},
+  scarlett:{name:'Scarlett’s Magnolia Parlor', p:'p_plum', pets:['cat'], at:[440,205],
+    room:{name:'Parlor', w:780, fd:340, wall:172, floor:'marble', view:'lake', windows:2},
+    items:[['art_sunset',92,80],['clock',390,62],['shelf',690,70],['rug_long',420,235,0,4],
+      ['npc_gramophone',650,92],['sofa',210,90,0,4],['fern',56,58],['fern',740,58],['lamp',330,58],['armchair',110,240,1,4],['coffeetable',210,170]]},
+  brody:{name:'Brody’s Game Day Den', p:'p_storm', pets:[], at:[560,225],
+    room:{name:'Den', w:780, fd:340, wall:172, floor:'carpet', view:'lake', windows:2},
+    items:[['npc_jersey',390,86],['flags',96,32],['trophy',684,86,0,0,{f:'northernpike',fw:28.4}],['clock',96,104],
+      ['rug_long',330,245,0,0],['tv',650,62],['sofa',330,150,0,0],['coffeetable',330,232],['fridge',56,62],['stool',150,200,0,0]]},
+  nanuq:{name:'Nanuq’s Snow Lodge', w:'w_logs', pets:['snowowl'], at:[390,205],
+    room:{name:'Lodge', w:780, fd:340, wall:172, floor:'dark', view:'mountain', windows:1},
+    items:[['oars',150,72],['trophy',630,78,0,0,{f:'bulltrout',fw:24.6}],['mountedrod',390,138],
+      ['rug_round',390,235,0,6],['npc_lantern',480,82],['stove',96,60],['armchair',240,170,0,6],['chest',700,210],['barrel',690,60],['fern',300,58]]}
+};
+function npcHomeView(id){
+  const H=NPC_HOUSES[id];
+  return {npc:id, npcType:{id:'npc_'+id, name:H.name, rooms:[H.room]},
+    rs:[{p:H.p||'p_white', w:H.w||null, fl:null}],
+    items:H.items.map(function(a,k){return Object.assign({u:'n'+k, id:a[0], x:a[1], y:a[2], o:a[3]||0, c:a[4]||0, r:0}, a[5]||{});})
+      .filter(function(it){return HOME_ITEM_BY[it.id];}),
+    pets:(H.pets||[]).slice(), extra:0, npcAt:{x:H.at[0], y:H.at[1]}};
+}
+function npcHousesLock(){
+  const done=CHALLENGERS.filter(npcGateCleared).length, all=CHALLENGERS.length;
+  if(!((S.prestige||0)>=1||(S.fprestige||0)>=1))return 'Challenger houses open after your first prestige and every challenger’s challenge ('+done+'/'+all+').';
+  if(done<all)return 'Finish every challenger’s challenge to visit their houses ('+done+'/'+all+').';
+  return '';
+}
+function openNpcHousePicker(){
+  const why=npcHousesLock();if(why){toast(why,'#b58b53');return;}
+  if(typeof closeWorldSwap==='function')closeWorldSwap();
+  const row=function(ch){
+    const ms=npcMisSt(ch.id), m=ms.cur;
+    const sub=ms.i>NPC_MISSIONS?'All missions done ✓':(m&&m.done?'<b style="color:var(--grass-dark);">Reward ready to collect!</b>':(ms.i>=NPC_MISSIONS?'Final request':'Mission '+(ms.i+1)+' of '+NPC_MISSIONS)+(m&&m.acc?' · '+(m.p||0)+'/'+m.n:''));
+    return '<div class="npc-house-row" onclick="visitNpcHome(\''+ch.id+'\')">'
+      +'<span class="nhr-pic" style="border-color:'+ch.tint+';"><img src="'+challengerImgSrc(ch)+'" alt=""></span>'
+      +'<span class="nhr-txt"><b>'+NPC_HOUSES[ch.id].name+'</b><span>'+sub+'</span></span><span class="nhr-go">›</span></div>';
+  };
+  const grp=function(w,label){return '<div class="lob-lbl" style="margin-top:8px;">'+label+'</div>'+CHALLENGERS.filter(function(c){return worldOf(c.zone)===w;}).map(row).join('');};
+  const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'
+    +'<div class="mname" style="margin-bottom:4px;">Visit a Challenger</div>'
+    +'<div style="font-size:12px;color:var(--text-soft);line-height:1.5;">Talk to them at home for missions. Finish 20 and their final request pays a decoration you can only get from them.</div>'
+    +grp('salt','Saltwater')+grp('fresh','Freshwater');
+  bg.classList.add('show');
+  try{AUDIO.sfx('open');}catch(e){}
+}
+function visitNpcHome(id){
+  const why=homeBlock();if(why){toast(why,'#b3402a');return;}
+  if(npcHousesLock())return;
+  const ch=challengerById(id);if(!ch)return;
+  closeModal();
+  homeHost={npc:id, name:ch.name};
+  homeView=npcHomeView(id);_homeSettle(homeView);
+  _openHomeScene();
+  toast('Welcome to '+NPC_HOUSES[id].name+'. Tap '+ch.name+' to talk.','#2aa890');
+}
+// The challenger standing in their own house, with a speech bubble when they
+// have something for you.
+const _npcSprBox={};
+function _npcSpriteBox(id,spr){
+  if(_npcSprBox[id])return _npcSprBox[id];
+  const W=spr.width||spr.naturalWidth, H=spr.height||spr.naturalHeight;
+  let box={x:0,y:0,w:W,h:H};
+  try{
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.drawImage(spr,0,0);
+    const d=c.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;
+    for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){if(d[(y*W+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+    if(x1>x0&&y1>y0)box={x:x0,y:y0,w:x1-x0+2,h:y1-y0+2};
+  }catch(e){}
+  return (_npcSprBox[id]=box);
+}
+function _npcHomeNeeds(id){const ms=npcMisSt(id);if(ms.i>NPC_MISSIONS)return '';const m=ms.cur;if(m&&m.done)return '★';if(!m||!m.acc)return '!';return '…';}
+function _npcDrawInHome(c,id,x,y,T,now){
+  const ch=challengerById(id), s=_homeDepth(y,T), py=T.wall+y, spr=CHALLENGER_SPRITE[id];
+  const H=118*s, bob=Math.sin(now/650)*1.2;
+  c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(x,py,26*s,7*s,0,0,6.28);c.fill();
+  let top=py-H;
+  if(_spriteReady(spr)){
+    const b=_npcSpriteBox(id,spr), w=H*(b.w/b.h);
+    c.drawImage(spr,b.x,b.y,b.w,b.h,x-w/2,py-H+bob,w,H);
+  }else{c.fillStyle=ch.tint;_hRR(c,x-16*s,py-H*0.7,32*s,H*0.7,10);c.fill();}
+  c.font='800 12px Nunito, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';
+  c.strokeText(ch.name,x,top-8);c.fillStyle='#fff';c.fillText(ch.name,x,top-8);
+  const need=_npcHomeNeeds(id);
+  if(need){
+    const by=top-30+Math.sin(now/300)*2;
+    c.fillStyle='#fff';c.strokeStyle=ch.tint;c.lineWidth=2.5;c.beginPath();c.arc(x+24,by,12,0,6.28);c.fill();c.stroke();
+    c.beginPath();c.moveTo(x+16,by+8);c.lineTo(x+12,by+17);c.lineTo(x+22,by+10);c.closePath();c.fill();
+    c.fillStyle=ch.tint;c.font='900 15px Fredoka, sans-serif';c.textBaseline='middle';c.fillText(need,x+24,by+1);c.textBaseline='alphabetic';
+  }
+}
+function _npcHomeHit(rp,T){
+  if(!(homeHost&&homeHost.npc&&homeView&&homeView.npcAt))return false;
+  const a=homeView.npcAt, s=_homeDepth(a.y,T);
+  return Math.abs(rp.x-a.x)<36*s+8&&rp.y>T.wall+a.y-130*s&&rp.y<T.wall+a.y+14;
 }
 // ── Account deletion (App Store guideline 5.1.1(v): accounts must be deletable
 // from inside the app). Wipes every doc keyed to this player, then the auth
