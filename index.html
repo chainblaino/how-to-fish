@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.8</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -394,6 +394,29 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .ws-h{font-family:'Fredoka';font-size:20px;font-weight:600;color:var(--wood-dark);}
   .ws-sub{font-size:11.5px;font-weight:700;color:var(--text-soft);margin:4px 0 13px;line-height:1.5;}
   .ws-pair{display:flex;align-items:stretch;gap:9px;}
+  .ws-home{display:flex;align-items:center;gap:11px;width:100%;margin-top:10px;padding:11px 13px;border:none;border-radius:14px;cursor:pointer;text-align:left;color:#fff;background:linear-gradient(160deg,#d98a33,#7a4a1e);font-family:inherit;}
+  .home-ic{width:44px;height:44px;object-fit:contain;border-radius:9px;background:rgba(255,255,255,.55);flex:none;}
+  .ws-home:disabled{opacity:.5;cursor:default;}
+  .ws-home .wsh-ic{font-size:26px;line-height:1;}
+  .ws-home .wsn{font-family:'Fredoka';font-size:15px;font-weight:700;}
+  .ws-home .wsr{font-size:10.5px;font-weight:700;opacity:.88;}
+  .home-scene{position:fixed;inset:0;z-index:185;display:none;background:#0c141c;touch-action:none;user-select:none;-webkit-user-select:none;}
+  .home-scene.show{display:block;}
+  #home-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  #home-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:7px;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 8px;flex-wrap:wrap;}
+  .hh-acts{display:flex;gap:6px;margin-left:auto;}
+  .hh-btn{padding:7px 10px;border-radius:11px;border:1.5px solid rgba(255,255,255,.25);background:rgba(20,32,44,.78);color:#fff;font-family:'Fredoka';font-size:13.5px;font-weight:600;cursor:pointer;}
+  .hh-btn.on{background:#e0a93c;border-color:#e0a93c;color:#2a1a08;}
+  .hh-title{flex:1;min-width:90px;color:#fff;line-height:1.15;}
+  .hh-title b{display:block;font-family:'Fredoka';font-size:16px;}
+  .hh-title span{font-size:11px;font-weight:700;opacity:.7;}
+  #home-edit{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:none;background:rgba(250,244,230,.97);border-radius:14px;padding:9px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:var(--ink);}
+  #home-edit.show{display:block;}
+  #he-sel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;min-height:30px;}
+  #he-sel .he-btns{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;}
+  #he-sel button,.he-chip{padding:6px 10px;border-radius:9px;border:1.5px solid #c4a875;background:#fff;font-family:inherit;font-size:12px;font-weight:800;color:var(--wood-dark);cursor:pointer;}
+  #he-inv{display:flex;gap:6px;overflow-x:auto;margin-top:7px;padding-bottom:2px;}
+  .he-chip{flex:none;white-space:nowrap;}
   .ws-side{flex:1;position:relative;overflow:hidden;color:#fff;text-align:center;border-radius:14px;padding:13px 8px 16px;}
   .ws-side.salt{background:linear-gradient(160deg,#4aa3cd,#0f4460);}
   .ws-side.fresh{background:linear-gradient(160deg,#5aab74,#173f2c);}
@@ -1206,7 +1229,6 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
         <button class="menu-dd-item" data-go="projects"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v6l9 4 9-4V7"/><path d="M12 11v6"/></svg></span>Projects</button>
         <button class="menu-dd-item" data-go="tournament"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v4a6 6 0 0 1-12 0z"/><path d="M6 6H3v1a3 3 0 0 0 3 3"/><path d="M18 6h3v1a3 3 0 0 1-3 3"/><path d="M10 14h4l-1 4h-2z"/><path d="M8 20h8"/></svg></span>Multiplayer</button>
         <button class="menu-dd-item" data-go="friends"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 6a3 3 0 0 1 0 6"/><path d="M18 14a6 6 0 0 1 3 5"/></svg></span>Friends</button>
-        <button class="menu-dd-item" data-go="guide"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg></span>Guidebook</button>
         <button class="menu-dd-item" data-go="settings"><span class="menu-dd-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>Settings</button>
       </div>
       <div class="pill click world-pill" id="world-pill" onclick="openWorldSwap()" title="Travel between worlds"><span class="wp-crest" id="wp-crest"></span><span class="wp-txt"><span class="wp-k">Travel to</span><span class="wp-v" id="wp-name">Freshwater</span></span></div>
@@ -1286,7 +1308,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
     <button class="menu-tab active" data-mtab="shop">Shop</button>
     <button class="menu-tab" data-mtab="logbook">Logbook</button>
     <button class="menu-tab" data-mtab="quests">Quests</button>
-    <button class="menu-tab" data-mtab="stats">Stats</button><button class="menu-tab" data-mtab="projects">Projects</button><button class="menu-tab" data-mtab="tournament">Multiplayer</button><button class="menu-tab" data-mtab="friends">Friends</button><button class="menu-tab" data-mtab="guide">Guidebook</button><button class="menu-tab" data-mtab="settings">&#9881;</button>
+    <button class="menu-tab" data-mtab="stats">Stats</button><button class="menu-tab" data-mtab="projects">Projects</button><button class="menu-tab" data-mtab="tournament">Multiplayer</button><button class="menu-tab" data-mtab="friends">Friends</button><button class="menu-tab" data-mtab="settings">&#9881;</button>
   </div>
   <div class="menu-body">
     <div class="mpanel active" id="mp-shop">
@@ -1314,7 +1336,6 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
     <div class="mpanel" id="mp-friends"><div style="font-size:13px;font-weight:800;color:var(--wood-dark);margin-bottom:10px;">Friends</div><div id="fwf-host"></div><div class="friend-search-row"><input class="friend-input" id="friend-search" placeholder="Search by username..." maxlength="16"><button class="friend-add-btn" onclick="searchFriend()">Add</button></div><div class="friend-msg" id="friend-err"></div><div id="friend-requests-section"></div><div id="friends-list"></div></div>
     <div class="mpanel" id="mp-projects"><div style="font-size:13px;font-weight:800;color:var(--wood-dark);margin-bottom:10px;">Projects</div><div style="font-size:11.5px;color:var(--text-soft);margin-bottom:12px;line-height:1.55;">Each part has a 1% chance to turn up on a cast in its region. Collect them all to use the project. Projects don't work in tournaments or challenges.</div><div id="projects-body"></div></div>
     <div class="mpanel" id="mp-settings"><div id="settings-body"></div></div>
-    <div class="mpanel" id="mp-guide"><div id="guide-body"></div></div>
   </div>
 </div>
 
@@ -1329,7 +1350,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.8</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -1465,7 +1486,13 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
     <div class="ws-pair" id="ws-pair"></div>
     <div class="ws-why" id="ws-why"></div>
     <button class="ws-go" id="ws-go" onclick="confirmWorldSwap()">Head to the Freshwater</button>
+    <button class="ws-home" id="ws-home" onclick="goHome()"><span class="wsh-ic">🏠</span><span><div class="wsn">Home</div><div class="wsr">Your own place: decorate it, hang a trophy, hang out with your pets and friends.</div></span></button>
   </div>
+</div>
+<div class="home-scene" id="home-scene">
+  <canvas id="home-canvas"></canvas>
+  <div id="home-hud"></div>
+  <div id="home-edit"><div id="he-sel"></div><div id="he-inv"></div></div>
 </div>
 <div class="ws-wipe" id="ws-wipe"><div class="ws-spin"></div><div id="wsw-title">Travelling…</div><div class="wsw-sub" id="wsw-sub"></div></div>
 
@@ -1945,7 +1972,7 @@ function buildTutSteps(){
     {say:"Here she comes, a giant <b>"+legName+"</b>! <b>Hold REEL</b> to rise, release to sink. Keep her in the green and fill that bar!",hint:"Hold REEL, keep it in the green",await:'trialwin',onEnter:function(){tutStartTrial();}},
     {say:"YES!! Ye tamed a legend! Ye're ready for the salt now, angler.",btn:"One last thing"},
     {say:"That's the lot. Remember: cast on a spot, then <b>tap my face</b> to see what's biting. If ye ever need more help, come find me out in the <b>inshore</b> on my sailboat. Tight lines, angler!",btn:"One more thing"},
-    {say:"Want to know how anything works? Open the menu <b>☰</b> and tap the <b>Guidebook</b> to learn more. It's got a page on every part of the game, ultra legendaries and all.",hint:"☰ → Guidebook",btn:"Start Fishing!",onBtn:function(){tutFinish();}},
+    {say:"Want to know how anything works? Come talk to me: sail up to my <b>boat</b> or tap my <b>face</b> up top, and ask for <b>tips</b>. I keep a guidebook with a page on every part of the game, ultra legendaries and all.",hint:"Talk to Clancy → Tips",btn:"Start Fishing!",onBtn:function(){tutFinish();}},
   ];
 }
 function showTutorial(){
@@ -2635,10 +2662,27 @@ const GUIDE_SECTIONS=[
       'Set abilities only work in multiplayer.']);}},
   {id:'clancy', label:'Clancy', html:function(){return _gList([
       'Tap Clancy’s face (top right) for a fish finder: what bites here, on what, and when.',
-      'In the Inshore and the Midwest, look for his boat. Tap it for advice.',
+      'In the Inshore and the Midwest, look for his boat. Sail up and tap it for a word of advice.',
+      'Ask him for <b>tips</b> (on his boat or from his face) and he opens this guidebook.',
       'He runs the daily quests and offers you a prestige when you’re ready.']);}}
 ];
-function setGuideTab(id){guideTab=id;renderGuide();}
+function setGuideTab(id){guideTab=id;renderGuide();const m=document.getElementById('modal');if(m)m.scrollTop=0;}
+// The guidebook is Clancy's: it opens from talking to him, as a pop-up.
+function openGuidebook(tab){
+  if(tab)guideTab=tab;
+  const modal=document.getElementById('modal');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">\u00d7</span><div id="guide-body"></div>'
+    +'<button class="chooser-close" onclick="closeModal()" style="margin-top:12px;">Thanks, Clancy</button>';
+  renderGuide();
+  document.getElementById('modal-bg').classList.add('show');
+  try{AUDIO.sfx('open');}catch(e){}
+}
+// Clancy's offer, shared by his boat and his face button.
+function clancyTipsOffer(){
+  return '<div class="clancy-tip" style="margin-top:10px;">Need some <b>tips</b>, angler? I keep a guidebook on every part of the game.</div>'
+    +'<div style="display:flex;gap:8px;margin-top:10px;"><button class="catch-ok" style="flex:1;margin:0;" onclick="openGuidebook()">Yes, show me</button>'
+    +'<button class="chooser-close" style="flex:1;margin:0;" onclick="closeModal()">No thanks</button></div>';
+}
 function renderGuide(){
   const body=document.getElementById('guide-body');if(!body)return;
   const sec=GUIDE_SECTIONS.find(function(x){return x.id===guideTab;})||GUIDE_SECTIONS[0];
@@ -3334,6 +3378,7 @@ function renderMpLobbyList(){
 function mpLobbyPageStep(d){_mpLobbyPage+=d;renderMpLobbyList();}
 function stopLobbyBrowse(){if(_lobbyListUnsub){_lobbyListUnsub();_lobbyListUnsub=null;}}
 function enterTournament(defId){
+  if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   if((S.level||1)<5){toast("Tournaments unlock at Level 5.","#b58b53");return;}
   const def=findAlwaysDef(defId)||getDailyTournaments().find(function(d){return d.id===defId;});
   if(!def)return;
@@ -3504,6 +3549,9 @@ function _maybeShowInvite(){
   }else if(inv.kind==='coop'){
     head='World Invite';
     line='<b>'+(inv.from||'A friend')+'</b>'+(inv.fromLevel?' <span style="color:var(--text-soft);">(Lv '+inv.fromLevel+')</span>':'')+' invited you to<div style="font-size:16px;font-weight:900;color:var(--wood-dark);margin-top:6px;">fish their world</div>';
+  }else if(inv.kind==='home'){
+    head='Home Invite';
+    line='<b>'+(inv.from||'A friend')+'</b>'+(inv.fromLevel?' <span style="color:var(--text-soft);">(Lv '+inv.fromLevel+')</span>':'')+' invited you to<div style="font-size:16px;font-weight:900;color:var(--wood-dark);margin-top:6px;">come over to their home</div>';
   }else if(inv.kind==='lobby'){
     head='Lobby Invite';
     line='<b>'+(inv.from||'A friend')+'</b>'+(inv.fromLevel?' <span style="color:var(--text-soft);">(Lv '+inv.fromLevel+')</span>':'')+' invited you to<div style="font-size:16px;font-weight:900;color:var(--wood-dark);margin-top:6px;">'+(inv.name||'their lobby')+'</div>';
@@ -3532,6 +3580,8 @@ function removeInvite(inv){
 function acceptInvite(){
   const inv=_pendingInvite;_pendingInvite=null;closeModal();removeInvite(inv);
   if(activeTournament){toast('Finish your current match first.','#b58b53');return;}
+  if(homeActive)leaveHome();
+  if(inv&&inv.kind==='home'&&inv.fromUid){setTimeout(function(){visitHome(inv.fromUid, inv.from);},120);return;}
   if(activeLobby){ // leave the current tournament lobby (refund) to join your friend's
     clearInterval(lobbyInt);{const _rf=coinField(matchWorld(activeLobby.def));S[_rf]=(S[_rf]||0)+activeLobby.def.fee;}updatePills();queueSave();activeLobby=null;
     if(_lobbyUnsub){_lobbyUnsub();_lobbyUnsub=null;}
@@ -3547,6 +3597,7 @@ function acceptInvite(){
 }
 function declineInvite(){const inv=_pendingInvite;_pendingInvite=null;closeModal();removeInvite(inv);}
 function startTournamentMode(def){
+  if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   // The tournament runs during ONE season, and if the target species only bites
   // in certain seasons, we always pick one of THOSE so the target is catchable.
   // Seeded from the match so every entrant sees the same season.
@@ -3595,6 +3646,7 @@ function startTournamentMode(def){
   // Friends sessions (co op / challenge) skip bots and customise the banner.
   // Every match can be left (see leaveMatch): co op leaves the world, the rest forfeit.
   const coopExit=document.getElementById('coop-exit');if(coopExit){coopExit.style.display='block';coopExit.textContent=def.coop?'Leave World':'Leave Match';}
+  setTimeout(function(){try{layoutMatchHud();}catch(e){}},0);
   // Tournaments & challenges get an EMPTY discovery map you fill in by exploring.
   if(!def.coop){const mapBtn=document.getElementById('map-btn');if(mapBtn)mapBtn.style.display=(def.lobby&&!def.mapsOn)?'none':'block';tourn._trail=[];}
   const _tmin=def.timeLimitMin||6;
@@ -3645,6 +3697,7 @@ function startCoopMode(def){
   const _bn=document.getElementById("tourn-banner");_bn.style.display="block";
   _bn.textContent='FISHING WITH FRIENDS';_bn.classList.remove('leading');
   const coopExit=document.getElementById('coop-exit');if(coopExit){coopExit.style.display='block';coopExit.textContent='Leave World';}
+  setTimeout(function(){try{layoutMatchHud();}catch(e){}},0);
   const mapBtn=document.getElementById('map-btn');if(mapBtn)mapBtn.style.display='block';
   toast('Fishing with friends! Roam any zone together, same spots for everyone.','#2aa890');
   if(typeof questEvent==='function')questEvent('coopJoin'); // quest: fish with a friend
@@ -3958,6 +4011,7 @@ function startChallengeFlow(){
   bg.classList.add('show');
 }
 function createSession(mode, stake){
+  if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   if(!requireOnlineForFriends())return;
   stake=mode==='challenge'?stake:0;
   if(mode==='challenge'&&(S.rubies||0)<stake){toast('You need '+stake+' rubies to host this.','#b3402a');closeModal();return;}
@@ -4057,6 +4111,7 @@ function sendSessionInvite(uid, username){
 }
 // ---- accept (guest) ----
 function acceptSessionInvite(inv){
+  if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   if(!fbUser||!fbDb||!inv){return;}
   if(activeTournament){toast('Finish your current match first.','#b58b53');return;}
   if(inv.mode==='challenge'&&(S.rubies||0)<(inv.stake||0)){toast('You need '+inv.stake+' rubies to join.','#b3402a');return;}
@@ -4419,6 +4474,7 @@ function _lobbySummary(s){
 }
 // ── Create Lobby form ──
 function openCreateLobby(){
+  if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   if(!requireOnlineForLobby())return;
   _lobbyDraft={name:'', type:'competitive', mode:'bounty', world:curWorldId(), zone:S.zone||0, targetFishId:null,
     season:seasonNow(), size:8, cannonsOn:false, cannonCount:5, timeLimitMin:6, shopOn:false, mapsOn:true, goldBuyIn:0, castLimit:10};
@@ -4663,6 +4719,7 @@ function _renderLobbyList(){
 }
 function closeJoinLobby(){ if(_lobbyListUnsub){_lobbyListUnsub();_lobbyListUnsub=null;} closeModal(); }
 function joinLobby(id){
+  if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   if(!requireOnlineForLobby())return;
   const ref=fbDb.collection(LOBBY_COLL).doc(id);
   ref.get().then(function(d){
@@ -7938,6 +7995,7 @@ function normalizeState(){
   if(S.gfx!=='high'&&S.gfx!=='smooth'&&S.gfx!=='auto')S.gfx='auto';
   if(typeof S.showFps!=='boolean')S.showFps=false;
   if(typeof S.surfUnlocked!=='boolean')S.surfUnlocked=false;
+  try{homeDefaults();}catch(e){}
   if(typeof S.surfHook!=='boolean')S.surfHook=false;
   if(typeof S.surfBait!=='number')S.surfBait=0;
   // ---- Freshwater world (V0.9.8) save migration. Every pre-0.9.8 save has none
@@ -10375,6 +10433,7 @@ function makeBotGhost(p, mseed){
     gender:r()<0.5?'male':'female',
     skinTone:SKIN_TONES[Math.floor(r()*SKIN_TONES.length)].id,
     cosmetic:cosmetic, set:set,_stash:8+Math.floor(r()*15),
+    pets:_botPets(r),
     _path:path,_prowess:r(),  // higher prowess => ranks higher => a target for the pack
     // Half the fleet just roams open water; half park on the target-fish structures.
     roamer:r()<0.5,
@@ -10383,8 +10442,14 @@ function makeBotGhost(p, mseed){
     _packFollow:r()<0.5,                  // only half the pack chases the leaders' spot
     _packRing:40+r()*85,                  // followers orbit wider so it reads as a loose fleet
     _knockVX:0,_knockVY:0,pause:0};
-  const sp=botTargetPos(g, Date.now()/1000);g.wx=sp.x;g.wy=sp.y;
+  const sp=botPlanPos(g, Date.now());g.wx=sp.x;g.wy=sp.y;g._anchored=sp.anchored;if(typeof sp.h==='number')g.heading=sp.h;
   return g;
+}
+// About a third of bots bring a companion, like a real angler who prestiged.
+function _botPets(r){
+  if(r()>=0.35)return [];
+  const pool=PETS.filter(function(p){return !p.reward;});
+  return pool.length?[pool[Math.floor(r()*pool.length)].id]:[];
 }
 // Deterministic base position of a bot at time tSec (seconds). Same on every
 // device, so the bots line up across screens (within ordinary clock skew).
@@ -10505,6 +10570,127 @@ function botTargetPos(g, tSec){
   const x=st.x+Math.cos(tSec*p.osp+p.ox)*ox+Math.sin(tSec*p.osp*0.43+p.ox2)*9;
   const y=st.y+Math.sin(tSec*p.osp*0.86+p.oy)*oy+Math.cos(tSec*p.osp*0.51+p.oy2)*9;
   return {x:x, y:y};
+}
+
+// ----- Bot trip plans (V0.9.9.9) -----
+// Bots used to orbit a home spot forever, half of them crowded whichever spot the
+// "leader" bots worked, and all of them pulled toward the player when the player
+// was winning: a fleet that moved in bunches and followed you around. Now each bot
+// fishes like a person: it runs to a spot of ITS OWN choosing, anchors and fishes
+// for a while, then moves on. Speed, spots, stops and timing are all per bot.
+// The plan is a pure function of (match seed, bot id, clock), laid out from the
+// start of the UTC day, so every screen in the match sees the same bot in the
+// same place without sending anything.
+function _botSpotsFor(g){
+  const z=S.zone, structs=tourn.structs||[];
+  const tIdx=targetStructIdxs()||[];
+  if(shoreScene()){
+    const chans=channelsFor(z);
+    if(chans.length){
+      // A home channel, weighted by length (a 140px stub is not a fishing run).
+      let total=0;for(let i=0;i<chans.length;i++)total+=chans[i].len;
+      let pick=(strHash(g.uid+'_chan')%1000)/1000*total, ci=0;
+      for(let i=0;i<chans.length;i++){pick-=chans[i].len;if(pick<=0){ci=i;break;}ci=i;}
+      const ch=chans[ci], out=[];
+      structs.forEach(function(st, i){
+        const a=channelAnchor(z, st.x, st.y);
+        if(a&&a.ci===ci)out.push({ci:ci, s:a.s, tgt:tIdx.indexOf(i)>=0});
+      });
+      // Too few structures on this water: add seeded stretches along it.
+      for(let k=0;out.length<5&&k<8;k++)out.push({ci:ci, s:ch.len*((strHash(g.uid+'_s'+k)%1000)/1000), tgt:false});
+      return {chan:true, spots:out};
+    }
+  }
+  const out=structs.map(function(st, i){return {x:st.x, y:st.y, tgt:tIdx.indexOf(i)>=0};});
+  if(!out.length)out.push({x:tourn.W/2,y:tourn.H/2,tgt:false});
+  return {chan:false, spots:out};
+}
+function _botPlan(g, nowMs){
+  const z=S.zone;
+  let P=g._plan;
+  if(!P||P.z!==z){
+    const r=mulberry32((matchSeed()^strHash(g.uid+'_trip')^(z*7919))>>>0);
+    const sp=_botSpotsFor(g);
+    P=g._plan={z:z, r:r, chan:sp.chan, spots:sp.spots, legs:[], last:-1,
+      speed:95+r()*95,                 // px/s under way: a slow skiff to a fast hull
+      patience:0.6+r()*0.9,            // how long it sits on a spot
+      fidget:r(),                      // how often it hops a short way instead
+      tgtBias:0.12+r()*0.22};          // some bots chase the target spots, most fish around
+    const day=Math.floor(nowMs/86400000)*86400000;
+    const s0=P.spots[Math.floor(r()*P.spots.length)];
+    const start=P.chan?{ci:s0.ci, s:s0.s, lat:0}:{x:70+r()*(tourn.W-140), y:70+r()*(tourn.H-140)};
+    P.legs.push({t0:day, t1:day, t2:day+r()*20000, from:start, to:start, fish:true});
+  }
+  // Extend the timeline up to now (a day's worth on the first call: cheap).
+  let guard=0;
+  while(P.legs[P.legs.length-1].t2<nowMs+5000&&guard++<4000)P.legs.push(_botNextLeg(P, P.legs[P.legs.length-1]));
+  // Drop only legs that finished a while ago, so any time from a minute back on
+  // still resolves to the right leg.
+  let drop=0;while(drop<P.legs.length-2&&P.legs[drop+1].t2<nowMs-60000)drop++;
+  if(drop)P.legs.splice(0,drop);
+  return P;
+}
+function _botNextLeg(P, prev){
+  const r=P.r, from=prev.to;
+  // Pick a spot: mostly where the target fish lives, never the one just fished.
+  const tg=P.spots.map(function(x,i){return x.tgt?i:-1;}).filter(function(i){return i>=0;});
+  let idx=P.last;
+  for(let k=0;k<6&&(idx===P.last);k++){
+    idx=(tg.length&&r()<P.tgtBias)?tg[Math.floor(r()*tg.length)]:Math.floor(r()*P.spots.length);
+  }
+  const hop=r()<0.18+P.fidget*0.17;     // a short reposition on the same water
+  if(!hop)P.last=idx;
+  const sp=hop?null:P.spots[idx];
+  let to;
+  if(P.chan){
+    const ch=channelsFor(P.z)[from.ci];
+    const room=Math.max(0,(channelPointAt(ch, from.s).hw||40)-CHAN_EDGE_KEEP);
+    const s=hop?Math.max(0,Math.min(ch.len, from.s+(r()-0.5)*160)):Math.max(0,Math.min(ch.len, sp.s+(r()-0.5)*90));
+    to={ci:from.ci, s:s, lat:(r()-0.5)*2*room*0.8};
+  }else{
+    const a=r()*6.28, rad=hop?20+r()*40:55+r()*70;
+    const bx=hop?from.x:sp.x, by=hop?from.y:sp.y;
+    to={x:Math.max(70,Math.min(tourn.W-70,bx+Math.cos(a)*rad)), y:Math.max(70,Math.min(tourn.H-70,by+Math.sin(a)*rad))};
+  }
+  const d=P.chan?Math.abs(to.s-from.s):Math.hypot(to.x-from.x,to.y-from.y);
+  const startup=hop?400+r()*800:1200+r()*3500;              // pull anchor, think
+  const travel=(d/P.speed)*1000+900;                           // plus spin-up and slow-down
+  const fish=hop?(5000+r()*12000):(18000+r()*55000)*P.patience;
+  // A gentle bend in open water, so runs aren't ruler-straight.
+  const bend=P.chan?0:(r()-0.5)*0.5*d;
+  const t0=prev.t2+startup, t1=t0+travel;
+  return {t0:prev.t2, tGo:t0, t1:t1, t2:t1+fish, from:from, to:to, bend:bend, fish:false};
+}
+// Where the bot is at nowMs, which way it faces, and whether it is fishing.
+function botPlanPos(g, nowMs){
+  const P=_botPlan(g, nowMs);
+  let L=null;
+  for(let i=P.legs.length-1;i>=0;i--){if(P.legs[i].t0<=nowMs){L=P.legs[i];break;}}
+  if(!L)L=P.legs[0];
+  const tGo=L.tGo||L.t0;
+  let f;
+  if(nowMs<tGo)f=0;else if(nowMs>=L.t1)f=1;else{const u=(nowMs-tGo)/Math.max(1,L.t1-tGo);f=u*u*(3-2*u);}
+  const under=nowMs>=tGo&&nowMs<L.t1;
+  const at=function(ff){
+    if(P.chan){
+      const ch=channelsFor(P.z)[L.from.ci];
+      const ss=L.from.s+(L.to.s-L.from.s)*ff, lat=L.from.lat+(L.to.lat-L.from.lat)*ff;
+      const q=channelPointAt(ch, ss), room=Math.max(0,q.hw-CHAN_EDGE_KEEP), lt=Math.max(-room,Math.min(room,lat));
+      return {x:q.x+q.nx*lt, y:q.y+q.ny*lt, chan:{ci:L.from.ci, s:ss, lat:lt}};
+    }
+    const dx=L.to.x-L.from.x, dy=L.to.y-L.from.y, len=Math.max(1,Math.hypot(dx,dy));
+    const nx=-dy/len, ny=dx/len, b=L.bend*4*ff*(1-ff);
+    return {x:L.from.x+dx*ff+nx*b, y:L.from.y+dy*ff+ny*b};
+  };
+  const pos=at(f);
+  // Riding at anchor still swings a little on the current.
+  if(!under){const ph=strHash(g.uid)%628/100;pos.x+=Math.sin(nowMs/2600+ph)*3;pos.y+=Math.cos(nowMs/3100+ph)*2;}
+  if(under){
+    const u2=Math.min(1,(nowMs+120-tGo)/Math.max(1,L.t1-tGo)), f2=u2*u2*(3-2*u2), ahead=at(Math.max(f+0.002,f2));
+    pos.h=Math.atan2(ahead.y-pos.y, ahead.x-pos.x)+Math.PI/2;
+  }
+  pos.anchored=!under;
+  return pos;
 }
 // ----- Bot fishing: each bot lands 1-3 of the target species over the match -----
 // Every catch is a fresh random size across the FULL species range, using the
@@ -10717,7 +10903,8 @@ function ghostByUid(uid){for(const g of tourn.ghosts)if(g.uid===uid)return g;ret
 // How far in the past we render remote players, for smooth entity interpolation.
 // Kept just above 1.5x the publish interval: close to real time, but there is
 // almost always a newer sample to glide toward (no hold-and-snap).
-const GHOST_INTERP_MS=380;
+// Realtime Database publishes every 80ms, so the delay can be much shorter.
+function ghostInterpMs(){return (typeof mpUseRtdb==='function'&&mpUseRtdb())?220:380;}
 // Append a timestamped position sample to a ghost's interpolation buffer.
 function pushGhostSample(g, x, y, h, t){
   if(!g.buf)g.buf=[];
@@ -10761,7 +10948,8 @@ function updateGhosts(){
       // packets arrive unevenly, so we render them a fixed delay in the PAST and
       // glide smoothly between the two buffered samples that bracket that time.
       // No extrapolation -> no overshoot/snap-back when they change direction.
-      const target=sampleGhostBuffer(g, Date.now()-GHOST_INTERP_MS);
+      const target=sampleGhostBuffer(g, Date.now()-ghostInterpMs());
+      const _px=g.wx,_py=g.wy;
       if(target){
         // critically-damped follow removes any residual micro-jitter
         // (eases clamped to <=1 so a slow frame can't overshoot and oscillate)
@@ -10775,6 +10963,7 @@ function updateGhosts(){
         // a bend and clip the bank. Their real track is valid, so this is a
         // pixel-scale nudge, never a teleport.
         if(shoreScene()&&(typeof g.zone!=='number'||g.zone===S.zone))keepOffWater(g);
+        ghostTrackVel(g,_px,_py);
       }
       continue;
     }
@@ -10813,34 +11002,10 @@ function updateGhosts(){
         g._abilityReadyAt=0;   // reset so it can fire soon after a player approaches
       }
     }
-    // Deterministic destination: leaders roam their seeded path, the pack crowds
-    // the nearest leader. Identical on every screen. Plus a LOCAL pull toward the
-    // human when they're in the top 3 (so you feel hunted when you're winning).
-    const tSec=now/1000;
-    let tp=botTargetPos(g, tSec);
-    if(pTop3&&pVisible){tp={x:tp.x+(boat.wx-tp.x)*0.40,y:tp.y+(boat.wy-tp.y)*0.40};}
-    // ---- fresh water: travel the channel, don't try to cross it ----
-    // Projected AFTER the hunt-the-leader pull, so this one line covers orbits,
-    // roamers and chasing alike: every destination a bot can be given ends up
-    // on the waterway. Without it a bot aims through the bank, gets shoved back
-    // by keepOffWater every frame, and grinds along the shoreline going nowhere.
-    let chanMove=null;
-    if(shoreScene()){
-      if(g._latPh===undefined)g._latPh=strHash(g.uid)%628/100;
-      if(tp.chan){
-        chanMove=tp.chan;
-        // Hunting the leader stays ON the river: pull toward where the player is
-        // along the channel rather than straight at them across a bend.
-        if(pTop3&&pVisible){
-          const ch=channelsFor(S.zone)[chanMove.ci];
-          chanMove={ci:chanMove.ci, lat:chanMove.lat,
-                    s:chanMove.s+(nearestSOn(ch, boat.wx, boat.wy)-chanMove.s)*0.40};
-        }
-      }else{
-        const snapped=snapToChannel(S.zone, tp.x, tp.y, Math.sin(tSec*0.32+g._latPh)*20);
-        if(snapped)tp=snapped;
-      }
-    }
+    // Each bot follows its own trip plan (see botPlanPos). Nobody chases you.
+    const tp=botPlanPos(g, now);
+    g._anchored=tp.anchored;
+    let chanMove=tp.chan||null;
     const px=g.wx, py=g.wy;
     if(g._knockVX||g._knockVY){
       // knockback impulse from a punch, then it decays and the bot rejoins its path
@@ -10855,16 +11020,16 @@ function updateGhosts(){
       // length instead means the bot's path IS the channel, bends and all.
       const ch=channelsFor(S.zone)[chanMove.ci];
       if(g._cci!==chanMove.ci){g._cci=chanMove.ci;g._cs=nearestSOn(ch, g.wx, g.wy);}
-      const ease=Math.min(1,0.14*frameScale);
+      const ease=Math.min(1,0.3*frameScale);
       g._cs+=(chanMove.s-g._cs)*ease;
       const q=channelPointAt(ch, g._cs);
       const room=Math.max(0, q.hw-CHAN_EDGE_KEEP);
       const lat=Math.max(-room, Math.min(room, chanMove.lat));
       g.wx=q.x+q.nx*lat;g.wy=q.y+q.ny*lat;
     }else{
-      // gentle critically-damped follow; the target already moves smoothly so a
-      // soft lerp keeps motion fluid with no twitch or teleporting
-      const ease=Math.min(1,0.14*frameScale);
+      // The plan already eases in and out; this only smooths a return after a
+      // knockback or confusion so the bot rejoins its course instead of snapping.
+      const ease=Math.min(1,0.3*frameScale);
       g.wx+=(tp.x-g.wx)*ease;g.wy+=(tp.y-g.wy)*ease;
     }
     clampGhost(g);
@@ -10877,9 +11042,10 @@ function updateGhosts(){
     // is not.
     if(shoreScene())keepOffWater(g);
 
-    // face the direction of travel
-    const dxh=g.wx-px, dyh=g.wy-py;
-    if(dxh*dxh+dyh*dyh>0.2){let ha=Math.atan2(dyh, dxh)-g.heading;while(ha>Math.PI)ha-=6.28;while(ha<-Math.PI)ha+=6.28;g.heading+=ha*Math.min(1,0.3*frameScale);}
+    // Face the way the plan is heading (same convention as boat.heading: bow up
+    // is 0), turning like a hull rather than snapping. At anchor it holds.
+    ghostTrackVel(g, px, py);
+    if(typeof tp.h==='number'){let ha=tp.h-g.heading;while(ha>Math.PI)ha-=6.28;while(ha<-Math.PI)ha+=6.28;g.heading+=ha*Math.min(1,0.18*frameScale);}
   }
 }
 
@@ -10962,6 +11128,7 @@ function applyRemotePos(p){
        wx:p.wx, wy:p.wy, heading:p.heading||0,boat:p.boat||'kayak',
        cosmetic:p.cos||{},set:p.set||null, rod:p.rod||'rod0',reel:p.reel||'reel0',gender:p.gen||'male',skinTone:p.skin||'medlight',
        bestW:(typeof p.best==='number'?p.best:0),bestName:p.bestNm||'',species:(typeof p.sp==='number'?p.sp:0),
+       pets:Array.isArray(p.pets)?p.pets:[],
        tx:p.wx, ty:p.wy, th:p.heading||0,buf:[],_lastSyncMs:nowMs,_lastSampleT:sampleT,_tOff:_tOff0,hasReal:true};
     pushGhostSample(g, p.wx, p.wy, p.heading||0,sampleT);
     tourn.ghosts.push(g);
@@ -10978,6 +11145,7 @@ function applyRemotePos(p){
     if(p.boat)g.boat=p.boat;if(p.name)g.name=p.name;
     if(p.cos)g.cosmetic=p.cos;g.set=p.set||null;
     if(p.rod)g.rod=p.rod;if(p.reel)g.reel=p.reel;if(p.gen)g.gender=p.gen;if(p.skin)g.skinTone=p.skin;
+    if(Array.isArray(p.pets))g.pets=p.pets;
   }
   // V0.9.9.6: what they just reeled in. Freshness is judged on the SENDER's
   // own clock (catch time vs. publish time), so joining late or a skewed
@@ -10987,6 +11155,8 @@ function applyRemotePos(p){
     g._lastCatchN=p.c.n;
     if(fresh)ghostCaughtFish(g, p.c);
   }
+  // fishing (anchored) or under way: decides the pose and whether the hull turns
+  if(typeof p.anc==='boolean')g._anchored=p.anc;
   // show their vanish state
   if(p.inv)g._invisibleUntil=nowMs+2000; else g._invisibleUntil=0;
   // apply any ability event aimed at me
@@ -11041,7 +11211,7 @@ function publishMyPosition(force){
   const tick=MP_POS_TICK_MS();
   if(!force&&!pending&&!((moved>2&&since>=tick)||since>=1000))return;
   publishMyPosition._lx=boat.wx;publishMyPosition._ly=boat.wy;publishMyPosition._lt=now;
-  const live={wx:Math.round(boat.wx),wy:Math.round(boat.wy),heading:+boat.heading.toFixed(2),zone:S.zone,
+  const live={wx:Math.round(boat.wx),wy:Math.round(boat.wy),heading:+boat.heading.toFixed(2),zone:S.zone,anc:!!boat.anchored,
     inv:invisibleUntil>Date.now(),act:tourn._pendingAct||null, smoke:tourn._pendingSmoke||null, t:Date.now()};
   if(mpUseRtdb()){
     // Movement ticks send only what moves; the full record (gear, outfit, score,
@@ -11064,6 +11234,7 @@ function mpFullRecord(){
     wx:Math.round(boat.wx),wy:Math.round(boat.wy),heading:+boat.heading.toFixed(2),boat:gearGet('boat')||S.boat, name:fbUsername, zone:S.zone,
     cos:{hat:S.cosmetic.hat, shirt:S.cosmetic.shirt, shades:S.cosmetic.shades, crown:CROWNS_ON?(S.cosmetic.crown||'none'):'none'},set:equippedSetId()||null,
     rod:gearGet('rod')||S.rod, reel:gearGet('reel')||S.reel, gen:S.gender||'male',skin:S.skinTone||'medlight',
+    pets:(typeof equippedPets==='function'?equippedPets().slice(0,5):[]),
     c:tourn._lastCatch||null,
     best:(activeTournament?(activeTournament.biggestWeight||0):0),bestNm:(activeTournament?(activeTournament.biggestName||''):''),
     sp:(activeTournament&&(isBounty()||activeTournament.limited))?(activeTournament.speciesCount||0):0};
@@ -11409,7 +11580,8 @@ function _botGear(list, tier, r){
 function drawGhostFull(g, dark){
   const sx=Math.round(g.wx-camera.x), sy=Math.round(g.wy-camera.y);
   const sv={boat:S.boat, cos:S.cosmetic, gen:S.gender, skin:S.skinTone, rod:S.rod, reel:S.reel, braid:S.braid,
-            anchored:boat.anchored, ox:ORIGIN.x, oy:ORIGIN.y, ltx:lineRig.tipX, lty:lineRig.tipY};
+            anchored:boat.anchored, heading:boat.heading, vx:boat.vx, vy:boat.vy,
+            ox:ORIGIN.x, oy:ORIGIN.y, ltx:lineRig.tipX, lty:lineRig.tipY};
   // try/FINALLY, not try/catch around the draw alone. This function borrows the
   // real player's gear globals to render somebody else; if anything in here
   // throws while they are swapped, the player is left wearing the ghost's rod
@@ -11425,17 +11597,36 @@ function drawGhostFull(g, dark){
     // the local player's own rig: a whole fleet of identical boats. Swap the
     // region bag too. Restored in the finally below.
     if(_ghostBag)_ghostBag(g);
-    boat.anchored=true;            // anchored pose so the rod & reel are shown
+    // Their own pose: anchored (rod and reel out) while fishing, otherwise the
+    // hull turned to THEIR heading with a wake at their speed. This used to force
+    // the anchored pose, which never rotates, so every rival pointed the same way.
+    boat.anchored=ghostAnchored(g);
+    boat.heading=g.heading||0;
+    boat.vx=g._vx||0;boat.vy=g._vy||0;
     // anchored boats render at ORIGIN.y-32, a walker at ORIGIN.y-18: offset by
     // the same amount so the figure sits exactly where they really are.
     ORIGIN.x=sx; ORIGIN.y=sy+((typeof onFoot==='function'&&onFoot())?18:32);
     drawBoat(dark);
+    if(g.pets&&g.pets.length)drawPets(g.pets);
   }catch(e){}
   finally{
     S.boat=sv.boat;S.cosmetic=sv.cos;S.gender=sv.gen;S.skinTone=sv.skin;S.rod=sv.rod;S.reel=sv.reel;S.braid=sv.braid;
-    boat.anchored=sv.anchored;ORIGIN.x=sv.ox;ORIGIN.y=sv.oy;lineRig.tipX=sv.ltx;lineRig.tipY=sv.lty;
+    boat.anchored=sv.anchored;boat.heading=sv.heading;boat.vx=sv.vx;boat.vy=sv.vy;ORIGIN.x=sv.ox;ORIGIN.y=sv.oy;lineRig.tipX=sv.ltx;lineRig.tipY=sv.lty;
     if(_ghostBagRestore)_ghostBagRestore();
   }
+}
+// Real players say whether they're anchored; a bot is anchored while its trip
+// plan has it fishing; anything else falls back to "is it moving".
+function ghostAnchored(g){
+  if(typeof g._anchored==='boolean')return g._anchored;
+  return Math.hypot(g._vx||0,g._vy||0)<0.25;
+}
+// Smoothed per-frame velocity from how far the ghost moved this frame, for the
+// wake and the moving-pet pose.
+function ghostTrackVel(g, px, py){
+  const fs=Math.max(0.25,frameScale||1);
+  const vx=(g.wx-px)/fs, vy=(g.wy-py)/fs;
+  g._vx=(g._vx||0)*0.7+vx*0.3;g._vy=(g._vy||0)*0.7+vy*0.3;
 }
 // Point the freshwater gear bag at a ghost's own rig for the length of one draw.
 // Returns null in saltwater, where gearGet reads S.rod/S.reel/S.boat directly and
@@ -12052,8 +12243,35 @@ function tournStandings(){
 function speciesMode(){return isBounty()||!!(activeTournament&&activeTournament.limited);}
 // Names of who currently sits 1st/2nd/3rd (used to mark bot targets).
 function topThreeUids(){const b=speciesMode();return (b?bountyStandings():tournStandings()).slice(0,3).filter(function(e){return b?(e.count>0):(e.weight>0);}).map(function(e){return e.uid;});}
+// The match HUD (banner, standings, Map, Leave) used fixed offsets that assumed
+// a short top bar; on a notched iPhone the bar is taller and they landed on it.
+// Lay them out from the bar's real bottom edge, and keep the standings clear of
+// the right-hand buttons on a narrow screen.
+function layoutMatchHud(){
+  const bar=document.querySelector('.top-bar'), ban=document.getElementById('tourn-banner');
+  if(!bar||!ban)return;
+  const host=ban.offsetParent||document.body;
+  const base=Math.round(bar.getBoundingClientRect().bottom-host.getBoundingClientRect().top)+6;
+  const ts=document.getElementById('tourn-standings'), mb=document.getElementById('map-btn'), cx=document.getElementById('coop-exit');
+  ban.style.top=base+'px';
+  const banOn=getComputedStyle(ban).display!=='none';
+  const stTop=base+(banOn?ban.offsetHeight+5:0);
+  if(ts){ts.style.top=stTop+'px';ts.style.left='';ts.style.transform='';}
+  let y=base;
+  [mb,cx].forEach(function(b){if(b&&b.style.display!=='none'){b.style.top=y+'px';y+=b.offsetHeight+8;}});
+  // Narrow screen: if the centred standings would run under the buttons, park
+  // them on the left edge instead.
+  if(ts&&getComputedStyle(ts).display!=='none'){
+    const r=ts.getBoundingClientRect(), hr=host.getBoundingClientRect();
+    const hit=[mb,cx].some(function(b){if(!b||b.style.display==='none')return false;const q=b.getBoundingClientRect();return r.right>q.left-6&&r.left<q.right&&r.bottom>q.top&&r.top<q.bottom;});
+    if(hit){ts.style.left=(10+Math.max(0,bar.getBoundingClientRect().left-hr.left))+'px';ts.style.transform='none';}
+  }
+}
+window.addEventListener('resize',function(){try{layoutMatchHud();}catch(e){}});
+window.addEventListener('orientationchange',function(){setTimeout(function(){try{layoutMatchHud();}catch(e){}},250);});
 function updateTournStandings(){
   const el=document.getElementById('tourn-standings');if(!el)return;
+  setTimeout(function(){try{layoutMatchHud();}catch(e){}},0);
   if(activeTournament&&activeTournament.def&&activeTournament.def.coop){el.style.display='none';return;}
   const bounty=speciesMode();
   const e=bounty?bountyStandings():tournStandings();
@@ -12145,9 +12363,744 @@ function openWorldSwap(){
   const go=document.getElementById('ws-go');
   go.textContent='Head to the '+WORLDS[to].name;
   go.disabled=!!why;
+  const hb=document.getElementById('ws-home');if(hb){const hw=homeBlock();hb.disabled=!!hw;hb.title=hw||'';}
   document.getElementById('ws-bg').classList.add('show');
   AUDIO.sfx('open');
 }
+
+// ═══════════════════ HOME (V0.9.9.9) ═══════════════════
+// A third world: the player's own home base. One room, drawn on its own canvas
+// over the game, that the player furnishes from a home shop (home type, paint,
+// wallpaper, decorations, furniture). Every owned companion lives here; the
+// equipped one follows the player around. One caught fish can hang on the wall
+// as a trophy. Friends can visit by invite and walk around together.
+// Saved in S.home; a compact copy goes on the public users/{uid} profile so a
+// visiting friend can load the room, and live positions share the Realtime
+// Database `pos` tree under pos/home_<hostUid>/<uid>.
+const HOME_TYPES=[
+  {id:'shack', name:'Fishing Shack', cost:0, w:620, fd:300, wall:150, floor:'weathered', view:'sea', windows:1,
+   desc:'A snug one-room shack on stilts. Everybody starts here.'},
+  {id:'bungalow', name:'Beach Bungalow', cost:6000, w:720, fd:320, wall:160, floor:'bamboo', view:'sea', windows:2,
+   desc:'Bright and breezy, with two windows on the surf.'},
+  {id:'cabin', name:'Lake Cabin', cost:12000, w:780, fd:340, wall:165, floor:'dark', view:'lake', windows:2,
+   desc:'Dark plank floors and a view across the lake.'},
+  {id:'lighthouse', name:'Lighthouse Room', cost:30000, w:720, fd:340, wall:172, floor:'checker', view:'night', windows:2, round:true,
+   desc:'Porthole windows and a checkered floor at the top of the light.'},
+  {id:'lodge', name:"Captain's Lodge", cost:60000, w:940, fd:390, wall:182, floor:'rich', view:'mountain', windows:3,
+   desc:'The big one: a long room with three tall windows.'}
+];
+const HOME_PAINTS=[
+  {id:'p_white', name:'Driftwood White', color:'#efe6d4', cost:0},
+  {id:'p_sand', name:'Sandbar', color:'#e3c99a', cost:500},
+  {id:'p_seaglass', name:'Sea Glass', color:'#a9d8c9', cost:800},
+  {id:'p_sky', name:'Clear Sky', color:'#a7cbe8', cost:800},
+  {id:'p_coral', name:'Coral', color:'#ef9a86', cost:1000},
+  {id:'p_butter', name:'Buttercup', color:'#f2d873', cost:1000},
+  {id:'p_moss', name:'Moss', color:'#8fae78', cost:1200},
+  {id:'p_lagoon', name:'Lagoon', color:'#3f9fa3', cost:1400},
+  {id:'p_sunset', name:'Sunset Orange', color:'#e9874a', cost:1400},
+  {id:'p_storm', name:'Storm Grey', color:'#7d8a96', cost:1500},
+  {id:'p_navy', name:'Deep Navy', color:'#2c4766', cost:1800},
+  {id:'p_plum', name:'Plum', color:'#7a4f7c', cost:1800}
+];
+// Wallpapers paint over the wall colour. `bg` is their own base so the pattern
+// reads the same whatever paint is underneath.
+const HOME_WALLPAPERS=[
+  {id:'w_shiplap', name:'Shiplap', cost:1500, bg:'#ece3d0', draw:function(c,x,y,w,h){c.strokeStyle='rgba(120,95,60,.28)';c.lineWidth=1.5;for(let yy=y+18;yy<y+h;yy+=18){c.beginPath();c.moveTo(x,yy);c.lineTo(x+w,yy);c.stroke();}}},
+  {id:'w_stripes', name:'Nautical Stripes', cost:2000, bg:'#f4efe4', draw:function(c,x,y,w,h){c.fillStyle='rgba(44,71,102,.75)';for(let xx=x;xx<x+w;xx+=36)c.fillRect(xx,y,14,h);}},
+  {id:'w_waves', name:'Rolling Waves', cost:2500, bg:'#cfe6ee', draw:function(c,x,y,w,h){c.strokeStyle='rgba(40,120,160,.45)';c.lineWidth=2.2;for(let yy=y+16;yy<y+h;yy+=22){c.beginPath();for(let xx=x;xx<=x+w;xx+=4){const py=yy+Math.sin((xx-x)/14+(yy/22))*4;if(xx===x)c.moveTo(xx,py);else c.lineTo(xx,py);}c.stroke();}}},
+  {id:'w_fish', name:'Fish Print', cost:3000, bg:'#f3ead2', draw:function(c,x,y,w,h){let r=0;for(let yy=y+20;yy<y+h;yy+=34,r++){for(let xx=x+((r%2)?34:12);xx<x+w;xx+=48){c.fillStyle=(r%2)?'rgba(224,122,60,.55)':'rgba(58,143,180,.55)';c.beginPath();c.ellipse(xx,yy,9,5,0,0,6.28);c.fill();c.beginPath();c.moveTo(xx-8,yy);c.lineTo(xx-15,yy-5);c.lineTo(xx-15,yy+5);c.closePath();c.fill();}}}},
+  {id:'w_bamboo', name:'Bamboo', cost:2500, bg:'#d9d0a2', draw:function(c,x,y,w,h){for(let xx=x+6;xx<x+w;xx+=20){c.fillStyle='rgba(120,140,60,.45)';c.fillRect(xx,y,9,h);c.fillStyle='rgba(80,95,40,.45)';for(let yy=y+((xx/20)%3)*14;yy<y+h;yy+=46)c.fillRect(xx-1,yy,11,3);}}},
+  {id:'w_plaid', name:'Camp Plaid', cost:3000, bg:'#b8433a', draw:function(c,x,y,w,h){c.fillStyle='rgba(30,20,20,.30)';for(let xx=x;xx<x+w;xx+=40)c.fillRect(xx,y,14,h);for(let yy=y;yy<y+h;yy+=40)c.fillRect(x,yy,w,14);c.fillStyle='rgba(255,220,160,.18)';for(let xx=x+26;xx<x+w;xx+=40)c.fillRect(xx,y,3,h);}},
+  {id:'w_stars', name:'Starry Night', cost:4000, bg:'#1d2a4a', draw:function(c,x,y,w,h){c.fillStyle='rgba(255,240,190,.85)';for(let i=0;i<Math.floor(w*h/900);i++){const sx=x+((i*97)%w), sy=y+((i*53+((i*i)%17)*7)%h);c.beginPath();c.arc(sx,sy,(i%5===0)?1.8:1,0,6.28);c.fill();}}},
+  {id:'w_logs', name:'Log Panels', cost:3500, bg:'#9a6a3c', draw:function(c,x,y,w,h){for(let yy=y;yy<y+h;yy+=20){c.fillStyle='rgba(60,35,15,.35)';c.fillRect(x,yy+16,w,4);c.fillStyle='rgba(255,220,170,.12)';c.fillRect(x,yy+2,w,4);}}}
+];
+// Colour choices for anything marked `tint` (Recolor button in decorate mode).
+const HOME_TINTS=['#c0533a','#3a7fb8','#5b8f4a','#d9a33a','#8a5aa8','#3d4a5a','#e9e2d2','#c86a94'];
+function _hT(o){return HOME_TINTS[(o&&o.c)||0]||HOME_TINTS[0];}
+function _hRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}
+function _hShade(hex,k){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;r=Math.max(0,Math.min(255,Math.round(r*k)));g=Math.max(0,Math.min(255,Math.round(g*k)));b=Math.max(0,Math.min(255,Math.round(b*k)));return 'rgb('+r+','+g+','+b+')';}
+// Every item draws with its origin at its anchor: the BASE centre for floor
+// items, the CENTRE for wall items. w/h are its size in room units.
+const HOME_ITEMS=[
+  // ---- Furniture ----
+  {id:'armchair', name:'Armchair', cat:'furn', on:'floor', w:70, h:66, cost:900, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=_hShade(t,.75);_hRR(c,-w/2,-h,w,h*0.62,12);c.fill();c.fillStyle=t;_hRR(c,-w/2+8,-h*0.55,w-16,h*0.4,8);c.fill();c.fillStyle=_hShade(t,.85);_hRR(c,-w/2,-h*0.62,14,h*0.55,6);c.fill();_hRR(c,w/2-14,-h*0.62,14,h*0.55,6);c.fill();c.fillStyle='#5a3a1e';c.fillRect(-w/2+6,-8,6,8);c.fillRect(w/2-12,-8,6,8);}},
+  {id:'sofa', name:'Sofa', cat:'furn', on:'floor', w:150, h:70, cost:2200, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=_hShade(t,.72);_hRR(c,-w/2,-h,w,h*0.6,14);c.fill();c.fillStyle=t;_hRR(c,-w/2+12,-h*0.55,w/2-14,h*0.4,8);c.fill();_hRR(c,2,-h*0.55,w/2-14,h*0.4,8);c.fill();c.fillStyle=_hShade(t,.85);_hRR(c,-w/2,-h*0.65,16,h*0.6,7);c.fill();_hRR(c,w/2-16,-h*0.65,16,h*0.6,7);c.fill();c.fillStyle='#5a3a1e';c.fillRect(-w/2+8,-8,7,8);c.fillRect(w/2-15,-8,7,8);}},
+  {id:'bed', name:'Bed', cat:'furn', on:'floor', w:120, h:84, cost:2500, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle='#7a4f2a';_hRR(c,-w/2,-h,w,26,6);c.fill();c.fillStyle='#8d5c31';c.fillRect(-w/2,-h+22,w,h-30);c.fillStyle='#f4efe4';_hRR(c,-w/2+6,-h+26,w-12,h-40,6);c.fill();c.fillStyle='#fff';_hRR(c,-w/2+14,-h+30,w/2-20,16,6);c.fill();_hRR(c,6,-h+30,w/2-20,16,6);c.fill();c.fillStyle=t;_hRR(c,-w/2+6,-h+50,w-12,h-56,6);c.fill();c.fillStyle=_hShade(t,.8);c.fillRect(-w/2+6,-h+50,w-12,5);c.fillStyle='#5a3a1e';c.fillRect(-w/2+2,-8,7,8);c.fillRect(w/2-9,-8,7,8);}},
+  {id:'coffeetable', name:'Coffee Table', cat:'furn', on:'floor', w:90, h:34, cost:700, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+8,-h+10,8,h-10);c.fillRect(w/2-16,-h+10,8,h-10);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h,w,14,5);c.fill();c.fillStyle='rgba(255,255,255,.15)';c.fillRect(-w/2+6,-h+2,w-12,3);}},
+  {id:'diningtable', name:'Dining Table', cat:'furn', on:'floor', w:120, h:58, cost:1600, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+10,-h+14,9,h-14);c.fillRect(w/2-19,-h+14,9,h-14);c.fillStyle='#a4723f';_hRR(c,-w/2,-h,w,18,5);c.fill();c.fillStyle='#e9e2d2';c.beginPath();c.ellipse(-20,-h+6,9,4,0,0,6.28);c.ellipse(22,-h+6,9,4,0,0,6.28);c.fill();}},
+  {id:'chair', name:'Wooden Chair', cat:'furn', on:'floor', w:40, h:62, cost:300, draw:function(c,w,h){c.fillStyle='#7a4f2a';c.fillRect(-w/2+3,-h,6,h);c.fillRect(w/2-9,-h,6,h);c.fillRect(-w/2+3,-h,w-6,6);c.fillRect(-w/2+3,-h+14,w-6,5);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h*0.48,w,9,3);c.fill();}},
+  {id:'stool', name:'Bar Stool', cat:'furn', on:'floor', w:32, h:44, cost:250, tint:true, draw:function(c,w,h,o){c.strokeStyle='#5a3a1e';c.lineWidth=4;c.beginPath();c.moveTo(-10,0);c.lineTo(-5,-h+8);c.moveTo(10,0);c.lineTo(5,-h+8);c.stroke();c.fillStyle=_hT(o);c.beginPath();c.ellipse(0,-h+6,w/2,7,0,0,6.28);c.fill();}},
+  {id:'bookshelf', name:'Bookshelf', cat:'furn', on:'floor', w:80, h:120, cost:1500, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2,-h,w,h);c.fillStyle='#4a2e16';for(let i=0;i<3;i++)c.fillRect(-w/2+5,-h+8+i*37,w-10,30);const cols=['#c0533a','#3a7fb8','#d9a33a','#5b8f4a','#8a5aa8','#e9e2d2'];for(let i=0;i<3;i++){let x=-w/2+7;let k=i*2;while(x<w/2-12){const bw=6+((k*7)%5);c.fillStyle=cols[k%cols.length];c.fillRect(x,-h+12+i*37,bw,26-((k*3)%6));x+=bw+1;k++;}}}},
+  {id:'workbench', name:'Tackle Bench', cat:'furn', on:'floor', w:110, h:72, cost:1800, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+6,-h+20,8,h-20);c.fillRect(w/2-14,-h+20,8,h-20);c.fillStyle='#8d5c31';c.fillRect(-w/2,-h+16,w,12);c.fillStyle='#3d4a5a';_hRR(c,-w/2+10,-h,40,16,3);c.fill();c.fillStyle='#d9a33a';c.fillRect(-w/2+14,-h+5,32,3);c.strokeStyle='#ccc';c.lineWidth=1.5;c.beginPath();c.moveTo(10,-h+16);c.lineTo(44,-h-30);c.stroke();c.fillStyle='#c0533a';c.beginPath();c.arc(20,-h+9,4,0,6.28);c.fill();}},
+  {id:'stove', name:'Wood Stove', cat:'furn', on:'floor', w:70, h:96, cost:2400, draw:function(c,w,h){const t=performance.now()/1000;c.fillStyle='#2a2d33';c.fillRect(-6,-h,12,h-50);c.fillStyle='#33373e';_hRR(c,-w/2,-56,w,52,8);c.fill();c.fillStyle='#1c1e22';c.fillRect(-w/2+4,-6,8,6);c.fillRect(w/2-12,-6,8,6);const f=0.6+0.4*Math.sin(t*7);c.fillStyle='rgba(255,'+Math.round(120+60*f)+',40,.95)';_hRR(c,-18,-44,36,26,5);c.fill();c.fillStyle='rgba(255,230,120,'+(0.5*f)+')';c.beginPath();c.ellipse(0,-34,10,8,0,0,6.28);c.fill();}},
+  {id:'hammock', name:'Hammock', cat:'furn', on:'floor', w:150, h:80, cost:2000, tint:true, draw:function(c,w,h,o){c.strokeStyle='#7a4f2a';c.lineWidth=6;c.beginPath();c.moveTo(-w/2,0);c.lineTo(-w/2,-h);c.moveTo(w/2,0);c.lineTo(w/2,-h);c.stroke();c.strokeStyle=_hT(o);c.lineWidth=12;c.beginPath();c.moveTo(-w/2+4,-h+8);c.quadraticCurveTo(0,-h*0.15,w/2-4,-h+8);c.stroke();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-w/2+6,-h+4);c.quadraticCurveTo(0,-h*0.2,w/2-6,-h+4);c.stroke();}},
+  {id:'desk', name:'Writing Desk', cat:'furn', on:'floor', w:96, h:66, cost:1300, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+4,-h+14,30,h-14);c.fillRect(w/2-10,-h+14,6,h-14);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h,w,15,4);c.fill();c.fillStyle='#d9a33a';c.fillRect(-w/2+14,-h+24,10,3);c.fillRect(-w/2+14,-h+40,10,3);c.fillStyle='#f4efe4';c.fillRect(8,-h-4,24,4);}},
+  {id:'tv', name:'Fishing Channel TV', cat:'furn', on:'floor', w:96, h:86, cost:3200, draw:function(c,w,h){const t=performance.now()/1000;c.fillStyle='#6e4626';c.fillRect(-w/2,-30,w,30);c.fillStyle='#22252b';_hRR(c,-w/2+6,-h,w-12,54,5);c.fill();const g=c.createLinearGradient(0,-h+5,0,-h+48);g.addColorStop(0,'#5fb3dc');g.addColorStop(1,'#1f6a94');c.fillStyle=g;c.fillRect(-w/2+11,-h+5,w-22,44);c.fillStyle='#f0f0f0';const fx=((t*30)%(w-40))-(w/2-30);c.beginPath();c.ellipse(fx,-h+30,8,4,0,0,6.28);c.fill();}},
+  // ---- Decorations ----
+  {id:'rug_round', name:'Round Rug', cat:'deco', on:'floor', w:130, h:60, cost:600, flat:true, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=t;c.beginPath();c.ellipse(0,-h/2,w/2,h/2,0,0,6.28);c.fill();c.strokeStyle=_hShade(t,1.25);c.lineWidth=4;c.beginPath();c.ellipse(0,-h/2,w/2-10,h/2-6,0,0,6.28);c.stroke();c.strokeStyle=_hShade(t,.7);c.lineWidth=2;c.beginPath();c.ellipse(0,-h/2,w/4,h/4,0,0,6.28);c.stroke();}},
+  {id:'rug_long', name:'Runner Rug', cat:'deco', on:'floor', w:180, h:56, cost:700, flat:true, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=t;_hRR(c,-w/2,-h,w,h,6);c.fill();c.strokeStyle=_hShade(t,1.3);c.lineWidth=3;_hRR(c,-w/2+8,-h+7,w-16,h-14,4);c.stroke();c.fillStyle=_hShade(t,.7);for(let x=-w/2+20;x<w/2-14;x+=22){c.beginPath();c.moveTo(x,-h/2);c.lineTo(x+7,-h/2-7);c.lineTo(x+14,-h/2);c.lineTo(x+7,-h/2+7);c.closePath();c.fill();}}},
+  {id:'mat', name:'Welcome Mat', cat:'deco', on:'floor', w:80, h:34, cost:200, flat:true, draw:function(c,w,h){c.fillStyle='#b98b4e';_hRR(c,-w/2,-h,w,h,4);c.fill();c.fillStyle='#6e4626';c.font='700 11px Fredoka, sans-serif';c.textAlign='center';c.fillText('AHOY',0,-h/2+4);}},
+  {id:'palm', name:'Potted Palm', cat:'deco', on:'floor', w:60, h:110, cost:700, draw:function(c,w,h){c.fillStyle='#b4603a';c.beginPath();c.moveTo(-18,-30);c.lineTo(18,-30);c.lineTo(13,0);c.lineTo(-13,0);c.closePath();c.fill();c.strokeStyle='#7a6a3a';c.lineWidth=4;c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(4,-70,0,-h+20);c.stroke();c.fillStyle='#4f8f4a';for(let i=0;i<6;i++){const a=-Math.PI/2+(i-2.5)*0.55;c.save();c.translate(0,-h+20);c.rotate(a+Math.PI/2);c.beginPath();c.ellipse(0,-22,7,24,0,0,6.28);c.fill();c.restore();}}},
+  {id:'fern', name:'Fern', cat:'deco', on:'floor', w:50, h:60, cost:400, draw:function(c,w,h){c.fillStyle='#3d4a5a';_hRR(c,-15,-24,30,24,4);c.fill();c.fillStyle='#5b9a52';for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*0.42;c.save();c.translate(0,-22);c.rotate(a+Math.PI/2);c.beginPath();c.ellipse(0,-16,5,18,0,0,6.28);c.fill();c.restore();}}},
+  {id:'lamp', name:'Floor Lamp', cat:'deco', on:'floor', w:46, h:120, cost:600, tint:true, draw:function(c,w,h,o){c.fillStyle='rgba(255,230,150,.16)';c.beginPath();c.ellipse(0,-h+30,44,36,0,0,6.28);c.fill();c.fillStyle='#3d3d3d';c.fillRect(-2,-h+30,4,h-30);c.beginPath();c.ellipse(0,-3,14,4,0,0,6.28);c.fill();c.fillStyle=_hT(o);c.beginPath();c.moveTo(-14,-h+34);c.lineTo(14,-h+34);c.lineTo(9,-h+8);c.lineTo(-9,-h+8);c.closePath();c.fill();}},
+  {id:'aquarium', name:'Aquarium', cat:'deco', on:'floor', w:100, h:84, cost:3500, draw:function(c,w,h){const t=performance.now()/1000;c.fillStyle='#4a2e16';c.fillRect(-w/2,-30,w,30);c.fillStyle='rgba(90,170,210,.85)';c.fillRect(-w/2+4,-h,w-8,54);c.fillStyle='#d8c48a';c.fillRect(-w/2+4,-h+46,w-8,8);c.fillStyle='#4f8f4a';c.fillRect(-w/2+14,-h+26,4,22);c.fillRect(w/2-22,-h+20,4,28);const fx=Math.sin(t*0.9)*(w/2-20);c.fillStyle='#ef8a3a';c.beginPath();c.ellipse(fx,-h+22,7,4,0,0,6.28);c.fill();c.fillStyle='#ffd24a';c.beginPath();c.ellipse(-fx*0.7,-h+36,6,3,0,0,6.28);c.fill();c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.strokeRect(-w/2+4,-h,w-8,54);}},
+  {id:'chest', name:'Treasure Chest', cat:'deco', on:'floor', w:64, h:48, cost:1200, draw:function(c,w,h){c.fillStyle='#7a4f2a';_hRR(c,-w/2,-h,w,h,8);c.fill();c.fillStyle='#5a3a1e';c.fillRect(-w/2,-h+18,w,4);c.fillStyle='#d9a33a';c.fillRect(-w/2+8,-h,6,h);c.fillRect(w/2-14,-h,6,h);c.fillRect(-6,-h+14,12,12);}},
+  {id:'barrel', name:'Bait Barrel', cat:'deco', on:'floor', w:48, h:62, cost:350, draw:function(c,w,h){c.fillStyle='#8d5c31';_hRR(c,-w/2,-h,w,h,10);c.fill();c.fillStyle='#4a4a4a';c.fillRect(-w/2,-h+10,w,4);c.fillRect(-w/2,-14,w,4);c.fillStyle='#6e4626';c.beginPath();c.ellipse(0,-h+2,w/2-2,6,0,0,6.28);c.fill();}},
+  {id:'buoy', name:'Old Buoy', cat:'deco', on:'floor', w:40, h:70, cost:450, draw:function(c,w,h){c.fillStyle='#d9533a';c.beginPath();c.moveTo(0,-h);c.lineTo(w/2,-12);c.lineTo(-w/2,-12);c.closePath();c.fill();c.fillStyle='#f4efe4';c.fillRect(-w/2+6,-h*0.55,w-12,8);c.fillStyle='#3d3d3d';c.fillRect(-w/2,-12,w,12);}},
+  {id:'trophy', name:'Trophy Plaque', cat:'deco', on:'wall', w:120, h:84, cost:0, unique:true, draw:function(c,w,h,o,home){_drawTrophyPlaque(c,w,h,home);}},
+  {id:'wheel', name:'Ship Wheel', cat:'deco', on:'wall', w:76, h:76, cost:1100, draw:function(c,w,h){c.strokeStyle='#7a4f2a';c.lineWidth=5;c.beginPath();c.arc(0,0,w*0.32,0,6.28);c.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*6,Math.sin(a)*6);c.lineTo(Math.cos(a)*w/2,Math.sin(a)*w/2);c.stroke();}c.fillStyle='#d9a33a';c.beginPath();c.arc(0,0,7,0,6.28);c.fill();}},
+  {id:'lifering', name:'Life Ring', cat:'deco', on:'wall', w:64, h:64, cost:500, draw:function(c,w,h){for(let i=0;i<4;i++){c.strokeStyle=(i%2)?'#f4efe4':'#d9533a';c.lineWidth=13;c.beginPath();c.arc(0,0,w*0.36,i*Math.PI/2,(i+1)*Math.PI/2);c.stroke();}c.strokeStyle='#c9b27a';c.lineWidth=2;c.beginPath();c.arc(0,0,w*0.47,0,6.28);c.stroke();}},
+  {id:'net', name:'Fishing Net', cat:'deco', on:'wall', w:130, h:80, cost:600, draw:function(c,w,h){c.strokeStyle='rgba(120,95,60,.75)';c.lineWidth=1.3;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(-w/2+i*w/8,-h/2);c.quadraticCurveTo(-w/2+i*w/8+6,0,-w/2+i*w/8,h/2);c.stroke();}for(let j=0;j<=5;j++){c.beginPath();c.moveTo(-w/2,-h/2+j*h/5);c.quadraticCurveTo(0,-h/2+j*h/5+8,w/2,-h/2+j*h/5);c.stroke();}c.fillStyle='#e9b44a';[[-30,-10],[22,14],[40,-22]].forEach(function(p){c.beginPath();c.arc(p[0],p[1],6,0,6.28);c.fill();});}},
+  {id:'anchor', name:'Anchor', cat:'deco', on:'wall', w:60, h:80, cost:700, draw:function(c,w,h){c.strokeStyle='#4a4f58';c.lineWidth=6;c.lineCap='round';c.beginPath();c.arc(0,-h/2+8,7,0,6.28);c.moveTo(0,-h/2+15);c.lineTo(0,h/2-8);c.moveTo(-16,-h/2+26);c.lineTo(16,-h/2+26);c.moveTo(-w/2+6,h/2-24);c.quadraticCurveTo(-w/2+8,h/2-4,0,h/2-6);c.quadraticCurveTo(w/2-8,h/2-4,w/2-6,h/2-24);c.stroke();c.lineCap='butt';}},
+  {id:'oars', name:'Crossed Oars', cat:'deco', on:'wall', w:120, h:80, cost:800, draw:function(c,w,h){[1,-1].forEach(function(s){c.save();c.rotate(s*0.55);c.fillStyle='#9a6a3c';c.fillRect(-w/2,-3,w-26,6);c.fillStyle='#c0533a';_hRR(c,w/2-30,-9,30,18,8);c.fill();c.restore();});}},
+  {id:'art_sunset', name:'Sunset Painting', cat:'deco', on:'wall', w:96, h:68, cost:1200, draw:function(c,w,h){c.fillStyle='#7a4f2a';c.fillRect(-w/2,-h/2,w,h);const g=c.createLinearGradient(0,-h/2+6,0,h/2-6);g.addColorStop(0,'#f2a65a');g.addColorStop(.55,'#f6d78a');g.addColorStop(.56,'#2f6f94');g.addColorStop(1,'#1d4a66');c.fillStyle=g;c.fillRect(-w/2+6,-h/2+6,w-12,h-12);c.fillStyle='#fff2c4';c.beginPath();c.arc(0,4,10,Math.PI,0);c.fill();}},
+  {id:'art_light', name:'Lighthouse Painting', cat:'deco', on:'wall', w:70, h:92, cost:1200, draw:function(c,w,h){c.fillStyle='#d9a33a';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#bcd8e8';c.fillRect(-w/2+6,-h/2+6,w-12,h-12);c.fillStyle='#3a7fb8';c.fillRect(-w/2+6,h/2-24,w-12,18);c.fillStyle='#f4efe4';c.beginPath();c.moveTo(-7,h/2-22);c.lineTo(7,h/2-22);c.lineTo(4,-h/2+22);c.lineTo(-4,-h/2+22);c.closePath();c.fill();c.fillStyle='#c0533a';c.fillRect(-6,-10,12,8);c.fillRect(-5,10,10,7);c.fillStyle='#ffe58a';c.fillRect(-5,-h/2+16,10,7);}},
+  {id:'art_fish', name:'Fish Sketch', cat:'deco', on:'wall', w:84, h:60, cost:900, draw:function(c,w,h){c.fillStyle='#3d4a5a';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#f4efe4';c.fillRect(-w/2+5,-h/2+5,w-10,h-10);c.strokeStyle='#3d4a5a';c.lineWidth=2;c.beginPath();c.ellipse(0,0,22,11,0,0,6.28);c.moveTo(20,0);c.lineTo(32,-9);c.lineTo(32,9);c.closePath();c.stroke();c.beginPath();c.arc(-12,-2,2,0,6.28);c.stroke();}},
+  {id:'clock', name:'Wall Clock', cat:'deco', on:'wall', w:50, h:50, cost:500, draw:function(c,w,h){const d=new Date();c.fillStyle='#7a4f2a';c.beginPath();c.arc(0,0,w/2,0,6.28);c.fill();c.fillStyle='#f4efe4';c.beginPath();c.arc(0,0,w/2-5,0,6.28);c.fill();c.strokeStyle='#3d3d3d';c.lineWidth=2.5;const ha=((d.getHours()%12)+d.getMinutes()/60)/12*6.28-Math.PI/2, ma=d.getMinutes()/60*6.28-Math.PI/2;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(ha)*9,Math.sin(ha)*9);c.moveTo(0,0);c.lineTo(Math.cos(ma)*15,Math.sin(ma)*15);c.stroke();}},
+  {id:'flags', name:'Pennant Flags', cat:'deco', on:'wall', w:160, h:40, cost:400, draw:function(c,w,h){c.strokeStyle='#7a6a4a';c.lineWidth=1.5;c.beginPath();c.moveTo(-w/2,-h/2);c.quadraticCurveTo(0,-h/2+16,w/2,-h/2);c.stroke();const cols=['#c0533a','#d9a33a','#3a7fb8','#5b8f4a','#8a5aa8'];for(let i=0;i<7;i++){const x=-w/2+12+i*(w-24)/6, y=-h/2+16*(1-Math.pow((x/(w/2)),2))*0.95;c.fillStyle=cols[i%cols.length];c.beginPath();c.moveTo(x-8,y);c.lineTo(x+8,y);c.lineTo(x,y+18);c.closePath();c.fill();}}},
+  {id:'shelf', name:'Wall Shelf', cat:'deco', on:'wall', w:100, h:46, cost:600, draw:function(c,w,h){c.fillStyle='#8d5c31';c.fillRect(-w/2,h/2-8,w,8);c.fillStyle='#6e4626';c.fillRect(-w/2+10,h/2,6,8);c.fillRect(w/2-16,h/2,6,8);c.fillStyle='#3a7fb8';_hRR(c,-w/2+10,h/2-30,14,22,3);c.fill();c.fillStyle='#d9a33a';c.beginPath();c.arc(4,h/2-16,8,0,6.28);c.fill();c.fillStyle='#e9e2d2';c.fillRect(w/2-34,h/2-24,18,16);}},
+  {id:'mountedrod', name:'Mounted Rod', cat:'deco', on:'wall', w:160, h:30, cost:900, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+20,-6,8,14);c.fillRect(w/2-28,-6,8,14);c.strokeStyle='#2a2a2a';c.lineWidth=3;c.beginPath();c.moveTo(-w/2,-2);c.lineTo(w/2,-2);c.stroke();c.fillStyle='#8a8f98';c.beginPath();c.arc(-w/2+40,4,7,0,6.28);c.fill();c.fillStyle='#c0533a';c.fillRect(-w/2,-5,18,6);}}
+];
+const HOME_ITEM_BY={};HOME_ITEMS.forEach(function(it){HOME_ITEM_BY[it.id]=it;});
+const HOME_MAX_ITEMS=80;
+
+let homeActive=false, homeEdit=false, homeHost=null; // homeHost: null = my home, else {uid,name}
+let homeView=null;      // the room being shown: S.home (mine) or a visited copy
+let homeSel=null, homeDrag=null, homeShopTab='type';
+let homeMe={x:0,y:0,tx:0,ty:0,walk:0}, homePets=[], homeVisitors={}, _homeRaf=0, _homeLast=0;
+let _homeSaveT=0, _homePresRef=null, _homePresRoom=null, _homePresOff=null, _homePubAt=0, _homePubX=-1, _homePubY=-1;
+
+function homeDefaults(){
+  if(!S.home||typeof S.home!=='object')S.home={};
+  const h=S.home;
+  if(!HOME_TYPES.some(function(t){return t.id===h.type;}))h.type='shack';
+  if(!HOME_PAINTS.some(function(p){return p.id===h.paint;}))h.paint='p_white';
+  if(h.wall&&!HOME_WALLPAPERS.some(function(w){return w.id===h.wall;}))h.wall=null;
+  if(!Array.isArray(h.items))h.items=[];
+  h.items=h.items.filter(function(i){return i&&HOME_ITEM_BY[i.id];}).slice(0,HOME_MAX_ITEMS);
+  if(!h.own||typeof h.own!=='object')h.own={};
+  ['type','paint','wall'].forEach(function(k){if(!Array.isArray(h.own[k]))h.own[k]=[];});
+  if(h.own.type.indexOf('shack')<0)h.own.type.push('shack');
+  if(h.own.paint.indexOf('p_white')<0)h.own.paint.push('p_white');
+  if(!h.own.items||typeof h.own.items!=='object')h.own.items={};
+  if(!h.own.items.trophy)h.own.items.trophy=1;        // everyone gets one plaque
+  // A new home comes with the plaque up and a welcome mat by the door.
+  if(!h._init){
+    h._init=1;
+    h.own.items.mat=(h.own.items.mat||0)+1;
+    h.items.push({u:_homeUid(),id:'trophy',x:0,y:0,f:0,c:0,_center:1});
+    h.items.push({u:_homeUid(),id:'mat',x:0,y:0,f:0,c:0,_door:1});
+  }
+  if(h.trophy&&!(h.trophy.id&&FISH.some(function(f){return f.id===h.trophy.id;})))h.trophy=null;
+  return h;
+}
+function _homeUid(){return 'i'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
+function homeTypeOf(h){return HOME_TYPES.find(function(t){return t.id===(h&&h.type);})||HOME_TYPES[0];}
+function homeBlock(){
+  if(activeTournament||tourn.active||tourn.coop)return 'You can’t head home during a match.';
+  if(typeof surfActive!=='undefined'&&surfActive)return 'Leave the surf first.';
+  if(typeof iceActive!=='undefined'&&iceActive)return 'Come off the ice first.';
+  if(bobber&&bobber.active)return 'Reel your line in first.';
+  if(typeof flyPhase!=='undefined'&&flyPhase!=='idle')return 'Finish the drift first.';
+  return '';
+}
+// Place starter items that were queued with a "_center"/"_door" hint once the
+// room size is known.
+function _homeSettle(h){
+  const T=homeTypeOf(h);
+  h.items.forEach(function(it){
+    if(it._center){it.x=T.w/2;it.y=T.wall*0.48;delete it._center;}
+    if(it._door){it.x=T.w/2;it.y=T.fd-8;delete it._door;}
+    const def=HOME_ITEM_BY[it.id];
+    if(def.on==='wall'){it.x=Math.max(def.w/2,Math.min(T.w-def.w/2,it.x));it.y=Math.max(def.h/2+6,Math.min(T.wall-def.h/2-10,it.y));}
+    else{it.x=Math.max(def.w/2,Math.min(T.w-def.w/2,it.x));it.y=Math.max(def.flat?def.h:30,Math.min(T.fd-4,it.y));}
+  });
+}
+
+// ---- Entering and leaving ----
+function goHome(){
+  const why=homeBlock();if(why){toast(why,'#b3402a');return;}
+  closeWorldSwap&&closeWorldSwap();
+  homeHost=null;homeView=homeDefaults();_homeSettle(homeView);
+  _openHomeScene();
+  toast('Welcome home!','#2aa890');
+}
+function visitHome(uid, name){
+  if(!fbDb){toast('Visiting needs you to be signed in.','#b58b53');return;}
+  const why=homeBlock();if(why){toast(why,'#b3402a');return;}
+  fbDb.collection('users').doc(uid).get().then(function(d){
+    const data=(d&&d.data())||{};
+    const h=homeFromPublic(data.home);
+    homeHost={uid:uid, name:data.username||name||'A friend'};
+    homeView=h;_homeSettle(homeView);
+    _openHomeScene();
+    toast('Visiting '+homeHost.name+'’s home.','#2aa890');
+  }).catch(function(){toast('Could not load that home.','#b3402a');});
+}
+function _openHomeScene(){
+  homeActive=true;homeEdit=false;homeSel=null;homeDrag=null;homeVisitors={};_homeCamX=null;
+  if(typeof closeMenu==='function')closeMenu();
+  closeMenuDropdown&&closeMenuDropdown();
+  const T=homeTypeOf(homeView);
+  homeMe={x:T.w/2, y:T.fd-30, tx:T.w/2, ty:T.fd-30, walk:0};
+  _homeBuildPets();
+  document.getElementById('home-scene').classList.add('show');
+  _homeHud();
+  _homeResize();
+  _homePresenceStart();
+  cancelAnimationFrame(_homeRaf);_homeLast=performance.now();_homeRaf=requestAnimationFrame(_homeLoop);
+}
+function leaveHome(){
+  if(!homeActive)return;
+  homeActive=false;homeEdit=false;homeSel=null;homeDrag=null;
+  cancelAnimationFrame(_homeRaf);
+  _homePresenceStop();
+  document.getElementById('home-scene').classList.remove('show');
+  document.getElementById('home-edit').classList.remove('show');
+  if(!homeHost)homePublishSoon(0);
+  homeHost=null;homeView=null;
+  if(typeof refreshMenu==='function')refreshMenu();
+}
+
+// ---- Pets: every owned companion lives at home; the equipped ones follow ----
+function _homeBuildPets(){
+  const T=homeTypeOf(homeView);
+  let ids, followIds;
+  if(homeHost){ids=(homeView.pets||[]);followIds=[];}
+  else{ids=(typeof ownedPets==='function'?ownedPets():[]).map(function(p){return p.id;});followIds=(typeof equippedPets==='function'?equippedPets():[]);}
+  homePets=ids.map(function(id, i){
+    const follow=followIds.indexOf(id)>=0;
+    const x=60+((i*137)%Math.max(60,T.w-120)), y=40+((i*71)%Math.max(40,T.fd-60));
+    return {id:id, follow:follow, fi:followIds.indexOf(id), x:x, y:y, tx:x, ty:y, wait:Math.random()*3, face:1};
+  });
+}
+
+// ---- Layout ----
+let _homeGeo={s:1,ox:0,oy:0}, _homeCamX=null;
+function _homeResize(){
+  const cv=document.getElementById('home-canvas');if(!cv)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  cv._dpr=dpr;
+}
+window.addEventListener('resize',function(){if(homeActive)_homeResize();});
+function _homeFit(){
+  const cv=document.getElementById('home-canvas'), T=homeTypeOf(homeView);
+  const hud=document.getElementById('home-hud'), ed=document.getElementById('home-edit');
+  const top=(hud?hud.getBoundingClientRect().bottom-cv.getBoundingClientRect().top:60)+10;
+  const bottom=(homeEdit&&ed?ed.offsetHeight:0)+14;
+  const W=cv.clientWidth, H=cv.clientHeight;
+  const rw=T.w+40, rh=T.wall+T.fd+30;
+  // On a tall phone screen the whole room would be a thin strip, so zoom in
+  // (up to 1.7x) and let the camera slide sideways after the player.
+  const sw=(W-16)/rw, sh=(H-top-bottom)/rh, s=Math.min(sh, sw*1.7);
+  let ox=(W-T.w*s)/2;
+  if(T.w*s>W-16){
+    if(!homeDrag){const fx=homeMe.x;_homeCamX=(_homeCamX==null)?fx:_homeCamX+(fx-_homeCamX)*0.12;}
+    ox=Math.max(W-8-T.w*s, Math.min(8, W/2-_homeCamX*s));
+  }else _homeCamX=null;
+  _homeGeo={s:s, ox:ox, oy:top+Math.max(0,((H-top-bottom)-rh*s)/2)+10*s};
+}
+function _homeToRoom(clientX, clientY){
+  const cv=document.getElementById('home-canvas'), r=cv.getBoundingClientRect(), g=_homeGeo;
+  return {x:(clientX-r.left-g.ox)/g.s, y:(clientY-r.top-g.oy)/g.s};
+}
+function _homeDepth(fy, T){return 0.8+0.2*Math.max(0,Math.min(1,fy/T.fd));}
+
+// ---- The room ----
+function _homeLoop(now){
+  if(!homeActive)return;
+  const dt=Math.min(0.05,(now-_homeLast)/1000);_homeLast=now;
+  _homeStep(dt, now);
+  _homeDraw(now);
+  _homePresencePublish();
+  _homeRaf=requestAnimationFrame(_homeLoop);
+}
+function _homeStep(dt){
+  const T=homeTypeOf(homeView);
+  const dx=homeMe.tx-homeMe.x, dy=homeMe.ty-homeMe.y, d=Math.hypot(dx,dy);
+  if(d>1.5){const st=Math.min(d,170*dt);homeMe.x+=dx/d*st;homeMe.y+=dy/d*st;homeMe.walk+=dt*9;if(Math.abs(dx)>2)homeMe.face=dx>0?1:-1;}
+  homePets.forEach(function(p){
+    if(p.follow){
+      const off=[[-46,8],[46,8],[-30,24],[30,24],[0,30]][p.fi]||[0,30];
+      p.tx=homeMe.x+off[0];p.ty=Math.min(T.fd-6,homeMe.y+off[1]);
+    }else{
+      p.wait-=dt;
+      if(p.wait<=0&&Math.hypot(p.tx-p.x,p.ty-p.y)<2){p.tx=50+Math.random()*(T.w-100);p.ty=30+Math.random()*(T.fd-50);p.wait=3+Math.random()*6;}
+    }
+    const ex=p.tx-p.x, ey=p.ty-p.y, e=Math.hypot(ex,ey), sp=p.follow?190:55;
+    if(e>1.5){const st=Math.min(e,sp*dt);p.x+=ex/e*st;p.y+=ey/e*st;if(Math.abs(ex)>1)p.face=ex>0?1:-1;}
+  });
+  Object.keys(homeVisitors).forEach(function(k){const v=homeVisitors[k];const k2=Math.min(1,dt*10);if(Math.abs(v.tx-v.x)>1)v.face=(v.tx>v.x)?1:-1;const mv=Math.hypot(v.tx-v.x,v.ty-v.y);v.x+=(v.tx-v.x)*k2;v.y+=(v.ty-v.y)*k2;if(mv>1)v.walk=(v.walk||0)+dt*9;});
+}
+function _homeFloorPattern(c,T){
+  const w=T.w, h=T.fd;
+  const base={weathered:'#b89a72',bamboo:'#d7c08a',dark:'#6e4a2c',checker:'#e9e2d2',rich:'#8a4f2a'}[T.floor]||'#b89a72';
+  c.fillStyle=base;c.fillRect(0,0,w,h);
+  if(T.floor==='checker'){c.fillStyle='#2d3440';const sz=36;for(let y=0;y<h;y+=sz)for(let x=((y/sz)%2)*sz;x<w;x+=sz*2)c.fillRect(x,y,sz,sz);}
+  else{
+    const plank=T.floor==='bamboo'?16:26;
+    c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=1.2;
+    for(let y=plank;y<h;y+=plank){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+    let r=0;for(let y=0;y<h;y+=plank,r++){for(let x=((r*97)%140);x<w;x+=140+((r*31)%60)){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+plank);c.stroke();}}
+    if(T.floor==='weathered'){c.fillStyle='rgba(255,255,255,.05)';for(let y=4;y<h;y+=plank*2)c.fillRect(0,y,w,4);}
+  }
+  // light from the windows falls toward the viewer; the back is a little darker
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,0,0,.22)');g.addColorStop(.35,'rgba(0,0,0,.04)');g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+}
+function _homeWindow(c,x,y,w,h,T,round,now){
+  c.save();
+  c.beginPath();
+  if(round){c.arc(x+w/2,y+h/2,Math.min(w,h)/2,0,6.28);}else c.rect(x,y,w,h);
+  c.clip();
+  const hr=(typeof hourNow==='function')?hourNow():12, night=(hr<6||hr>=20)||T.view==='night';
+  const sky=c.createLinearGradient(0,y,0,y+h);
+  if(night){sky.addColorStop(0,'#0e1a33');sky.addColorStop(1,'#283c66');}
+  else{sky.addColorStop(0,'#7fc2ea');sky.addColorStop(1,'#cfe9f6');}
+  c.fillStyle=sky;c.fillRect(x,y,w,h);
+  if(night){c.fillStyle='rgba(255,245,210,.9)';for(let i=0;i<6;i++)c.fillRect(x+((i*37)%w),y+((i*19)%Math.max(4,h*0.5)),1.6,1.6);c.beginPath();c.arc(x+w*0.75,y+h*0.25,6,0,6.28);c.fill();}
+  else{c.fillStyle='rgba(255,255,255,.85)';const cx=x+((now/90)%(w+60))-30;c.beginPath();c.ellipse(cx,y+h*0.25,16,6,0,0,6.28);c.fill();}
+  if(T.view==='mountain'){c.fillStyle=night?'#2a3550':'#7d8fa6';c.beginPath();c.moveTo(x,y+h*0.75);c.lineTo(x+w*0.3,y+h*0.35);c.lineTo(x+w*0.55,y+h*0.62);c.lineTo(x+w*0.8,y+h*0.3);c.lineTo(x+w,y+h*0.7);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.fill();}
+  if(T.view==='lake'){c.fillStyle=night?'#1f3a2e':'#3f7a4f';c.beginPath();c.moveTo(x,y+h*0.62);for(let i=0;i<=8;i++)c.lineTo(x+i*w/8,y+h*(0.5+((i%2)?0.04:0.12)));c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.fill();}
+  c.fillStyle=night?'#1c3a5a':(T.view==='lake'?'#3d86a6':'#2f8fbf');c.fillRect(x,y+h*0.68,w,h*0.32);
+  c.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<3;i++){const wx=x+((now/40+i*w/3)%w);c.fillRect(wx,y+h*0.76+i*5,10,1.5);}
+  c.restore();
+  c.strokeStyle='#f4efe4';c.lineWidth=6;
+  if(round){c.beginPath();c.arc(x+w/2,y+h/2,Math.min(w,h)/2,0,6.28);c.stroke();c.strokeStyle='#8a8f98';c.lineWidth=2;c.stroke();}
+  else{c.strokeRect(x,y,w,h);c.lineWidth=3;c.beginPath();c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h);c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);c.stroke();c.fillStyle='#e3d6bd';c.fillRect(x-6,y+h,w+12,6);}
+}
+function _homeDraw(now){
+  const cv=document.getElementById('home-canvas');if(!cv)return;
+  const c=cv.getContext('2d'), dpr=cv._dpr||1, W=cv.clientWidth, H=cv.clientHeight;
+  _homeFit();
+  const g=_homeGeo, h=homeView, T=homeTypeOf(h);
+  c.setTransform(dpr,0,0,dpr,0,0);
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#16232f');bg.addColorStop(1,'#0c141c');
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.setTransform(dpr*g.s,0,0,dpr*g.s,dpr*g.ox,dpr*g.oy);
+  // back wall
+  const paint=(HOME_PAINTS.find(function(p){return p.id===h.paint;})||HOME_PAINTS[0]).color;
+  const wp=h.wall?HOME_WALLPAPERS.find(function(w){return w.id===h.wall;}):null;
+  c.fillStyle=wp?wp.bg:paint;c.fillRect(0,0,T.w,T.wall);
+  if(wp){c.save();c.beginPath();c.rect(0,0,T.w,T.wall);c.clip();wp.draw(c,0,0,T.w,T.wall);c.restore();}
+  // windows
+  const n=T.windows, ww=T.round?78:Math.min(120,T.w/(n*2.6)), wh=T.round?78:T.wall*0.46;
+  for(let i=0;i<n;i++){const cx=T.w*(i+1)/(n+1);_homeWindow(c,cx-ww/2,T.wall*0.16,ww,wh,T,!!T.round,now);}
+  // crown and baseboard, side-wall shading
+  c.fillStyle='rgba(0,0,0,.16)';c.fillRect(0,0,T.w,6);
+  c.fillStyle='#f1e9d8';c.fillRect(0,T.wall-10,T.w,10);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,T.wall-2,T.w,2);
+  // floor
+  c.save();c.translate(0,T.wall);c.beginPath();c.rect(0,0,T.w,T.fd);c.clip();_homeFloorPattern(c,T);c.restore();
+  c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,0,10,T.wall+T.fd);c.fillRect(T.w-10,0,10,T.wall+T.fd);
+  // door gap at the front
+  c.fillStyle='#0c141c';c.fillRect(T.w/2-46,T.wall+T.fd,92,10);
+  // wall items
+  const wallItems=h.items.filter(function(it){return HOME_ITEM_BY[it.id].on==='wall';});
+  wallItems.forEach(function(it){_homeDrawItem(c,it,T,h,now);});
+  // flat floor items (rugs)
+  h.items.forEach(function(it){const d=HOME_ITEM_BY[it.id];if(d.on==='floor'&&d.flat)_homeDrawItem(c,it,T,h,now);});
+  // depth sorted: standing furniture, people, pets
+  const list=[];
+  h.items.forEach(function(it){const d=HOME_ITEM_BY[it.id];if(d.on==='floor'&&!d.flat)list.push({y:it.y,f:function(){_homeDrawItem(c,it,T,h,now);}});});
+  list.push({y:homeMe.y,f:function(){_homeDrawPerson(c,homeMe.x,homeMe.y,T,_homeMeLook(),homeHost?(fbUsername||'You'):'',homeMe,now);}});
+  Object.keys(homeVisitors).forEach(function(k){const v=homeVisitors[k];list.push({y:v.y,f:function(){_homeDrawPerson(c,v.x,v.y,T,v,v.name,v,now);_homeDrawVisitorPets(c,v,T,now);}});});
+  homePets.forEach(function(p){list.push({y:p.y,f:function(){_homeDrawPet(c,p.id,p.x,p.y,p.face,T,now,Math.hypot(p.tx-p.x,p.ty-p.y)>2);}});});
+  list.sort(function(a,b){return a.y-b.y;}).forEach(function(e){e.f();});
+  // selection
+  if(homeEdit&&homeSel){const it=h.items.find(function(x){return x.u===homeSel;});if(it){const r=_homeItemRect(it,T);c.strokeStyle='#ffd24a';c.lineWidth=2.5/g.s*1.2;c.setLineDash([8,6]);c.strokeRect(r.x-4,r.y-4,r.w+8,r.h+8);c.setLineDash([]);}}
+  if(homeEdit){c.fillStyle='rgba(255,210,74,.12)';c.fillRect(0,0,T.w,T.wall);}
+}
+function _homeItemRect(it,T){
+  const d=HOME_ITEM_BY[it.id];
+  if(d.on==='wall')return {x:it.x-d.w/2,y:it.y-d.h/2,w:d.w,h:d.h};
+  const s=_homeDepth(it.y,T);
+  return {x:it.x-d.w*s/2,y:T.wall+it.y-d.h*s,w:d.w*s,h:d.h*s};
+}
+function _homeDrawItem(c,it,T,h,now){
+  const d=HOME_ITEM_BY[it.id];
+  c.save();
+  if(d.on==='wall'){c.translate(it.x,it.y);if(it.f&&it.id!=='trophy')c.scale(-1,1);}
+  else{const s=_homeDepth(it.y,T);c.translate(it.x,T.wall+it.y);
+    if(!d.flat){c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.ellipse(0,0,d.w*s*0.5,7*s,0,0,6.28);c.fill();}
+    c.scale(s*(it.f?-1:1),s);}
+  try{d.draw(c,d.w,d.h,it,h);}catch(e){}
+  c.restore();
+}
+// Wooden plaque with the chosen catch on it.
+const _fishImgCache={};
+function fishArtImage(id){
+  if(_fishImgCache[id])return _fishImgCache[id];
+  const im=new Image();_fishImgCache[id]=im;
+  try{
+    const html=buildFishArt(id,160)||'';
+    const svg=html.match(/<svg[\s\S]*<\/svg>/);
+    if(svg){let s=svg[0];if(s.indexOf('xmlns=')<0)s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);}
+    else{const m=html.match(/src="([^"]+)"/);if(m)im.src=m[1];}
+  }catch(e){}
+  return im;
+}
+function _drawTrophyPlaque(c,w,h,home){
+  c.fillStyle='#6e4626';_hRR(c,-w/2,-h/2,w,h,12);c.fill();
+  c.fillStyle='#8d5c31';_hRR(c,-w/2+6,-h/2+6,w-12,h-12,9);c.fill();
+  const tr=home&&home.trophy;
+  if(tr){
+    const im=fishArtImage(tr.id);
+    if(im.complete&&im.naturalWidth){const iw=w-26, ih=iw*(im.naturalHeight/im.naturalWidth);const sh=Math.min(ih,h-34);const sw=sh*(im.naturalWidth/im.naturalHeight);c.drawImage(im,-sw/2,-h/2+8,sw,sh);}
+    const f=FISH.find(function(x){return x.id===tr.id;});
+    c.fillStyle='#d9a33a';_hRR(c,-w/2+14,h/2-22,w-28,15,4);c.fill();
+    c.fillStyle='#3a2410';c.font='800 9px Nunito, sans-serif';c.textAlign='center';
+    c.fillText(((f&&f.name)||'Trophy')+(tr.w?' · '+(typeof fmtLb==='function'?fmtLb(tr.w):tr.w)+' lb':''),0,h/2-11.5);
+  }else{
+    c.fillStyle='rgba(255,235,200,.55)';c.font='800 10px Nunito, sans-serif';c.textAlign='center';
+    c.fillText(homeHost?'No trophy yet':'Tap to hang a trophy',0,4);
+  }
+}
+function _homeMeLook(){return {gen:S.gender||'male', skin:S.skinTone, set:equippedSetId&&equippedSetId(), face:homeMe.face||1};}
+function _homeDrawPerson(c,x,y,T,look,name,mv,now){
+  const s=_homeDepth(y,T), px=x, py=T.wall+y;
+  const moving=mv&&Math.hypot((mv.tx||x)-x,(mv.ty||y)-y)>2;
+  const bob=moving?Math.abs(Math.sin((mv.walk||0)))*4:0;
+  c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(px,py,22*s,7*s,0,0,6.28);c.fill();
+  let spr=null;
+  if(look.set&&typeof setHasArt==='function'&&setHasArt(look.set)&&_spriteReady(SET_SPRITE[look.set]))spr=SET_SPRITE[look.set];
+  if(!spr)spr=BASE_SPRITE[(look.gen||'male')+'_'+skinIdx(look.skin)]||null;
+  const H=96*s;
+  if(spr&&(spr.width||spr.naturalWidth)){
+    const sw=spr.naturalWidth||spr.width, sh=spr.naturalHeight||spr.height, w=H*(sw/sh);
+    c.save();c.translate(px,py-bob);if((look.face||1)<0)c.scale(-1,1);c.drawImage(spr,-w/2,-H,w,H);c.restore();
+  }else{
+    c.fillStyle=skinColorOf(look.skin);c.beginPath();c.arc(px,py-H*0.78-bob,H*0.16,0,6.28);c.fill();
+    c.fillStyle='#2f6e83';_hRR(c,px-H*0.18,py-H*0.6-bob,H*0.36,H*0.55,8);c.fill();
+  }
+  if(name){c.font='800 12px Nunito, sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(name,px,py-H-8);c.fillStyle='#8fe6b6';c.fillText(name,px,py-H-8);}
+}
+function _homeDrawPet(c,id,x,y,face,T,now,moving){
+  const s=_homeDepth(y,T);
+  const spr=(moving&&PET_SPRITE[id+':move'])||PET_SPRITE[id]||PET_IMG[id];
+  if(!(spr&&(spr.tagName==='CANVAS'||(spr.complete&&spr.naturalWidth))))return;
+  const PW=54*s, PH=PW*(1024/1536), hop=moving?Math.abs(Math.sin(now/120))*3:0;
+  c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.ellipse(x,T.wall+y,PW*0.32,4*s,0,0,6.28);c.fill();
+  c.save();c.translate(x,T.wall+y-PH/2-hop);if(face>0)c.scale(-1,1);c.drawImage(spr,-PW/2,-PH/2,PW,PH);c.restore();
+}
+function _homeDrawVisitorPets(c,v,T,now){
+  (v.pets||[]).slice(0,2).forEach(function(id,i){_homeDrawPet(c,id,v.x+(i?44:-44),Math.min(T.fd-4,v.y+8),v.face||1,T,now,false);});
+}
+
+// ---- Input ----
+function _homeHit(rp){
+  const T=homeTypeOf(homeView), items=homeView.items;
+  // topmost first: standing floor items (front to back), then wall, then rugs
+  const order=[];
+  items.forEach(function(it){const d=HOME_ITEM_BY[it.id];order.push({it:it,z:d.on==='wall'?1:(d.flat?0:2+it.y/1000)});});
+  order.sort(function(a,b){return b.z-a.z;});
+  for(const o of order){const r=_homeItemRect(o.it,T);if(rp.x>=r.x&&rp.x<=r.x+r.w&&rp.y>=r.y&&rp.y<=r.y+r.h)return o.it;}
+  return null;
+}
+function _homePointerDown(e){
+  if(!homeActive)return;
+  const rp=_homeToRoom(e.clientX,e.clientY), T=homeTypeOf(homeView);
+  const hit=_homeHit(rp);
+  if(homeEdit&&!homeHost){
+    if(hit){homeSel=hit.u;homeDrag={u:hit.u,dx:rp.x-hit.x,dy:rp.y-(HOME_ITEM_BY[hit.id].on==='wall'?hit.y:T.wall+hit.y)};try{e.target.setPointerCapture(e.pointerId);}catch(_){}}
+    else{homeSel=null;if(rp.y>=T.wall&&rp.y<=T.wall+T.fd){homeMe.tx=Math.max(26,Math.min(T.w-26,rp.x));homeMe.ty=Math.max(14,Math.min(T.fd-6,rp.y-T.wall));}}
+    _homeEditPanel();return;
+  }
+  if(hit&&hit.id==='trophy'&&!homeHost){openTrophyPicker();return;}
+  // walk
+  if(rp.y>=T.wall-10&&rp.y<=T.wall+T.fd+20&&rp.x>=0&&rp.x<=T.w){
+    homeMe.tx=Math.max(26,Math.min(T.w-26,rp.x));homeMe.ty=Math.max(14,Math.min(T.fd-6,rp.y-T.wall));
+  }
+}
+function _homePointerMove(e){
+  if(!homeDrag||!homeActive)return;
+  const rp=_homeToRoom(e.clientX,e.clientY), T=homeTypeOf(homeView);
+  const it=homeView.items.find(function(x){return x.u===homeDrag.u;});if(!it)return;
+  const d=HOME_ITEM_BY[it.id];
+  if(d.on==='wall'){it.x=Math.max(d.w/2,Math.min(T.w-d.w/2,rp.x-homeDrag.dx));it.y=Math.max(d.h/2+6,Math.min(T.wall-d.h/2-10,rp.y-homeDrag.dy));}
+  else{it.x=Math.max(d.w/2,Math.min(T.w-d.w/2,rp.x-homeDrag.dx));it.y=Math.max(d.flat?d.h:30,Math.min(T.fd-4,rp.y-homeDrag.dy-T.wall));}
+}
+function _homePointerUp(){if(homeDrag){homeDrag=null;homeChanged();}}
+
+// ---- Decorate mode ----
+function toggleHomeEdit(){
+  if(homeHost)return;
+  homeEdit=!homeEdit;homeSel=null;
+  document.getElementById('home-edit').classList.toggle('show',homeEdit);
+  _homeHud();_homeEditPanel();
+}
+function homeAvail(id){
+  const own=(S.home.own.items[id]||0), placed=S.home.items.filter(function(x){return x.id===id;}).length;
+  return Math.max(0,own-placed);
+}
+function _homeEditPanel(){
+  const sel=document.getElementById('he-sel'), inv=document.getElementById('he-inv');if(!sel||!inv)return;
+  const it=homeSel&&S.home.items.find(function(x){return x.u===homeSel;});
+  if(it){
+    const d=HOME_ITEM_BY[it.id];
+    sel.innerHTML='<b>'+d.name+'</b><span class="he-btns">'
+      +(it.id==='trophy'?'<button onclick="openTrophyPicker()">Choose fish</button>':'')
+      +(d.tint?'<button onclick="homeRecolor()">Recolor</button>':'')
+      +(d.on==='floor'||it.id!=='trophy'?'<button onclick="homeFlip()">Flip</button>':'')
+      +'<button onclick="homeStore()">Put away</button></span>';
+  }else sel.innerHTML='<span style="opacity:.8">Drag anything to move it. Tap an item below to place it.</span>';
+  const ids=Object.keys(S.home.own.items).filter(function(id){return HOME_ITEM_BY[id]&&homeAvail(id)>0;});
+  inv.innerHTML=ids.length?ids.map(function(id){const d=HOME_ITEM_BY[id];return '<button class="he-chip" onclick="homePlace(\''+id+'\')">'+d.name+(homeAvail(id)>1?' <b>×'+homeAvail(id)+'</b>':'')+'</button>';}).join('')
+    :'<span style="opacity:.75;font-size:12px;">Everything you own is out. Buy more in the Shop.</span>';
+}
+function homePlace(id){
+  const d=HOME_ITEM_BY[id];if(!d||homeAvail(id)<=0)return;
+  if(S.home.items.length>=HOME_MAX_ITEMS){toast('That’s a full house. Put something away first.','#b58b53');return;}
+  const T=homeTypeOf(S.home), sp=_homeFreeSpot(S.home,d,T);
+  const it={u:_homeUid(),id:id,x:sp.x,y:sp.y,f:0,c:0};
+  S.home.items.push(it);_homeSettle(S.home);homeSel=it.u;_homeEditPanel();homeChanged();
+}
+// Pick the emptiest spot for a new item: wall items keep clear of the windows
+// and other wall items, floor items of other standing furniture.
+function _homeWindowRects(T){
+  const n=T.windows, ww=T.round?78:Math.min(120,T.w/(n*2.6)), wh=T.round?78:T.wall*0.46, out=[];
+  for(let i=0;i<n;i++){const cx=T.w*(i+1)/(n+1);out.push({x:cx-ww/2-8,y:T.wall*0.16-8,w:ww+16,h:wh+16});}
+  return out;
+}
+function _homeFreeSpot(h,d,T){
+  const ov=function(a,b){const x=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)), y=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return x*y;};
+  const others=[];
+  h.items.forEach(function(it){const od=HOME_ITEM_BY[it.id];if(od.on!==d.on||(d.on==='floor'&&(!!od.flat)!==(!!d.flat)))return;
+    others.push(od.on==='wall'?{x:it.x-od.w/2,y:it.y-od.h/2,w:od.w,h:od.h}:{x:it.x-od.w/2,y:it.y-od.h*0.5,w:od.w,h:od.h*0.5});});
+  if(d.on==='wall')_homeWindowRects(T).forEach(function(r){others.push(r);});
+  let best=null, bestS=1e18;
+  for(let k=0;k<60;k++){
+    let x, y;
+    if(d.on==='wall'){x=d.w/2+Math.random()*Math.max(1,T.w-d.w);y=d.h/2+6+Math.random()*Math.max(1,T.wall-d.h-16);}
+    else{x=d.w/2+Math.random()*Math.max(1,T.w-d.w);y=(d.flat?d.h:40)+Math.random()*Math.max(1,T.fd-(d.flat?d.h:40)-50);}
+    const r=d.on==='wall'?{x:x-d.w/2,y:y-d.h/2,w:d.w,h:d.h}:{x:x-d.w/2,y:y-d.h*0.5,w:d.w,h:d.h*0.5};
+    let sc=0;others.forEach(function(o){sc+=ov(r,o);});
+    sc+=Math.abs(x-T.w/2)*0.5; // gently prefer the middle when there's room
+    if(sc<bestS){bestS=sc;best={x:x,y:y};}
+  }
+  return best||{x:T.w/2,y:d.on==='wall'?T.wall*0.5:T.fd*0.55};
+}
+function homeStore(){if(!homeSel)return;S.home.items=S.home.items.filter(function(x){return x.u!==homeSel;});homeSel=null;_homeEditPanel();homeChanged();}
+function homeFlip(){const it=homeSel&&S.home.items.find(function(x){return x.u===homeSel;});if(!it)return;it.f=it.f?0:1;homeChanged();}
+function homeRecolor(){const it=homeSel&&S.home.items.find(function(x){return x.u===homeSel;});if(!it)return;it.c=((it.c||0)+1)%HOME_TINTS.length;homeChanged();}
+
+// ---- Trophy ----
+function openTrophyPicker(){
+  if(homeHost)return;
+  const caught=FISH.filter(function(f){return (S.caught[f.id]||0)>0;});
+  const order=['ultra','legendary','epic','rare','uncommon','common'];
+  caught.sort(function(a,b){return order.indexOf(a.rarity)-order.indexOf(b.rarity)||((S.best[b.id]||0)-(S.best[a.id]||0));});
+  const modal=document.getElementById('modal');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span><div class="mname" style="margin-bottom:4px;">Trophy Wall</div>'
+    +'<div class="ws-sub" style="margin:2px 0 10px;">Pick one of your catches to mount on the plaque. It shows your biggest one.</div>'
+    +(caught.length?'<div class="clancy-fishlist">'+caught.map(function(f){
+      const w=S.best[f.id]||0, on=S.home.trophy&&S.home.trophy.id===f.id;
+      return '<button class="clancy-fishrow'+(on?' in-season':'')+'" onclick="setTrophy(\''+f.id+'\')"><span class="cfr-art">'+buildFishArt(f.id,38)+'</span><span class="cfr-name">'+f.name+(w?'<span class="cfr-season">'+(typeof fmtLb==='function'?fmtLb(w):w)+' lb</span>':'')+'</span><span class="cfr-rar" style="color:'+RARITY_COLORS[f.rarity]+'">'+(RAR_LBL[f.rarity]||f.rarity)+'</span></button>';
+    }).join('')+'</div>':'<div class="clancy-tip">Catch something first, then come hang it up.</div>')
+    +(S.home.trophy?'<button class="chooser-close" style="margin-top:10px;" onclick="setTrophy(null)">Take the trophy down</button>':'')
+    +'<button class="chooser-close" style="margin-top:8px;" onclick="closeModal()">Close</button>';
+  document.getElementById('modal-bg').classList.add('show');
+}
+function setTrophy(id){
+  S.home.trophy=id?{id:id, w:S.best[id]||0}:null;
+  if(id&&!S.home.items.some(function(x){return x.id==='trophy';})){S.home.items.push({u:_homeUid(),id:'trophy',x:0,y:0,f:0,c:0,_center:1});_homeSettle(S.home);}
+  closeModal();homeChanged();
+  if(id){const f=FISH.find(function(x){return x.id===id;});toast((f?f.name:'Trophy')+' mounted on the wall!','#2aa890');}
+}
+
+// ---- Save and publish ----
+function homeChanged(){queueSave();homePublishSoon(1500);}
+// The compact public copy friends load when they visit. On the public profile
+// doc (users/{uid}), which any signed-in player can already read.
+function homePublic(){
+  const h=S.home;
+  return {t:h.type, p:h.paint, w:h.wall||null, tr:h.trophy||null,
+    i:h.items.map(function(x){return [x.id,Math.round(x.x),Math.round(x.y),x.f?1:0,x.c||0];}),
+    pets:(typeof ownedPets==='function'?ownedPets().map(function(p){return p.id;}):[]).slice(0,10)};
+}
+function homeFromPublic(o){
+  o=o||{};
+  return {type:o.t||'shack', paint:o.p||'p_white', wall:o.w||null, trophy:o.tr||null, pets:Array.isArray(o.pets)?o.pets:[],
+    items:(Array.isArray(o.i)?o.i:[]).filter(function(a){return a&&HOME_ITEM_BY[a[0]];}).slice(0,HOME_MAX_ITEMS)
+      .map(function(a,k){return {u:'v'+k,id:a[0],x:+a[1]||0,y:+a[2]||0,f:a[3]?1:0,c:+a[4]||0};})};
+}
+function homePublishSoon(ms){
+  clearTimeout(_homeSaveT);
+  _homeSaveT=setTimeout(function(){
+    if(!fbUser||!fbDb||!S.home)return;
+    fbDb.collection('users').doc(fbUser.uid).update({home:homePublic()}).catch(function(){});
+  },ms||0);
+}
+
+// ---- Live presence: walk around together ----
+function _homePresenceStart(){
+  _homePresenceStop();
+  if(!fbUser||!fbRtdb)return;
+  const host=homeHost?homeHost.uid:fbUser.uid;
+  _homePresRoom=fbRtdb.ref('pos/home_'+_rtdbKey(host));
+  _homePresRef=_homePresRoom.child(fbUser.uid);
+  try{_homePresRef.onDisconnect().remove();}catch(e){}
+  const onAdd=function(snap){
+    const p=snap.val()||{};if(!p.uid||p.uid===fbUser.uid)return;
+    const v=homeVisitors[p.uid]||(homeVisitors[p.uid]={x:p.wx,y:p.wy,face:1,walk:0});
+    v.tx=p.wx;v.ty=p.wy;v.name=p.name||'Angler';v.gen=p.gen;v.skin=p.skin;v.set=p.set||null;v.pets=p.pets||[];
+    if(!v._seen){v._seen=1;if(p.uid!==host||homeHost)toast((p.name||'A friend')+(p.uid===host?' is home.':' came over!'),'#2aa890');}
+  };
+  const onRem=function(snap){const p=snap.val()||{};if(homeVisitors[p.uid]){toast((homeVisitors[p.uid].name||'A friend')+' headed out.','#5a6b7a');delete homeVisitors[p.uid];}};
+  _homePresRoom.on('child_added',onAdd,function(){});_homePresRoom.on('child_changed',onAdd,function(){});_homePresRoom.on('child_removed',onRem,function(){});
+  _homePresOff=function(){_homePresRoom.off('child_added',onAdd);_homePresRoom.off('child_changed',onAdd);_homePresRoom.off('child_removed',onRem);};
+  _homePubAt=0;_homePubX=-1;
+}
+function _homePresencePublish(){
+  if(!_homePresRef)return;
+  const now=Date.now();
+  const moved=Math.hypot(homeMe.x-_homePubX,homeMe.y-_homePubY)>1.5;
+  if(!((moved&&now-_homePubAt>=100)||now-_homePubAt>=2500))return;
+  _homePubAt=now;_homePubX=homeMe.x;_homePubY=homeMe.y;
+  const rec={uid:fbUser.uid, name:fbUsername||'Angler', wx:Math.round(homeMe.x), wy:Math.round(homeMe.y), t:now,
+    gen:S.gender||'male', skin:S.skinTone||'medlight', set:(equippedSetId&&equippedSetId())||null,
+    pets:(typeof equippedPets==='function'?equippedPets().slice(0,2):[])};
+  _homePresRef.set(JSON.parse(JSON.stringify(rec))).catch(function(){});
+}
+function _homePresenceStop(){
+  if(_homePresOff){try{_homePresOff();}catch(e){}_homePresOff=null;}
+  if(_homePresRef){try{_homePresRef.remove().catch(function(){});_homePresRef.onDisconnect().cancel();}catch(e){}_homePresRef=null;}
+  _homePresRoom=null;homeVisitors={};
+}
+
+// ---- Invites ----
+async function openHomeInvite(){
+  if(!fbUser||!fbDb){toast('Sign in to invite friends over.','#b58b53');return;}
+  const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span><div class="mname" style="margin-bottom:4px;">Invite Friends Over</div>'
+    +'<div style="font-size:11.5px;color:var(--text-soft);margin-bottom:12px;">They’ll get a pop-up to come visit your home.</div>'
+    +'<div id="home-invite-list" style="font-size:12px;color:var(--text-soft);">Loading…</div>';
+  bg.classList.add('show');
+  try{
+    const snaps=await Promise.all((fbFriends||[]).slice(0,30).map(function(uid){return fbDb.collection('users').doc(uid).get();}));
+    const rows=snaps.map(function(s){const d=s.data()||{};const un=(d.username||'Angler').replace(/'/g,'&#39;');
+      return '<div class="friend-card"><div><div class="friend-name">'+(d.username||'Angler')+'</div><div class="friend-lvl">Level '+(d.level||1)+'</div></div>'
+        +'<button class="friend-add-btn" id="hinv-'+s.id+'" onclick="inviteHome(\''+s.id+'\',\''+un+'\')">Invite</button></div>';}).join('');
+    document.getElementById('home-invite-list').innerHTML=rows||'<div class="lb-empty">Add some friends first (Menu → Friends).</div>';
+  }catch(e){document.getElementById('home-invite-list').innerHTML='<div class="lb-empty">Could not load friends.</div>';}
+}
+function inviteHome(uid, username){
+  if(!fbUser||!fbDb)return;
+  homePublishSoon(0);
+  const invite={kind:'home', from:fbUsername, fromUid:fbUser.uid, fromLevel:S.level||1, sentAt:Date.now(), id:fbUser.uid+'_home_'+Date.now()};
+  fbDb.collection('tournamentInvites').doc(uid).set({pending:firebase.firestore.FieldValue.arrayUnion(invite)},{merge:true}).then(function(){
+    const b=document.getElementById('hinv-'+uid);if(b){b.textContent='Invited ✓';b.disabled=true;b.style.opacity=.6;}
+    toast('Invited '+username+' over!','#2aa890');
+  }).catch(function(){toast('Could not send invite.','#b3402a');});
+}
+
+// ---- HUD ----
+function _homeHud(){
+  const hud=document.getElementById('home-hud');if(!hud)return;
+  const T=homeTypeOf(homeView);
+  const title=homeHost?(homeHost.name+'’s Home'):'Your Home';
+  hud.innerHTML='<button class="hh-btn" onclick="leaveHome()">← Leave</button>'
+    +'<div class="hh-title"><b>'+title+'</b><span>'+T.name+'</span></div>'
+    +(homeHost?'':'<div class="hh-acts"><button class="hh-btn" onclick="openMenuTab(\'shop\')">Shop</button>'
+      +'<button class="hh-btn'+(homeEdit?' on':'')+'" onclick="toggleHomeEdit()">'+(homeEdit?'Done':'Decorate')+'</button>'
+      +'<button class="hh-btn" onclick="openHomeInvite()">Invite</button></div>');
+}
+
+// ---- Home shop (the ☰ Shop while you are at home) ----
+// Shop thumbnails: each item drawn by its own art into a small canvas.
+const _homeIconCache={};
+function homeIcon(key){
+  if(_homeIconCache[key])return _homeIconCache[key];
+  const S2=88, cv=document.createElement('canvas');cv.width=cv.height=S2;const c=cv.getContext('2d');
+  try{
+    if(key.indexOf('w:')===0){
+      const wp=HOME_WALLPAPERS.find(function(w){return w.id===key.slice(2);});
+      c.fillStyle=wp.bg;c.fillRect(0,0,S2,S2);wp.draw(c,0,0,S2,S2);
+    }else{
+      const d=HOME_ITEM_BY[key], k=Math.min((S2-10)/d.w,(S2-10)/d.h);
+      c.translate(S2/2, d.on==='wall'?S2/2:S2/2+d.h*k/2);c.scale(k,k);
+      d.draw(c,d.w,d.h,{c:0},S.home);
+    }
+  }catch(e){}
+  return (_homeIconCache[key]=cv.toDataURL());
+}
+const HOME_SHOP_TABS=[['type','Home Type'],['paint','Paint'],['wall','Wallpaper'],['deco','Decorations'],['furn','Furniture']];
+function renderHomeShop(){
+  const h=homeDefaults();
+  const wg=document.getElementById('wallet-gold');if(wg)wg.textContent=coinGet('salt').toLocaleString()+' · '+coinGet('fresh').toLocaleString();
+  const wi=document.getElementById('wallet-coin-icon');if(wi)wi.className='coin-s';
+  const wr=document.getElementById('wallet-rubies');if(wr)wr.textContent=S.rubies||0;
+  const reg=document.getElementById('shop-region');if(reg){reg.style.display='';reg.innerHTML='<b>Home Shop</b> · pay with gold or cash';}
+  document.getElementById('shop-tabs').innerHTML=HOME_SHOP_TABS.map(function(t){return '<div class="shop-tab'+(homeShopTab===t[0]?' active':'')+'" data-stab="home_'+t[0]+'">'+t[1]+'</div>';}).join('');
+  let rows='';
+  const pay=function(kind,id,cost){
+    if(cost<=0)return '<span class="shop-action equip" onclick="homeBuy(\''+kind+'\',\''+id+'\',\'free\')">Free</span>';
+    const g=coinGet('salt')>=cost, c=coinGet('fresh')>=cost;
+    return '<span style="display:flex;flex-direction:column;gap:4px;">'
+      +'<span class="shop-action buy '+(g?'':'cant')+'" onclick="homeBuy(\''+kind+'\',\''+id+'\',\'salt\')"><span class="coin-s"></span> '+cost.toLocaleString()+'</span>'
+      +'<span class="shop-action buy '+(c?'':'cant')+'" onclick="homeBuy(\''+kind+'\',\''+id+'\',\'fresh\')"><span class="cash-s"></span> '+cost.toLocaleString()+'</span></span>';
+  };
+  const row=function(icon,name,desc,action){return '<div class="shop-item" data-kind="home">'+icon+'<div class="shop-info"><div class="shop-name">'+name+'</div><div class="shop-desc">'+desc+'</div></div>'+action+'</div>';};
+  if(homeShopTab==='type'){
+    HOME_TYPES.forEach(function(t){
+      const own=h.own.type.indexOf(t.id)>=0, on=h.type===t.id;
+      rows+=row('<div class="shop-icon">\u{1F3E0}</div>',t.name,t.desc+' <i>('+t.w+' wide)</i>',
+        on?'<span class="shop-action equipped-tag">Living here</span>':own?'<span class="shop-action equip" onclick="homeUse(\'type\',\''+t.id+'\')">Move in</span>':pay('type',t.id,t.cost));
+    });
+  }else if(homeShopTab==='paint'){
+    HOME_PAINTS.forEach(function(p){
+      const own=h.own.paint.indexOf(p.id)>=0, on=h.paint===p.id&&!h.wall;
+      rows+=row('<span class="shop-swatch" style="background:'+p.color+'"></span>',p.name,'Wall paint.',
+        on?'<span class="shop-action equipped-tag">On the walls</span>':own?'<span class="shop-action equip" onclick="homeUse(\'paint\',\''+p.id+'\')">Paint</span>':pay('paint',p.id,p.cost));
+    });
+  }else if(homeShopTab==='wall'){
+    HOME_WALLPAPERS.forEach(function(w){
+      const own=h.own.wall.indexOf(w.id)>=0, on=h.wall===w.id;
+      rows+=row('<img class="shop-icon home-ic" src="'+homeIcon('w:'+w.id)+'" alt="">',w.name,'Wallpaper. Covers the paint.',
+        on?'<span class="shop-action equip" onclick="homeUse(\'wall\',\'\')">Strip it</span>':own?'<span class="shop-action equip" onclick="homeUse(\'wall\',\''+w.id+'\')">Hang</span>':pay('wall',w.id,w.cost));
+    });
+  }else{
+    HOME_ITEMS.filter(function(it){return it.cat===homeShopTab&&!it.unique;}).forEach(function(it){
+      const n=h.own.items[it.id]||0;
+      rows+=row('<img class="shop-icon home-ic" src="'+homeIcon(it.id)+'" alt="">',it.name,(it.on==='wall'?'Hangs on the wall.':'Stands on the floor.')+(it.tint?' Recolorable.':'')+(n?' <b>You own '+n+'.</b>':''),pay('item',it.id,it.cost));
+    });
+    if(homeShopTab==='deco')rows+='<div style="font-size:11px;color:var(--text-soft);margin:6px 2px;">Your Trophy Plaque is free: tap it at home to mount a catch.</div>';
+  }
+  document.getElementById('shop-list').innerHTML=rows;
+}
+function homeBuy(kind,id,wallet){
+  const h=homeDefaults();
+  let cost=0, name='';
+  if(kind==='type'){const t=HOME_TYPES.find(function(x){return x.id===id;});cost=t.cost;name=t.name;}
+  else if(kind==='paint'){const p=HOME_PAINTS.find(function(x){return x.id===id;});cost=p.cost;name=p.name;}
+  else if(kind==='wall'){const w=HOME_WALLPAPERS.find(function(x){return x.id===id;});cost=w.cost;name=w.name;}
+  else{const it=HOME_ITEM_BY[id];cost=it.cost;name=it.name;}
+  if(cost>0){
+    if(!coinCanAfford(cost,wallet)){toast('Not enough '+(wallet==='fresh'?'cash':'gold')+'.','#b3402a');return;}
+    coinSpend(cost,wallet);
+  }
+  if(kind==='type'){h.own.type.push(id);homeUse('type',id,true);}
+  else if(kind==='paint'){h.own.paint.push(id);homeUse('paint',id,true);}
+  else if(kind==='wall'){h.own.wall.push(id);homeUse('wall',id,true);}
+  else{h.own.items[id]=(h.own.items[id]||0)+1;if(homeActive&&!homeHost&&homeAvail(id)>0)homePlace(id);}
+  AUDIO.sfx&&AUDIO.sfx('buy');
+  toast('Bought '+name+(kind==='item'&&homeActive?'. It’s in your room: Decorate to move it.':'!'),'#2aa890');
+  updatePills();queueSave();homeChanged();renderHomeShop();
+}
+function homeUse(kind,id,quiet){
+  const h=homeDefaults();
+  if(kind==='type'){h.type=id;_homeSettle(h);if(homeActive&&!homeHost){const T=homeTypeOf(h);homeMe.x=homeMe.tx=T.w/2;homeMe.y=homeMe.ty=T.fd-30;_homeBuildPets();_homeHud();}}
+  else if(kind==='paint'){h.paint=id;h.wall=null;}
+  else if(kind==='wall'){h.wall=id||null;}
+  if(!quiet){toast('Done!','#2aa890');}
+  queueSave();homeChanged();renderHomeShop();
+}
+
+(function(){const cv=document.getElementById('home-canvas');if(!cv)return;
+  cv.addEventListener('pointerdown',_homePointerDown);cv.addEventListener('pointermove',_homePointerMove);
+  cv.addEventListener('pointerup',_homePointerUp);cv.addEventListener('pointercancel',_homePointerUp);})();
 function closeWorldSwap(){document.getElementById('ws-bg').classList.remove('show');}
 function confirmWorldSwap(){
   if(_worldSwapping)return;
@@ -14620,8 +15573,10 @@ function drawAnglerCrown(cx, cy, r){
 // while the Dragon is out. Pet #1 keeps its historical spot exactly; the rest
 // fan out to port so a five-pet raft still reads clearly.
 const PET_RAFT=[[-46,0],[-70,-16],[-70,16],[-40,-30],[-40,30]];
-function drawPets(){
-  const ids=(typeof equippedPets==='function'?equippedPets():[]).filter(function(id){
+function drawPets(idsIn){
+  // idsIn: another angler's companions (multiplayer). Without it, your own.
+  const ids=idsIn?idsIn.filter(function(id){return PETS.some(function(p){return p.id===id;});}).slice(0,5)
+    :(typeof equippedPets==='function'?equippedPets():[]).filter(function(id){
     return typeof petOwned!=='function'||petOwned(id);
   });
   if(!ids.length)return;
@@ -15357,6 +16312,7 @@ function drawReelArt(bx, by, theta, reel, art, rodLen){
 // drawing (or running the world's per-frame logic) this frame.
 function worldCovered(){
   if(surfActive||iceActive)return true;
+  if(typeof homeActive!=='undefined'&&homeActive)return true;
   if(typeof sdewActive!=='undefined'&&sdewActive)return true;
   const mp=document.getElementById('menu-panel');if(mp&&mp.classList.contains('show'))return true;
   const lb=document.getElementById('lobby-overlay');if(lb&&lb.style.display==='flex')return true;
@@ -16367,6 +17323,7 @@ function tryEnterIce(){
   enterIce(mode);
 }
 function enterIce(mode){
+  if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   // Burn the auger HERE rather than in tryEnterIce, so every path into the mode
   // pays for its hole, and only once the entry has actually succeeded.
   if(((S.itemInv&&S.itemInv.auger)||0)<=0){
@@ -18817,6 +19774,7 @@ function tryEnterSurf(){
   enterSurf();
 }
 function enterSurf(){
+  if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   surfActive=true;surfPhase='idle';boat.anchored=true;
   const b=document.getElementById('surf-btn');if(b)b.classList.remove('show');
   document.getElementById('surf-rig').innerHTML=buildSurfRig();
@@ -19779,7 +20737,6 @@ document.querySelectorAll('.menu-tab').forEach(t=>t.addEventListener('click',()=
     if(t.dataset.mtab!=='quests'){stopQuestCountdown();}
     if(t.dataset.mtab==='friends'){loadFriendRequests();}
     if(t.dataset.mtab==='settings'){renderSettings();}
-    if(t.dataset.mtab==='guide'){renderGuide();}
     if(t.dataset.mtab==='projects'){renderProjectsPanel();}
     if(t.dataset.mtab==='logbook'){tutNotify('logbook');}
     if(t.dataset.mtab==='projects'){tutNotify('projects');}
@@ -19959,7 +20916,7 @@ function shopSubChips(opts, sel, parent){
     return '<div class="shop-seg-btn'+(sel===o[0]?' active':'')+'" data-ssub="'+parent+'" data-sval="'+o[0]+'">'+o[1]+'</div>';
   }).join('')+'</div>';
 }
-function renderShop(){return withLobbyShopZone(_renderShopNow);}
+function renderShop(){if(typeof homeActive!=='undefined'&&homeActive&&!homeHost)return renderHomeShop();return withLobbyShopZone(_renderShopNow);}
 function _renderShopNow(){
   const wg=document.getElementById('wallet-gold');if(wg)wg.textContent=coinGet().toLocaleString();
   const wi=document.getElementById('wallet-coin-icon');if(wi)wi.className=isFresh()?'cash-s':'coin-s';
@@ -20162,11 +21119,12 @@ function _renderShopNow(){
   }
 }
 
-document.getElementById('shop-tabs').addEventListener('click',e=>{const t=e.target.closest('.shop-tab');if(!t)return;shopTab=t.dataset.stab;renderShop();});
+document.getElementById('shop-tabs').addEventListener('click',e=>{const t=e.target.closest('.shop-tab');if(!t)return;const st=t.dataset.stab||'';if(st.indexOf('home_')===0){homeShopTab=st.slice(5);renderHomeShop();return;}shopTab=st;renderShop();});
 document.getElementById('shop-list').addEventListener('click',e=>withLobbyShopZone(function(){_shopListClick(e);}));
 function _shopListClick(e){
   const item=e.target.closest('.shop-item');if(!item)return;
   const kind=item.dataset.kind, id=item.dataset.id;
+  if(kind==='home')return; // home shop rows carry their own buttons
   if(kind==='tackle'){const t=tackleById(id);if(t.reward){toast('Earned by catching '+(t.rewardName||'an Ultra Legendary')+'.','#b58b53');return;}
     if(t.surfGear){if(S.surfHook){toast('You already own the 14/0 Circle Hook.','#b58b53');return;}if(!coinCanAfford(t.cost)){toast('Not enough '+coinLabel()+'.','#b3402a');return;}coinSpend(t.cost);S.surfHook=true;toast('Bought the 14/0 Circle Hook! Surf rig ready.','#2aa890');updateRigBar();renderShop();queueSave();return;}
     // The auger is a ONE-TIME UNLOCK, not a consumable: same shape as the surf
@@ -20575,7 +21533,8 @@ function openClancyInfo(){
       }).join('')+'</div>';
   }
   modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'+_clancyHead()+body
-    +'<button class="chooser-close" onclick="closeModal()" style="margin-top:12px;">Close</button>';
+    +'<button class="chooser-close" onclick="openGuidebook()" style="margin-top:12px;">Need some tips? Open Clancy\'s guidebook</button>'
+    +'<button class="chooser-close" onclick="closeModal()" style="margin-top:8px;">Close</button>';
   bg.classList.add('show');
   // Only a real answer counts: tapping him before any cast just gets "cast first".
   if(fish&&fish.length)tutNotify('clancyinfo');
@@ -20703,7 +21662,7 @@ function clancyBoatTip(){
   const list=isFresh()?CLANCY_TIPS_FRESH:CLANCY_TIPS;
   const tip=list[Math.floor(Math.random()*list.length)];
   const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
-  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'+_clancyHead()+'<div class="clancy-tip">&ldquo;'+tip+'&rdquo;</div>'+clancyGreenlandHint();
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'+_clancyHead()+'<div class="clancy-tip">&ldquo;'+tip+'&rdquo;</div>'+clancyGreenlandHint()+clancyTipsOffer();
   bg.classList.add('show');try{AUDIO.sfx('open');}catch(e){}
 }
 function drawClancyBoat(sx, sy, t, dark){
