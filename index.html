@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.2</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -523,6 +523,20 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .items-btn .ib-icon{width:16px;height:16px;border-radius:4px;background:repeating-linear-gradient(45deg,#ffe27a 0 4px,#ffb347 4px 8px);display:inline-block;}
   .cannon-btn{position:absolute;right:14px;bottom:264px;z-index:8;display:none;align-items:center;gap:7px;padding:10px 15px;border-radius:14px;border:2px solid #f0a070;background:linear-gradient(135deg,#5a4030,#2a1c12);color:#fff;font-weight:900;font-family:'Fredoka';font-size:14px;cursor:pointer;box-shadow:0 4px 0 #1a1008;user-select:none;-webkit-user-select:none;touch-action:manipulation;}
   .cannon-btn.show{display:flex;}
+  #rotate-msg{display:none;position:fixed;inset:0;z-index:2147483000;background:#0c141c;color:#f4efe4;align-items:center;justify-content:center;text-align:center;}
+  #rotate-msg>div{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:'Fredoka',sans-serif;}
+  #rotate-msg svg{transform:rotate(90deg);animation:rotHint 2.2s ease-in-out infinite;color:#e0a93c;}
+  #rotate-msg b{font-size:20px;font-weight:800;}
+  #rotate-msg span{font-size:13px;opacity:.75;font-family:'Nunito',sans-serif;font-weight:700;}
+  @keyframes rotHint{0%,30%{transform:rotate(90deg);}60%,100%{transform:rotate(0deg);}}
+  @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){#rotate-msg{display:flex;}}
+  .tv-remote{display:flex;flex-direction:column;gap:8px;}
+  .tv-remote button{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:2px solid #d9c7a4;background:#fbf6ec;font:800 14px 'Nunito',sans-serif;color:var(--wood-dark);cursor:pointer;text-align:left;}
+  .tv-remote button b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#3d4a5a;color:#fff;font-size:12px;}
+  .tv-remote button.on{border-color:#2aa890;background:#e3f6f0;}
+  .tv-remote button.on b{background:#2aa890;}
+  .tv-remote button.pwr{justify-content:center;background:#f6e3de;border-color:#e0a99a;color:#a8402a;}
+  .tv-remote button.pwr.on{background:#e3f6f0;border-color:#2aa890;color:#1f7d6a;}
   .snowball-ic{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dcecf6 60%,#a9cbe0);border:1.5px solid #8fb4cc;}
   .cannon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1008;}
   .cannon-btn.armed{border-color:#ffd24a;box-shadow:0 0 0 2px #ffd24a, 0 4px 0 #1a1008;}
@@ -1220,6 +1234,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 </head>
 <body>
+<div id="rotate-msg"><div><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg><b>Turn your phone upright</b><span>Tide &amp; Tackle plays in portrait.</span></div></div>
 <div class="stage">
   <div class="ocean-wrap">
     <div class="top-bar">
@@ -1354,7 +1369,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.2</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.3</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -2586,7 +2601,16 @@ const GUIDE_SECTIONS=[
     +_gList(['Unlocks at <b>Level '+FRESH_UNLOCK_LVL+'</b>. Switch worlds with the <b>Travel to</b> pill.',
       'Freshwater pays <b>cash</b>. Gold and cash never convert.',
       'The <b>Midwest</b> is free. Every other region needs a one-time licence:'].concat(lic))
-    +'<h4>Fast travel</h4><p>Tap the <b>location pill</b> at the top to jump straight to any zone or region you can reach. The edge gates still work too.</p>';}},
+    +'<h4>Fast travel</h4><p>Tap the <b>location pill</b> at the top to jump straight to any zone or region you can reach. The edge gates still work too.</p>'
+    +'<h4>Home</h4>'
+    +_gList(['The <b>Travel to</b> pill has a third stop: <b>Home</b>, your own place. You can’t head home during a match or with a line in the water.',
+      'While you’re home, the ☰ <b>Shop</b> becomes the <b>Home Shop</b>. Pay with gold, cash or rubies.',
+      'Bigger homes have more rooms (bedrooms and a kitchen), joined by doors in the back wall. Walk into a door to go through.',
+      'Every room gets its own <b>paint</b>, <b>wallpaper</b> and <b>flooring</b>. Fill it with <b>furniture</b> (kitchen gear too) and <b>decorations</b>.',
+      'Tap <b>Decorate</b> to move, rotate, recolor or put away anything you own.',
+      'Tap a lamp, or anything with a light, to switch it on or off. Tap the <b>TV</b> for the remote: Fishing, Sports or News.',
+      'Your first <b>Trophy Plaque</b> is free. Tap it to mount one of your catches. Extra plaques cost 50 rubies, then 50 more for each one after.',
+      'All your <b>pets</b> live at home. Tap <b>Invite</b> to have friends over and walk around together.']);}},
   {id:'methods', label:'Methods', html:function(){
     return '<p>Each method is a real technique with its own tackle. Pick it from the rig bar.</p>'
       +METHODS.map(function(m){
@@ -12526,15 +12550,18 @@ const HOME_TYPES=[
    rooms:[{name:'Living Room', w:620, fd:300, wall:150, floor:'weathered', view:'sea', windows:1}]},
   {id:'bungalow', name:'Beach Bungalow', cost:60000, desc:'Bright and breezy, with two windows on the surf.',
    rooms:[{name:'Living Room', w:720, fd:320, wall:160, floor:'bamboo', view:'sea', windows:2}]},
-  {id:'cabin', name:'Lake Cabin', cost:120000, desc:'Dark plank floors and a view across the lake.',
-   rooms:[{name:'Living Room', w:780, fd:340, wall:165, floor:'dark', view:'lake', windows:2}]},
-  {id:'lighthouse', name:'Lighthouse', ruby:500, desc:'Two rooms with porthole windows: a living room up in the light and a bedroom below.',
+  {id:'cabin', name:'Lake Cabin', cost:120000, desc:'Dark plank floors, a view across the lake and a bedroom out back.',
+   rooms:[{name:'Living Room', w:780, fd:340, wall:165, floor:'dark', view:'lake', windows:2},
+          {name:'Bedroom', w:640, fd:320, wall:160, floor:'rich', view:'lake', windows:1}]},
+  {id:'lighthouse', name:'Lighthouse', ruby:500, desc:'Three round rooms with porthole windows: a living room up in the light, a bedroom and a kitchen.',
    rooms:[{name:'Living Room', w:660, fd:330, wall:172, floor:'checker', view:'night', windows:2, round:true},
-          {name:'Bedroom', w:620, fd:320, wall:165, floor:'dark', view:'sea', windows:1, round:true}]},
-  {id:'lodge', name:"Captain's Lodge", ruby:1500, desc:'Three rooms: a long living room with tall windows and two bedrooms.',
+          {name:'Bedroom', w:620, fd:320, wall:165, floor:'dark', view:'sea', windows:1, round:true},
+          {name:'Kitchen', w:600, fd:320, wall:165, floor:'tile', view:'sea', windows:1, round:true}]},
+  {id:'lodge', name:"Captain's Lodge", ruby:1500, desc:'Four rooms: a long living room with tall windows, two bedrooms and a kitchen.',
    rooms:[{name:'Living Room', w:940, fd:390, wall:182, floor:'rich', view:'mountain', windows:3},
           {name:'Bedroom', w:640, fd:340, wall:172, floor:'dark', view:'lake', windows:1},
-          {name:'Bedroom 2', w:700, fd:340, wall:172, floor:'tile', view:'mountain', windows:2}]}
+          {name:'Bedroom 2', w:700, fd:340, wall:172, floor:'herring', view:'mountain', windows:2},
+          {name:'Kitchen', w:720, fd:340, wall:172, floor:'checker', view:'mountain', windows:2}]}
 ];
 const HOME_FLOORS=[
   {id:'f_weathered', name:'Weathered Planks', st:'weathered', cost:6000},
@@ -12579,24 +12606,67 @@ const HOME_WALLPAPERS=[
 const HOME_TINTS=['#c0533a','#3a7fb8','#5b8f4a','#d9a33a','#8a5aa8','#3d4a5a','#e9e2d2','#c86a94'];
 function _hT(o){return HOME_TINTS[(o&&o.c)||0]||HOME_TINTS[0];}
 function _hRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}
+// Side-on chair/sofa profile: back cushion on the left, seat running right.
+function _hSideSeat(c,w,h,o){const t=_hT(o);c.fillStyle='#5a3a1e';c.fillRect(-w/2+5,-8,6,8);c.fillRect(w/2-11,-8,6,8);c.fillStyle=_hShade(t,.72);_hRR(c,-w/2,-h,19,h-6,9);c.fill();c.fillStyle=_hShade(t,.88);_hRR(c,-w/2+6,-h*0.44,w-6,h*0.44-6,8);c.fill();c.fillStyle=t;_hRR(c,-w/2+16,-h*0.52,w-18,h*0.16,6);c.fill();c.fillStyle=_hShade(t,.8);_hRR(c,-w/2+9,-h*0.66,w-9,13,6);c.fill();c.fillStyle='rgba(255,255,255,.12)';c.fillRect(-w/2+12,-h*0.66+2,w-16,3);}
+// Kitchen base cabinet, front and side.
+function _hCounter(c,w,h){c.fillStyle='#f1ece2';c.fillRect(-w/2+3,-h+10,w-6,h-14);c.fillStyle='rgba(90,70,50,.22)';c.fillRect(-w/2+3,-h+20,w-6,2);c.strokeStyle='rgba(90,70,50,.35)';c.lineWidth=1.5;c.strokeRect(-w/2+8,-h+26,w/2-12,h-36);c.strokeRect(4,-h+26,w/2-12,h-36);c.fillStyle='#8a929b';c.fillRect(-9,-h+30,3,10);c.fillRect(6,-h+30,3,10);c.fillRect(-10,-h+14,20,2.5);c.fillStyle='#2a2a2a';c.fillRect(-w/2+6,-4,w-12,4);c.fillStyle='#3d3f44';_hRR(c,-w/2,-h,w,11,3);c.fill();c.fillStyle='rgba(255,255,255,.12)';c.fillRect(-w/2+4,-h+2,w-8,2);}
+function _hCounterSide(c,w,h){c.fillStyle='#e2dbcd';c.fillRect(-w/2+3,-h+10,w-8,h-14);c.fillStyle='#f1ece2';c.fillRect(w/2-8,-h+11,4,h-15);c.fillStyle='#8a929b';c.fillRect(w/2-4,-h+30,3,10);c.fillStyle='#2a2a2a';c.fillRect(-w/2+3,-4,w-14,4);c.fillStyle='#3d3f44';_hRR(c,-w/2,-h,w,11,3);c.fill();}
+// TV channels.
+function _tvSports(c,x,y,w,h,t){
+  c.fillStyle='#3f9a4a';c.fillRect(x,y,w,h);
+  c.fillStyle='rgba(255,255,255,.07)';for(let i=1;i<6;i+=2)c.fillRect(x+i*w/6,y,w/6,h);
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.1;c.strokeRect(x+4,y+12,w-8,h-15);
+  c.beginPath();c.moveTo(x+w/2,y+12);c.lineTo(x+w/2,y+h-3);c.stroke();c.beginPath();c.arc(x+w/2,y+h/2+4,7,0,6.28);c.stroke();
+  c.strokeRect(x+4,y+h/2-4,8,16);c.strokeRect(x+w-12,y+h/2-4,8,16);
+  const bx=x+w/2+Math.sin(t*0.9)*w*0.34+Math.sin(t*2.3)*4, by=y+h/2+4+Math.sin(t*1.3+1)*h*0.22;
+  for(let k=0;k<8;k++){
+    const team=k%2, ang=k*0.8+t*0.5, rr=8+(k>>1)*5;
+    const px=Math.max(x+6,Math.min(x+w-6,bx+Math.cos(ang)*rr+(team?7:-7))), py=Math.max(y+15,Math.min(y+h-5,by+Math.sin(ang*1.3)*rr*0.6));
+    c.fillStyle=team?'#e9533a':'#3a6fd4';c.beginPath();c.arc(px,py,2.5,0,6.28);c.fill();
+    c.fillStyle='#f2d0a8';c.beginPath();c.arc(px,py-3,1.3,0,6.28);c.fill();
+  }
+  c.fillStyle='#fff';c.beginPath();c.arc(bx,by,1.7,0,6.28);c.fill();
+  const a=Math.floor(t/23)%4, b=Math.floor(t/31)%3;
+  c.fillStyle='rgba(15,20,30,.88)';c.fillRect(x+3,y+2,50,9);c.fillStyle='#3a6fd4';c.fillRect(x+3,y+2,3,9);c.fillStyle='#e9533a';c.fillRect(x+50,y+2,3,9);
+  c.fillStyle='#fff';c.font='800 6px Nunito, sans-serif';c.textAlign='center';c.fillText('BAY '+a+' - '+b+' REEF',x+28,y+8.6);c.textAlign='left';
+}
+function _tvNews(c,x,y,w,h,t){
+  const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#1d3a66');g.addColorStop(1,'#0f2040');c.fillStyle=g;c.fillRect(x,y,w,h);
+  const gx=x+w*0.74, gy=y+h*0.34;
+  c.strokeStyle='rgba(130,190,255,.45)';c.lineWidth=1;c.beginPath();c.arc(gx,gy,11,0,6.28);c.stroke();
+  c.beginPath();c.ellipse(gx,gy,4+3*Math.abs(Math.sin(t*0.6)),11,0,0,6.28);c.stroke();c.beginPath();c.moveTo(gx-11,gy);c.lineTo(gx+11,gy);c.stroke();
+  const ax=x+w*0.3, ay=y+h*0.6, talk=Math.sin(t*11)>0.2;
+  c.fillStyle='#2b2f3a';_hRR(c,ax-11,ay-5,22,18,6);c.fill();
+  c.fillStyle='#f4efe4';c.beginPath();c.moveTo(ax-3,ay-5);c.lineTo(ax+3,ay-5);c.lineTo(ax,ay+2);c.closePath();c.fill();
+  c.fillStyle='#c0533a';c.fillRect(ax-1,ay-4,2,6);
+  c.fillStyle='#e0b48a';c.beginPath();c.arc(ax,ay-11,5.5,0,6.28);c.fill();
+  c.fillStyle='#4a2e16';c.beginPath();c.arc(ax,ay-12.5,5.6,Math.PI,0);c.fill();
+  c.fillStyle='#3a2410';c.fillRect(ax-1.2,ay-8.6,2.4,talk?1.8:0.7);
+  c.fillStyle='#c9d3e0';c.fillRect(x,y+h*0.7,w,h*0.1);
+  c.fillStyle='#c0392b';c.fillRect(x,y+h-15,30,8);c.fillStyle='#fff';c.font='800 5.5px Nunito, sans-serif';c.textAlign='left';c.fillText('TIDE NEWS',x+2,y+h-9.4);
+  c.fillStyle='rgba(255,255,255,.93)';c.fillRect(x+30,y+h-15,w-30,8);c.fillStyle='#1d2a40';c.fillText('LIVE · Big bite offshore',x+33,y+h-9.4);
+  c.fillStyle='#0b1426';c.fillRect(x,y+h-7,w,7);
+  const msg='Redfish schooling on the flats  ·  Storm front moving in tonight  ·  Record grouper weighed at the dock  ·  Tarpon run starts early  ·  ';
+  c.save();c.beginPath();c.rect(x,y+h-7,w,7);c.clip();c.fillStyle='#ffd24a';const tw=c.measureText(msg).width, off=(t*14)%tw;c.fillText(msg+msg,x-off,y+h-1.8);c.restore();
+}
 function _hShade(hex,k){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;r=Math.max(0,Math.min(255,Math.round(r*k)));g=Math.max(0,Math.min(255,Math.round(g*k)));b=Math.max(0,Math.min(255,Math.round(b*k)));return 'rgb('+r+','+g+','+b+')';}
 // Every item draws with its origin at its anchor: the BASE centre for floor
 // items, the CENTRE for wall items. w/h are its size in room units.
 const HOME_ITEMS=[
   // ---- Furniture ----
-  {id:'armchair', name:'Armchair', cat:'furn', on:'floor', w:70, h:66, cost:9000, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=_hShade(t,.75);_hRR(c,-w/2,-h,w,h*0.62,12);c.fill();c.fillStyle=t;_hRR(c,-w/2+8,-h*0.55,w-16,h*0.4,8);c.fill();c.fillStyle=_hShade(t,.85);_hRR(c,-w/2,-h*0.62,14,h*0.55,6);c.fill();_hRR(c,w/2-14,-h*0.62,14,h*0.55,6);c.fill();c.fillStyle='#5a3a1e';c.fillRect(-w/2+6,-8,6,8);c.fillRect(w/2-12,-8,6,8);}},
-  {id:'sofa', name:'Sofa', cat:'furn', on:'floor', w:150, h:70, cost:22000, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=_hShade(t,.72);_hRR(c,-w/2,-h,w,h*0.6,14);c.fill();c.fillStyle=t;_hRR(c,-w/2+12,-h*0.55,w/2-14,h*0.4,8);c.fill();_hRR(c,2,-h*0.55,w/2-14,h*0.4,8);c.fill();c.fillStyle=_hShade(t,.85);_hRR(c,-w/2,-h*0.65,16,h*0.6,7);c.fill();_hRR(c,w/2-16,-h*0.65,16,h*0.6,7);c.fill();c.fillStyle='#5a3a1e';c.fillRect(-w/2+8,-8,7,8);c.fillRect(w/2-15,-8,7,8);}},
-  {id:'bed', name:'Bed', cat:'furn', on:'floor', w:120, h:84, cost:25000, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle='#7a4f2a';_hRR(c,-w/2,-h,w,26,6);c.fill();c.fillStyle='#8d5c31';c.fillRect(-w/2,-h+22,w,h-30);c.fillStyle='#f4efe4';_hRR(c,-w/2+6,-h+26,w-12,h-40,6);c.fill();c.fillStyle='#fff';_hRR(c,-w/2+14,-h+30,w/2-20,16,6);c.fill();_hRR(c,6,-h+30,w/2-20,16,6);c.fill();c.fillStyle=t;_hRR(c,-w/2+6,-h+50,w-12,h-56,6);c.fill();c.fillStyle=_hShade(t,.8);c.fillRect(-w/2+6,-h+50,w-12,5);c.fillStyle='#5a3a1e';c.fillRect(-w/2+2,-8,7,8);c.fillRect(w/2-9,-8,7,8);}},
-  {id:'coffeetable', name:'Coffee Table', cat:'furn', on:'floor', w:90, h:34, cost:7000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+8,-h+10,8,h-10);c.fillRect(w/2-16,-h+10,8,h-10);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h,w,14,5);c.fill();c.fillStyle='rgba(255,255,255,.15)';c.fillRect(-w/2+6,-h+2,w-12,3);}},
-  {id:'diningtable', name:'Dining Table', cat:'furn', on:'floor', w:120, h:58, cost:16000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+10,-h+14,9,h-14);c.fillRect(w/2-19,-h+14,9,h-14);c.fillStyle='#a4723f';_hRR(c,-w/2,-h,w,18,5);c.fill();c.fillStyle='#e9e2d2';c.beginPath();c.ellipse(-20,-h+6,9,4,0,0,6.28);c.ellipse(22,-h+6,9,4,0,0,6.28);c.fill();}},
-  {id:'chair', name:'Wooden Chair', cat:'furn', on:'floor', w:40, h:62, cost:3000, draw:function(c,w,h){c.fillStyle='#7a4f2a';c.fillRect(-w/2+3,-h,6,h);c.fillRect(w/2-9,-h,6,h);c.fillRect(-w/2+3,-h,w-6,6);c.fillRect(-w/2+3,-h+14,w-6,5);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h*0.48,w,9,3);c.fill();}},
-  {id:'stool', name:'Bar Stool', cat:'furn', on:'floor', w:32, h:44, cost:2500, tint:true, draw:function(c,w,h,o){c.strokeStyle='#5a3a1e';c.lineWidth=4;c.beginPath();c.moveTo(-10,0);c.lineTo(-5,-h+8);c.moveTo(10,0);c.lineTo(5,-h+8);c.stroke();c.fillStyle=_hT(o);c.beginPath();c.ellipse(0,-h+6,w/2,7,0,0,6.28);c.fill();}},
-  {id:'bookshelf', name:'Bookshelf', cat:'furn', on:'floor', w:80, h:120, cost:15000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2,-h,w,h);c.fillStyle='#4a2e16';for(let i=0;i<3;i++)c.fillRect(-w/2+5,-h+8+i*37,w-10,30);const cols=['#c0533a','#3a7fb8','#d9a33a','#5b8f4a','#8a5aa8','#e9e2d2'];for(let i=0;i<3;i++){let x=-w/2+7;let k=i*2;while(x<w/2-12){const bw=6+((k*7)%5);c.fillStyle=cols[k%cols.length];c.fillRect(x,-h+12+i*37,bw,26-((k*3)%6));x+=bw+1;k++;}}}},
-  {id:'workbench', name:'Tackle Bench', cat:'furn', on:'floor', w:110, h:72, cost:18000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+6,-h+20,8,h-20);c.fillRect(w/2-14,-h+20,8,h-20);c.fillStyle='#8d5c31';c.fillRect(-w/2,-h+16,w,12);c.fillStyle='#3d4a5a';_hRR(c,-w/2+10,-h,40,16,3);c.fill();c.fillStyle='#d9a33a';c.fillRect(-w/2+14,-h+5,32,3);c.strokeStyle='#ccc';c.lineWidth=1.5;c.beginPath();c.moveTo(10,-h+16);c.lineTo(44,-h-30);c.stroke();c.fillStyle='#c0533a';c.beginPath();c.arc(20,-h+9,4,0,6.28);c.fill();}},
-  {id:'stove', name:'Wood Stove', cat:'furn', on:'floor', w:70, h:96, cost:24000, draw:function(c,w,h){const t=performance.now()/1000;c.fillStyle='#2a2d33';c.fillRect(-6,-h,12,h-50);c.fillStyle='#33373e';_hRR(c,-w/2,-56,w,52,8);c.fill();c.fillStyle='#1c1e22';c.fillRect(-w/2+4,-6,8,6);c.fillRect(w/2-12,-6,8,6);const f=0.6+0.4*Math.sin(t*7);c.fillStyle='rgba(255,'+Math.round(120+60*f)+',40,.95)';_hRR(c,-18,-44,36,26,5);c.fill();c.fillStyle='rgba(255,230,120,'+(0.5*f)+')';c.beginPath();c.ellipse(0,-34,10,8,0,0,6.28);c.fill();}},
-  {id:'hammock', name:'Hammock', cat:'furn', on:'floor', w:150, h:80, cost:20000, tint:true, draw:function(c,w,h,o){c.strokeStyle='#7a4f2a';c.lineWidth=6;c.beginPath();c.moveTo(-w/2,0);c.lineTo(-w/2,-h);c.moveTo(w/2,0);c.lineTo(w/2,-h);c.stroke();c.strokeStyle=_hT(o);c.lineWidth=12;c.beginPath();c.moveTo(-w/2+4,-h+8);c.quadraticCurveTo(0,-h*0.15,w/2-4,-h+8);c.stroke();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-w/2+6,-h+4);c.quadraticCurveTo(0,-h*0.2,w/2-6,-h+4);c.stroke();}},
-  {id:'desk', name:'Writing Desk', cat:'furn', on:'floor', w:96, h:66, cost:13000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+4,-h+14,30,h-14);c.fillRect(w/2-10,-h+14,6,h-14);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h,w,15,4);c.fill();c.fillStyle='#d9a33a';c.fillRect(-w/2+14,-h+24,10,3);c.fillRect(-w/2+14,-h+40,10,3);c.fillStyle='#f4efe4';c.fillRect(8,-h-4,24,4);}},
-  {id:'tv', name:'Fishing Channel TV', cat:'furn', on:'floor', w:116, h:104, ruby:200, draw:function(c,w,h){
+  {id:'armchair', sw:62, side:function(c,w,h,o){_hSideSeat(c,w,h,o);}, name:'Armchair', cat:'furn', on:'floor', w:70, h:66, cost:9000, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=_hShade(t,.75);_hRR(c,-w/2,-h,w,h*0.62,12);c.fill();c.fillStyle=t;_hRR(c,-w/2+8,-h*0.55,w-16,h*0.4,8);c.fill();c.fillStyle=_hShade(t,.85);_hRR(c,-w/2,-h*0.62,14,h*0.55,6);c.fill();_hRR(c,w/2-14,-h*0.62,14,h*0.55,6);c.fill();c.fillStyle='#5a3a1e';c.fillRect(-w/2+6,-8,6,8);c.fillRect(w/2-12,-8,6,8);}},
+  {id:'sofa', sw:74, side:function(c,w,h,o){_hSideSeat(c,w,h,o);}, name:'Sofa', cat:'furn', on:'floor', w:150, h:70, cost:22000, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=_hShade(t,.72);_hRR(c,-w/2,-h,w,h*0.6,14);c.fill();c.fillStyle=t;_hRR(c,-w/2+12,-h*0.55,w/2-14,h*0.4,8);c.fill();_hRR(c,2,-h*0.55,w/2-14,h*0.4,8);c.fill();c.fillStyle=_hShade(t,.85);_hRR(c,-w/2,-h*0.65,16,h*0.6,7);c.fill();_hRR(c,w/2-16,-h*0.65,16,h*0.6,7);c.fill();c.fillStyle='#5a3a1e';c.fillRect(-w/2+8,-8,7,8);c.fillRect(w/2-15,-8,7,8);}},
+  {id:'bed', sw:176, side:function(c,w,h,o){const t=_hT(o);c.fillStyle='#5a3a1e';c.fillRect(-w/2+3,-8,7,8);c.fillRect(w/2-10,-8,7,8);c.fillStyle='#8d5c31';c.fillRect(-w/2+10,-h*0.36,w-20,14);c.fillStyle='#f4efe4';_hRR(c,-w/2+12,-h*0.54,w-26,h*0.21,6);c.fill();c.fillStyle='#fff';_hRR(c,-w/2+16,-h*0.66,34,14,7);c.fill();c.fillStyle=t;_hRR(c,-w/2+48,-h*0.58,w-62,h*0.27,7);c.fill();c.fillStyle=_hShade(t,.8);c.fillRect(-w/2+48,-h*0.36,w-62,5);c.fillStyle='#7a4f2a';_hRR(c,-w/2,-h,15,h-4,5);c.fill();_hRR(c,w/2-13,-h*0.56,13,h*0.56-4,4);c.fill();c.fillStyle='rgba(255,230,190,.18)';c.fillRect(-w/2+3,-h+4,3,h-14);}, name:'Bed', cat:'furn', on:'floor', w:120, h:84, cost:25000, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle='#7a4f2a';_hRR(c,-w/2,-h,w,26,6);c.fill();c.fillStyle='#8d5c31';c.fillRect(-w/2,-h+22,w,h-30);c.fillStyle='#f4efe4';_hRR(c,-w/2+6,-h+26,w-12,h-40,6);c.fill();c.fillStyle='#fff';_hRR(c,-w/2+14,-h+30,w/2-20,16,6);c.fill();_hRR(c,6,-h+30,w/2-20,16,6);c.fill();c.fillStyle=t;_hRR(c,-w/2+6,-h+50,w-12,h-56,6);c.fill();c.fillStyle=_hShade(t,.8);c.fillRect(-w/2+6,-h+50,w-12,5);c.fillStyle='#5a3a1e';c.fillRect(-w/2+2,-8,7,8);c.fillRect(w/2-9,-8,7,8);}},
+  {id:'coffeetable', sw:56, name:'Coffee Table', cat:'furn', on:'floor', w:90, h:34, cost:7000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+8,-h+10,8,h-10);c.fillRect(w/2-16,-h+10,8,h-10);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h,w,14,5);c.fill();c.fillStyle='rgba(255,255,255,.15)';c.fillRect(-w/2+6,-h+2,w-12,3);}},
+  {id:'diningtable', sw:72, name:'Dining Table', cat:'furn', on:'floor', w:120, h:58, cost:16000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+10,-h+14,9,h-14);c.fillRect(w/2-19,-h+14,9,h-14);c.fillStyle='#a4723f';_hRR(c,-w/2,-h,w,18,5);c.fill();c.fillStyle='#e9e2d2';c.beginPath();c.ellipse(-20,-h+6,9,4,0,0,6.28);c.ellipse(22,-h+6,9,4,0,0,6.28);c.fill();}},
+  {id:'chair', sw:40, side:function(c,w,h){c.fillStyle='#7a4f2a';c.fillRect(-w/2+3,-h,7,h);c.fillRect(w/2-9,-h*0.46,6,h*0.46);c.fillStyle='#6e4626';c.fillRect(-w/2+1,-h+3,11,5);c.fillRect(-w/2+1,-h+16,11,5);c.fillStyle='#9a6a3c';_hRR(c,-w/2+3,-h*0.5,w-5,8,3);c.fill();c.fillStyle='rgba(255,230,190,.2)';c.fillRect(-w/2+5,-h+2,2,h-6);}, name:'Wooden Chair', cat:'furn', on:'floor', w:40, h:62, cost:3000, draw:function(c,w,h){c.fillStyle='#7a4f2a';c.fillRect(-w/2+3,-h,6,h);c.fillRect(w/2-9,-h,6,h);c.fillRect(-w/2+3,-h,w-6,6);c.fillRect(-w/2+3,-h+14,w-6,5);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h*0.48,w,9,3);c.fill();}},
+  {id:'stool', sym:true, name:'Bar Stool', cat:'furn', on:'floor', w:32, h:44, cost:2500, tint:true, draw:function(c,w,h,o){c.strokeStyle='#5a3a1e';c.lineWidth=4;c.beginPath();c.moveTo(-10,0);c.lineTo(-5,-h+8);c.moveTo(10,0);c.lineTo(5,-h+8);c.stroke();c.fillStyle=_hT(o);c.beginPath();c.ellipse(0,-h+6,w/2,7,0,0,6.28);c.fill();}},
+  {id:'bookshelf', sw:34, side:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2,-h,w,h);c.fillStyle='#5a3a1e';c.fillRect(-w/2,-h,5,h);c.fillStyle='rgba(255,230,190,.14)';c.fillRect(-w/2+5,-h,w-5,3);c.fillStyle='#4a2e16';for(let i=0;i<4;i++)c.fillRect(w/2-5,-h+5+i*37,5,4);c.fillStyle='#c0533a';c.fillRect(w/2-3,-h+14,3,22);c.fillStyle='#3a7fb8';c.fillRect(w/2-3,-h+52,3,20);}, name:'Bookshelf', cat:'furn', on:'floor', w:80, h:120, cost:15000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2,-h,w,h);c.fillStyle='#4a2e16';for(let i=0;i<3;i++)c.fillRect(-w/2+5,-h+8+i*37,w-10,30);const cols=['#c0533a','#3a7fb8','#d9a33a','#5b8f4a','#8a5aa8','#e9e2d2'];for(let i=0;i<3;i++){let x=-w/2+7;let k=i*2;while(x<w/2-12){const bw=6+((k*7)%5);c.fillStyle=cols[k%cols.length];c.fillRect(x,-h+12+i*37,bw,26-((k*3)%6));x+=bw+1;k++;}}}},
+  {id:'workbench', sw:56, side:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+4,-h+20,7,h-20);c.fillRect(w/2-11,-h+20,7,h-20);c.fillRect(-w/2+4,-16,w-8,4);c.fillStyle='#8d5c31';c.fillRect(-w/2,-h+16,w,12);c.fillStyle='#3d4a5a';_hRR(c,-w/2+6,-h,26,16,3);c.fill();c.fillStyle='#d9a33a';c.fillRect(-w/2+9,-h+5,20,3);c.strokeStyle='#ccc';c.lineWidth=1.5;c.beginPath();c.moveTo(w/2-10,-h+16);c.lineTo(w/2-4,-h-30);c.stroke();}, name:'Tackle Bench', cat:'furn', on:'floor', w:110, h:72, cost:18000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+6,-h+20,8,h-20);c.fillRect(w/2-14,-h+20,8,h-20);c.fillStyle='#8d5c31';c.fillRect(-w/2,-h+16,w,12);c.fillStyle='#3d4a5a';_hRR(c,-w/2+10,-h,40,16,3);c.fill();c.fillStyle='#d9a33a';c.fillRect(-w/2+14,-h+5,32,3);c.strokeStyle='#ccc';c.lineWidth=1.5;c.beginPath();c.moveTo(10,-h+16);c.lineTo(44,-h-30);c.stroke();c.fillStyle='#c0533a';c.beginPath();c.arc(20,-h+9,4,0,6.28);c.fill();}},
+  {id:'stove', sw:62, light:true, side:function(c,w,h,o){c.fillStyle='#2a2d33';c.fillRect(-w/2+8,-h,12,h-50);c.fillStyle='#33373e';_hRR(c,-w/2,-56,w,52,8);c.fill();c.fillStyle='#1c1e22';c.fillRect(-w/2+4,-6,8,6);c.fillRect(w/2-12,-6,8,6);c.fillStyle='#4a4f58';c.fillRect(w/2-4,-48,4,32);c.fillRect(w/2,-35,5,4);if(!(o&&o.off)){const f=0.6+0.4*Math.sin(performance.now()/1000*7);c.fillStyle='rgba(255,'+Math.round(140+60*f)+',60,'+(0.35+0.3*f)+')';c.fillRect(w/2-1,-46,2,28);}}, name:'Wood Stove', cat:'furn', on:'floor', w:70, h:96, cost:24000, draw:function(c,w,h,o){const t=performance.now()/1000;c.fillStyle='#2a2d33';c.fillRect(-6,-h,12,h-50);c.fillStyle='#33373e';_hRR(c,-w/2,-56,w,52,8);c.fill();c.fillStyle='#1c1e22';c.fillRect(-w/2+4,-6,8,6);c.fillRect(w/2-12,-6,8,6);if(o&&o.off){c.fillStyle='#16181b';_hRR(c,-18,-44,36,26,5);c.fill();c.fillStyle='rgba(140,140,140,.35)';c.fillRect(-12,-24,24,3);return;}const f=0.6+0.4*Math.sin(t*7);c.fillStyle='rgba(255,'+Math.round(120+60*f)+',40,.95)';_hRR(c,-18,-44,36,26,5);c.fill();c.fillStyle='rgba(255,230,120,'+(0.5*f)+')';c.beginPath();c.ellipse(0,-34,10,8,0,0,6.28);c.fill();}},
+  {id:'hammock', sw:46, side:function(c,w,h,o){const t=_hT(o);c.fillStyle=t;c.beginPath();c.moveTo(-w/2+6,-h+10);c.quadraticCurveTo(-w/2+2,-h*0.2,0,-h*0.22);c.quadraticCurveTo(w/2-2,-h*0.2,w/2-6,-h+10);c.quadraticCurveTo(0,-h*0.45,-w/2+6,-h+10);c.fill();c.strokeStyle='#7a4f2a';c.lineWidth=7;c.beginPath();c.moveTo(0,0);c.lineTo(0,-h);c.stroke();}, name:'Hammock', cat:'furn', on:'floor', w:150, h:80, cost:20000, tint:true, draw:function(c,w,h,o){c.strokeStyle='#7a4f2a';c.lineWidth=6;c.beginPath();c.moveTo(-w/2,0);c.lineTo(-w/2,-h);c.moveTo(w/2,0);c.lineTo(w/2,-h);c.stroke();c.strokeStyle=_hT(o);c.lineWidth=12;c.beginPath();c.moveTo(-w/2+4,-h+8);c.quadraticCurveTo(0,-h*0.15,w/2-4,-h+8);c.stroke();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-w/2+6,-h+4);c.quadraticCurveTo(0,-h*0.2,w/2-6,-h+4);c.stroke();}},
+  {id:'desk', sw:60, side:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+4,-h+14,6,h-14);c.fillRect(w/2-10,-h+14,6,h-14);c.fillRect(-w/2+4,-18,w-8,4);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h,w,15,4);c.fill();c.fillStyle='#d9a33a';c.fillRect(w/2-2,-h+5,4,5);c.fillStyle='#f4efe4';c.fillRect(-8,-h-4,22,4);}, name:'Writing Desk', cat:'furn', on:'floor', w:96, h:66, cost:13000, draw:function(c,w,h){c.fillStyle='#6e4626';c.fillRect(-w/2+4,-h+14,30,h-14);c.fillRect(w/2-10,-h+14,6,h-14);c.fillStyle='#9a6a3c';_hRR(c,-w/2,-h,w,15,4);c.fill();c.fillStyle='#d9a33a';c.fillRect(-w/2+14,-h+24,10,3);c.fillRect(-w/2+14,-h+40,10,3);c.fillStyle='#f4efe4';c.fillRect(8,-h-4,24,4);}},
+  {id:'tv', name:'Big Screen TV', sw:48, light:true, side:function(c,w,h,o){c.fillStyle='#6e4626';_hRR(c,-w/2,-36,w,32,4);c.fill();c.fillStyle='#4a2e16';c.fillRect(-w/2+4,-4,6,4);c.fillRect(w/2-10,-4,6,4);c.fillStyle='#d9a33a';c.fillRect(w/2-3,-22,3,3);c.fillStyle='#2a2d33';c.fillRect(-4,-45,8,10);_hRR(c,-15,-39,30,4,2);c.fill();c.fillStyle='#1b1d22';_hRR(c,-6,-h,10,h-45,3);c.fill();c.fillStyle='#3a3f48';c.fillRect(-4,-h+3,2,h-52);c.fillStyle=(o&&o.off)?'#5a2a2a':'rgba(140,210,255,.65)';c.fillRect(3,-h+4,1.5,h-54);}, cat:'furn', on:'floor', w:116, h:104, ruby:200, draw:function(c,w,h,o){
     const t=performance.now()/1000;
     // media cabinet
     c.fillStyle='#6e4626';_hRR(c,-w/2,-36,w,32,4);c.fill();
@@ -12612,6 +12682,11 @@ const HOME_ITEMS=[
     c.strokeStyle='#3a3f48';c.lineWidth=1.5;_hRR(c,sx+1,sy+1,sw-2,sh-2,5);c.stroke();
     const ix=sx+5, iy=sy+5, iw=sw-10, ih=sh-13;
     c.save();c.beginPath();c.rect(ix,iy,iw,ih);c.clip();
+    const ch=((o&&o.ch)|0)%3, off=!!(o&&o.off);
+    if(off){c.fillStyle='#0b0d11';c.fillRect(ix,iy,iw,ih);}
+    else if(ch===1)_tvSports(c,ix,iy,iw,ih,t);
+    else if(ch===2)_tvNews(c,ix,iy,iw,ih,t);
+    else{
     // under the water
     const g=c.createLinearGradient(0,iy,0,iy+ih);g.addColorStop(0,'#62c0e4');g.addColorStop(1,'#1c5f86');
     c.fillStyle=g;c.fillRect(ix,iy,iw,ih);
@@ -12636,24 +12711,61 @@ const HOME_ITEMS=[
     const ph2=(t*0.15+0.5)%2, u2=ph2<1?ph2:2-ph2, d2=ph2<1?-1:1;
     c.fillStyle='rgba(255,236,150,.9)';
     for(let k=0;k<3;k++){const sx2=ix+14+(1-u2)*(iw-28)+k*6*d2*-1, sy2=iy+ih*0.2+k*4;c.save();c.translate(sx2,sy2);c.scale(d2,1);c.beginPath();c.ellipse(0,0,4,2,0,0,6.28);c.fill();c.beginPath();c.moveTo(-3,0);c.lineTo(-6,-2);c.lineTo(-6,2);c.closePath();c.fill();c.restore();}
+    c.fillStyle='rgba(255,255,255,.75)';c.font='800 6px Nunito, sans-serif';c.textAlign='right';c.fillText('FISH TV',ix+iw-3,iy+8);c.textAlign='left';
+    }
     c.restore();
     // glass glare, power light, badge
     c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.moveTo(ix,iy);c.lineTo(ix+iw*0.42,iy);c.lineTo(ix+iw*0.22,iy+ih);c.lineTo(ix,iy+ih);c.closePath();c.fill();
     c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-6,sy+sh-6,12,1.6);
-    c.fillStyle='#5fe08a';c.beginPath();c.arc(sx+sw-9,sy+sh-5.2,1.6,0,6.28);c.fill();
+    c.fillStyle=off?'#e0533a':'#5fe08a';c.beginPath();c.arc(sx+sw-9,sy+sh-5.2,1.6,0,6.28);c.fill();
   }},
+  // ---- Kitchen (V0.9.9.9.3) ----
+  {id:'fridge', name:'Fridge', cat:'furn', on:'floor', w:72, h:136, cost:26000, sw:66,
+   draw:function(c,w,h){c.fillStyle='#3d3d3d';c.fillRect(-w/2+6,-4,8,4);c.fillRect(w/2-14,-4,8,4);c.fillStyle='#dfe4e8';_hRR(c,-w/2,-h,w,h-4,8);c.fill();c.fillStyle='#c3cad0';c.fillRect(-w/2,-h*0.64,w,3);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-w/2+5,-h+7,4,h-18);c.fillStyle='#8a929b';_hRR(c,w/2-13,-h+14,5,24,2);c.fill();_hRR(c,w/2-13,-h*0.58,5,38,2);c.fill();c.fillStyle='#f4efe4';c.fillRect(-16,-h*0.5,15,19);c.fillStyle='#3a7fb8';c.fillRect(-15,-h*0.5+4,13,2);c.fillRect(-15,-h*0.5+8,9,2);c.fillStyle='#c0533a';c.beginPath();c.arc(-8,-h*0.5-1,3,0,6.28);c.fill();c.fillStyle='#d9a33a';c.beginPath();c.arc(8,-h*0.38,3.5,0,6.28);c.fill();},
+   side:function(c,w,h){c.fillStyle='#3d3d3d';c.fillRect(-w/2+5,-4,8,4);c.fillRect(w/2-13,-4,8,4);c.fillStyle='#cdd3d8';_hRR(c,-w/2,-h,w,h-4,6);c.fill();c.fillStyle='#e8ecef';c.fillRect(w/2-9,-h+1,9,h-6);c.fillStyle='#b3bac1';c.fillRect(w/2-9,-h*0.64,9,3);c.fillStyle='#8a929b';c.fillRect(w/2,-h+14,4,24);c.fillRect(w/2,-h*0.58,4,38);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-w/2+4,-h+6,3,h-16);}},
+  {id:'counter', name:'Kitchen Counter', cat:'furn', on:'floor', w:100, h:72, cost:12000, sw:60,
+   draw:function(c,w,h){_hCounter(c,w,h);c.fillStyle='#b98b4e';_hRR(c,-w/2+10,-h-4,32,5,2);c.fill();c.fillStyle='#d9a33a';_hRR(c,w/2-28,-h-15,15,15,3);c.fill();c.fillStyle='#7a4f2a';c.fillRect(w/2-29,-h-18,17,4);},
+   side:function(c,w,h){_hCounterSide(c,w,h);c.fillStyle='#d9a33a';_hRR(c,-8,-h-15,15,15,3);c.fill();c.fillStyle='#7a4f2a';c.fillRect(-9,-h-18,17,4);}},
+  {id:'sink', name:'Kitchen Sink', cat:'furn', on:'floor', w:100, h:72, cost:14000, sw:60,
+   draw:function(c,w,h){_hCounter(c,w,h);c.fillStyle='#aab3bb';c.fillRect(-30,-h-2,60,3);c.strokeStyle='#a9b2bb';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(0,-h-1);c.lineTo(0,-h-24);c.quadraticCurveTo(0,-h-32,9,-h-31);c.quadraticCurveTo(15,-h-30,15,-h-23);c.stroke();c.lineCap='butt';c.fillStyle='#8a929b';c.beginPath();c.arc(-9,-h-4,3,0,6.28);c.arc(9,-h-4,3,0,6.28);c.fill();},
+   side:function(c,w,h){_hCounterSide(c,w,h);c.strokeStyle='#a9b2bb';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(-w/2+12,-h-1);c.lineTo(-w/2+12,-h-24);c.quadraticCurveTo(-w/2+12,-h-34,-w/2+24,-h-32);c.quadraticCurveTo(-w/2+32,-h-30,-w/2+32,-h-22);c.stroke();c.lineCap='butt';}},
+  {id:'range', name:'Kitchen Range', cat:'furn', on:'floor', w:80, h:76, cost:20000, sw:62,
+   draw:function(c,w,h){c.fillStyle='#cfd4d9';c.fillRect(-w/2,-h-16,w,18);c.fillStyle='#3d3f44';for(let i=0;i<4;i++){c.beginPath();c.arc(-24+i*16,-h-7,3.2,0,6.28);c.fill();}c.fillStyle='#e6e9ec';_hRR(c,-w/2,-h,w,h-4,4);c.fill();c.fillStyle='#2a2a2a';c.fillRect(-w/2+4,-4,w-8,4);c.fillStyle='#2b2f35';_hRR(c,-w/2+8,-h+22,w-16,h-34,4);c.fill();c.fillStyle='rgba(255,255,255,.12)';c.fillRect(-w/2+12,-h+26,w-24,4);c.fillStyle='#8a929b';c.fillRect(-w/2+12,-h+14,w-24,3);c.fillStyle='#4a4f58';_hRR(c,-30,-h-14,26,14,3);c.fill();c.fillRect(-34,-h-11,6,3);c.fillStyle='#8d5c31';_hRR(c,6,-h-6,26,6,3);c.fill();c.fillRect(30,-h-5,12,3);c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(-17,-h-20-Math.sin(performance.now()/400)*2,3,0,6.28);c.fill();},
+   side:function(c,w,h){c.fillStyle='#cfd4d9';c.fillRect(-w/2,-h-16,8,18);c.fillStyle='#d9dde1';_hRR(c,-w/2,-h,w,h-4,4);c.fill();c.fillStyle='#2a2a2a';c.fillRect(-w/2+4,-4,w-10,4);c.fillStyle='#2b2f35';c.fillRect(w/2-5,-h+22,5,h-34);c.fillStyle='#8a929b';c.fillRect(w/2,-h+12,5,4);c.fillStyle='#4a4f58';_hRR(c,-14,-h-14,26,14,3);c.fill();c.fillRect(12,-h-11,8,3);c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(-1,-h-20-Math.sin(performance.now()/400)*2,3,0,6.28);c.fill();}},
+  {id:'island', name:'Kitchen Island', cat:'furn', on:'floor', w:150, h:72, cost:24000, sw:84, tint:true,
+   draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=t;c.fillRect(-w/2+6,-h+10,w-12,h-14);c.strokeStyle=_hShade(t,.75);c.lineWidth=2;for(let i=0;i<3;i++)c.strokeRect(-w/2+12+i*(w-24)/3,-h+20,(w-24)/3-6,h-32);c.fillStyle='#8a929b';for(let i=0;i<3;i++)c.fillRect(-w/2+12+i*(w-24)/3+(w-24)/6-7,-h+16,12,3);c.fillStyle='#2a2a2a';c.fillRect(-w/2+6,-4,w-12,4);c.fillStyle='#a4723f';_hRR(c,-w/2,-h,w,11,3);c.fill();c.fillStyle='rgba(255,255,255,.15)';c.fillRect(-w/2+4,-h+2,w-8,2);c.fillStyle='#e9e2d2';c.beginPath();c.ellipse(16,-h-4,18,6,0,0,Math.PI);c.fill();c.fillStyle='#e0533a';c.beginPath();c.arc(10,-h-5,5,0,6.28);c.fill();c.fillStyle='#ffcc33';c.beginPath();c.arc(20,-h-6,5,0,6.28);c.fill();c.fillStyle='#5b8f4a';c.beginPath();c.arc(15,-h-10,4.5,0,6.28);c.fill();},
+   side:function(c,w,h,o){const t=_hT(o);c.fillStyle=_hShade(t,.88);c.fillRect(-w/2+6,-h+10,w-28,h-14);c.fillStyle='#2a2a2a';c.fillRect(-w/2+6,-4,w-28,4);c.fillStyle='#a4723f';_hRR(c,-w/2,-h,w,11,3);c.fill();c.fillStyle='#6e4626';c.fillRect(w/2-16,-h+11,4,10);c.fillStyle='#e0533a';c.beginPath();c.arc(-10,-h-5,5,0,6.28);c.fill();c.fillStyle='#ffcc33';c.beginPath();c.arc(0,-h-6,5,0,6.28);c.fill();}},
+  {id:'wallcab', name:'Kitchen Cabinets', cat:'furn', on:'wall', w:130, h:58, cost:10000,
+   draw:function(c,w,h){c.fillStyle='rgba(0,0,0,.14)';c.fillRect(-w/2+3,-h/2+4,w,h);c.fillStyle='#f1ece2';c.fillRect(-w/2,-h/2,w,h);c.strokeStyle='rgba(90,70,50,.35)';c.lineWidth=1.5;c.strokeRect(-w/2+5,-h/2+5,w/2-8,h-10);c.strokeRect(3,-h/2+5,w/2-8,h-10);c.fillStyle='#8a929b';c.fillRect(-9,h/2-18,3,10);c.fillRect(6,h/2-18,3,10);c.fillStyle='#d9cfbd';c.fillRect(-w/2-3,-h/2-4,w+6,5);}},
   // ---- Decorations ----
   {id:'rug_round', name:'Round Rug', cat:'deco', on:'floor', w:130, h:60, cost:6000, flat:true, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=t;c.beginPath();c.ellipse(0,-h/2,w/2,h/2,0,0,6.28);c.fill();c.strokeStyle=_hShade(t,1.25);c.lineWidth=4;c.beginPath();c.ellipse(0,-h/2,w/2-10,h/2-6,0,0,6.28);c.stroke();c.strokeStyle=_hShade(t,.7);c.lineWidth=2;c.beginPath();c.ellipse(0,-h/2,w/4,h/4,0,0,6.28);c.stroke();}},
   {id:'rug_long', name:'Runner Rug', cat:'deco', on:'floor', w:180, h:56, cost:7000, flat:true, tint:true, draw:function(c,w,h,o){const t=_hT(o);c.fillStyle=t;_hRR(c,-w/2,-h,w,h,6);c.fill();c.strokeStyle=_hShade(t,1.3);c.lineWidth=3;_hRR(c,-w/2+8,-h+7,w-16,h-14,4);c.stroke();c.fillStyle=_hShade(t,.7);for(let x=-w/2+20;x<w/2-14;x+=22){c.beginPath();c.moveTo(x,-h/2);c.lineTo(x+7,-h/2-7);c.lineTo(x+14,-h/2);c.lineTo(x+7,-h/2+7);c.closePath();c.fill();}}},
   {id:'mat', name:'Welcome Mat', cat:'deco', on:'floor', w:80, h:34, cost:2000, flat:true, draw:function(c,w,h){c.fillStyle='#b98b4e';_hRR(c,-w/2,-h,w,h,4);c.fill();c.fillStyle='#6e4626';c.font='700 11px Fredoka, sans-serif';c.textAlign='center';c.fillText('AHOY',0,-h/2+4);}},
-  {id:'palm', name:'Potted Palm', cat:'deco', on:'floor', w:60, h:110, cost:7000, draw:function(c,w,h){c.fillStyle='#b4603a';c.beginPath();c.moveTo(-18,-30);c.lineTo(18,-30);c.lineTo(13,0);c.lineTo(-13,0);c.closePath();c.fill();c.strokeStyle='#7a6a3a';c.lineWidth=4;c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(4,-70,0,-h+20);c.stroke();c.fillStyle='#4f8f4a';for(let i=0;i<6;i++){const a=-Math.PI/2+(i-2.5)*0.55;c.save();c.translate(0,-h+20);c.rotate(a+Math.PI/2);c.beginPath();c.ellipse(0,-22,7,24,0,0,6.28);c.fill();c.restore();}}},
-  {id:'fern', name:'Fern', cat:'deco', on:'floor', w:50, h:60, cost:4000, draw:function(c,w,h){c.fillStyle='#3d4a5a';_hRR(c,-15,-24,30,24,4);c.fill();c.fillStyle='#5b9a52';for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*0.42;c.save();c.translate(0,-22);c.rotate(a+Math.PI/2);c.beginPath();c.ellipse(0,-16,5,18,0,0,6.28);c.fill();c.restore();}}},
-  {id:'lamp', name:'Floor Lamp', cat:'deco', on:'floor', w:46, h:120, cost:6000, tint:true, draw:function(c,w,h,o){c.fillStyle='rgba(255,230,150,.16)';c.beginPath();c.ellipse(0,-h+30,44,36,0,0,6.28);c.fill();c.fillStyle='#3d3d3d';c.fillRect(-2,-h+30,4,h-30);c.beginPath();c.ellipse(0,-3,14,4,0,0,6.28);c.fill();c.fillStyle=_hT(o);c.beginPath();c.moveTo(-14,-h+34);c.lineTo(14,-h+34);c.lineTo(9,-h+8);c.lineTo(-9,-h+8);c.closePath();c.fill();}},
-  {id:'aquarium', name:'Aquarium', cat:'deco', on:'floor', w:100, h:84, ruby:150, draw:function(c,w,h){const t=performance.now()/1000;c.fillStyle='#4a2e16';c.fillRect(-w/2,-30,w,30);c.fillStyle='rgba(90,170,210,.85)';c.fillRect(-w/2+4,-h,w-8,54);c.fillStyle='#d8c48a';c.fillRect(-w/2+4,-h+46,w-8,8);c.fillStyle='#4f8f4a';c.fillRect(-w/2+14,-h+26,4,22);c.fillRect(w/2-22,-h+20,4,28);const fx=Math.sin(t*0.9)*(w/2-20);c.fillStyle='#ef8a3a';c.beginPath();c.ellipse(fx,-h+22,7,4,0,0,6.28);c.fill();c.fillStyle='#ffd24a';c.beginPath();c.ellipse(-fx*0.7,-h+36,6,3,0,0,6.28);c.fill();c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.strokeRect(-w/2+4,-h,w-8,54);}},
-  {id:'chest', name:'Treasure Chest', cat:'deco', on:'floor', w:64, h:48, cost:12000, draw:function(c,w,h){c.fillStyle='#7a4f2a';_hRR(c,-w/2,-h,w,h,8);c.fill();c.fillStyle='#5a3a1e';c.fillRect(-w/2,-h+18,w,4);c.fillStyle='#d9a33a';c.fillRect(-w/2+8,-h,6,h);c.fillRect(w/2-14,-h,6,h);c.fillRect(-6,-h+14,12,12);}},
-  {id:'barrel', name:'Bait Barrel', cat:'deco', on:'floor', w:48, h:62, cost:3500, draw:function(c,w,h){c.fillStyle='#8d5c31';_hRR(c,-w/2,-h,w,h,10);c.fill();c.fillStyle='#4a4a4a';c.fillRect(-w/2,-h+10,w,4);c.fillRect(-w/2,-14,w,4);c.fillStyle='#6e4626';c.beginPath();c.ellipse(0,-h+2,w/2-2,6,0,0,6.28);c.fill();}},
-  {id:'buoy', name:'Old Buoy', cat:'deco', on:'floor', w:40, h:70, cost:4500, draw:function(c,w,h){c.fillStyle='#d9533a';c.beginPath();c.moveTo(0,-h);c.lineTo(w/2,-12);c.lineTo(-w/2,-12);c.closePath();c.fill();c.fillStyle='#f4efe4';c.fillRect(-w/2+6,-h*0.55,w-12,8);c.fillStyle='#3d3d3d';c.fillRect(-w/2,-12,w,12);}},
-  {id:'trophy', name:'Trophy Plaque', cat:'deco', on:'wall', w:120, h:84, cost:0, unique:true, draw:function(c,w,h,o,home){_drawTrophyPlaque(c,w,h,home);}},
+  {id:'palm', sym:true, name:'Potted Palm', cat:'deco', on:'floor', w:60, h:110, cost:7000, draw:function(c,w,h){c.fillStyle='#b4603a';c.beginPath();c.moveTo(-18,-30);c.lineTo(18,-30);c.lineTo(13,0);c.lineTo(-13,0);c.closePath();c.fill();c.strokeStyle='#7a6a3a';c.lineWidth=4;c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(4,-70,0,-h+20);c.stroke();c.fillStyle='#4f8f4a';for(let i=0;i<6;i++){const a=-Math.PI/2+(i-2.5)*0.55;c.save();c.translate(0,-h+20);c.rotate(a+Math.PI/2);c.beginPath();c.ellipse(0,-22,7,24,0,0,6.28);c.fill();c.restore();}}},
+  {id:'fern', sym:true, name:'Fern', cat:'deco', on:'floor', w:50, h:60, cost:4000, draw:function(c,w,h){c.fillStyle='#3d4a5a';_hRR(c,-15,-24,30,24,4);c.fill();c.fillStyle='#5b9a52';for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*0.42;c.save();c.translate(0,-22);c.rotate(a+Math.PI/2);c.beginPath();c.ellipse(0,-16,5,18,0,0,6.28);c.fill();c.restore();}}},
+  {id:'lamp', sym:true, light:true, name:'Floor Lamp', cat:'deco', on:'floor', w:46, h:120, cost:6000, tint:true, draw:function(c,w,h,o){const lit=!(o&&o.off);if(lit){c.fillStyle='rgba(255,230,150,.16)';c.beginPath();c.ellipse(0,-h+30,44,36,0,0,6.28);c.fill();}c.fillStyle='#3d3d3d';c.fillRect(-2,-h+30,4,h-30);c.beginPath();c.ellipse(0,-3,14,4,0,0,6.28);c.fill();c.fillStyle=lit?_hT(o):_hShade(_hT(o),.62);c.beginPath();c.moveTo(-14,-h+34);c.lineTo(14,-h+34);c.lineTo(9,-h+8);c.lineTo(-9,-h+8);c.closePath();c.fill();if(lit){c.fillStyle='rgba(255,244,200,.95)';c.beginPath();c.ellipse(0,-h+34,12,3,0,0,6.28);c.fill();c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.moveTo(-8,-h+31);c.lineTo(-5,-h+11);c.lineTo(-2,-h+11);c.lineTo(-4,-h+31);c.closePath();c.fill();}}},
+  {id:'aquarium', sw:52, light:true, name:'Aquarium', cat:'deco', on:'floor', w:100, h:84, ruby:150, draw:function(c,w,h,o){const t=performance.now()/1000, lit=!(o&&o.off);c.fillStyle='#4a2e16';c.fillRect(-w/2,-30,w,30);c.fillStyle=lit?'rgba(90,170,210,.85)':'rgba(32,66,88,.92)';c.fillRect(-w/2+4,-h,w-8,54);c.fillStyle='#d8c48a';c.fillRect(-w/2+4,-h+46,w-8,8);c.fillStyle='#4f8f4a';c.fillRect(-w/2+14,-h+26,4,22);c.fillRect(w/2-22,-h+20,4,28);const fx=Math.sin(t*0.9)*(w/2-20);c.fillStyle='#ef8a3a';c.beginPath();c.ellipse(fx,-h+22,7,4,0,0,6.28);c.fill();c.fillStyle='#ffd24a';c.beginPath();c.ellipse(-fx*0.7,-h+36,6,3,0,0,6.28);c.fill();c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.strokeRect(-w/2+4,-h,w-8,54);c.fillStyle='#2a2d33';c.fillRect(-w/2+2,-h-5,w-4,5);if(lit){c.fillStyle='rgba(255,255,225,.9)';c.fillRect(-w/2+8,-h-1,w-16,2);}}},
+  {id:'chest', sw:46, name:'Treasure Chest', cat:'deco', on:'floor', w:64, h:48, cost:12000, draw:function(c,w,h){c.fillStyle='#7a4f2a';_hRR(c,-w/2,-h,w,h,8);c.fill();c.fillStyle='#5a3a1e';c.fillRect(-w/2,-h+18,w,4);c.fillStyle='#d9a33a';c.fillRect(-w/2+8,-h,6,h);c.fillRect(w/2-14,-h,6,h);c.fillRect(-6,-h+14,12,12);}},
+  {id:'barrel', sym:true, name:'Bait Barrel', cat:'deco', on:'floor', w:48, h:62, cost:3500, draw:function(c,w,h){c.fillStyle='#8d5c31';_hRR(c,-w/2,-h,w,h,10);c.fill();c.fillStyle='#4a4a4a';c.fillRect(-w/2,-h+10,w,4);c.fillRect(-w/2,-14,w,4);c.fillStyle='#6e4626';c.beginPath();c.ellipse(0,-h+2,w/2-2,6,0,0,6.28);c.fill();}},
+  {id:'buoy', sym:true, name:'Old Buoy', cat:'deco', on:'floor', w:40, h:70, cost:4500, draw:function(c,w,h){c.fillStyle='#d9533a';c.beginPath();c.moveTo(0,-h);c.lineTo(w/2,-12);c.lineTo(-w/2,-12);c.closePath();c.fill();c.fillStyle='#f4efe4';c.fillRect(-w/2+6,-h*0.55,w-12,8);c.fillStyle='#3d3d3d';c.fillRect(-w/2,-12,w,12);}},
+  {id:'trophy', name:'Trophy Plaque', cat:'deco', on:'wall', w:120, h:84, ruby:50, draw:function(c,w,h,o,home){_drawTrophyPlaque(c,w,h,home,o);}},
+  {id:'xmaslights', name:'Christmas Lights', cat:'deco', on:'wall', w:210, h:46, ruby:50, tint:true, light:true, palette:9,
+   draw:function(c,w,h,o){
+     const t=performance.now()/1000, lit=!(o&&o.off), ci=((o&&o.c)|0)%9;
+     const multi=['#ff4a3d','#3fd16a','#3a9bff','#ffd23a','#d266ff'];
+     const sag=function(u){const v=(u*3)%1;return -h/2+4+Math.sin(v*Math.PI)*h*0.58;};
+     c.strokeStyle='#2f5a32';c.lineWidth=1.6;c.beginPath();
+     for(let i=0;i<=60;i++){const u=i/60, x=-w/2+u*w, y=sag(u);if(i)c.lineTo(x,y);else c.moveTo(x,y);}
+     c.stroke();
+     c.fillStyle='#2f5a32';[0,1/3,2/3,1].forEach(function(u){c.beginPath();c.arc(-w/2+u*w,-h/2+4,2.4,0,6.28);c.fill();});
+     for(let i=0;i<15;i++){
+       const u=(i+0.5)/15, x=-w/2+u*w, y=sag(u)+2, col=ci===0?multi[i%5]:HOME_TINTS[ci-1];
+       c.fillStyle='#24452a';c.fillRect(x-1.8,y-1,3.6,3.5);
+       if(lit){const b=0.7+0.3*Math.sin(t*2.6+i*1.9);c.fillStyle=col;c.globalAlpha=0.28*b;c.beginPath();c.arc(x,y+6,9,0,6.28);c.fill();c.globalAlpha=1;c.fillStyle=col;c.beginPath();c.ellipse(x,y+6,3.4,5,0,0,6.28);c.fill();c.fillStyle='rgba(255,255,255,'+(0.55*b)+')';c.beginPath();c.ellipse(x-1,y+4.5,1.1,2,0,0,6.28);c.fill();}
+       else{c.fillStyle=_hShade(col,.42);c.beginPath();c.ellipse(x,y+6,3.4,5,0,0,6.28);c.fill();}
+     }
+   }},
+
   {id:'wheel', name:'Ship Wheel', cat:'deco', on:'wall', w:76, h:76, cost:11000, draw:function(c,w,h){c.strokeStyle='#7a4f2a';c.lineWidth=5;c.beginPath();c.arc(0,0,w*0.32,0,6.28);c.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*6,Math.sin(a)*6);c.lineTo(Math.cos(a)*w/2,Math.sin(a)*w/2);c.stroke();}c.fillStyle='#d9a33a';c.beginPath();c.arc(0,0,7,0,6.28);c.fill();}},
   {id:'lifering', name:'Life Ring', cat:'deco', on:'wall', w:64, h:64, cost:5000, draw:function(c,w,h){for(let i=0;i<4;i++){c.strokeStyle=(i%2)?'#f4efe4':'#d9533a';c.lineWidth=13;c.beginPath();c.arc(0,0,w*0.36,i*Math.PI/2,(i+1)*Math.PI/2);c.stroke();}c.strokeStyle='#c9b27a';c.lineWidth=2;c.beginPath();c.arc(0,0,w*0.47,0,6.28);c.stroke();}},
   {id:'net', name:'Fishing Net', cat:'deco', on:'wall', w:130, h:80, cost:6000, draw:function(c,w,h){c.strokeStyle='rgba(120,95,60,.75)';c.lineWidth=1.3;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(-w/2+i*w/8,-h/2);c.quadraticCurveTo(-w/2+i*w/8+6,0,-w/2+i*w/8,h/2);c.stroke();}for(let j=0;j<=5;j++){c.beginPath();c.moveTo(-w/2,-h/2+j*h/5);c.quadraticCurveTo(0,-h/2+j*h/5+8,w/2,-h/2+j*h/5);c.stroke();}c.fillStyle='#e9b44a';[[-30,-10],[22,14],[40,-22]].forEach(function(p){c.beginPath();c.arc(p[0],p[1],6,0,6.28);c.fill();});}},
@@ -12670,7 +12782,7 @@ const HOME_ITEMS=[
 const HOME_ITEM_BY={};HOME_ITEMS.forEach(function(it){HOME_ITEM_BY[it.id]=it;});
 const HOME_MAX_ITEMS=80;
 // Things whose art moves; everything else can be cached as a picture.
-const HOME_ANIMATED={tv:1, aquarium:1, stove:1, clock:1};
+const HOME_ANIMATED={tv:1, aquarium:1, stove:1, clock:1, xmaslights:1, range:1};
 
 let homeActive=false, homeEdit=false, homeHost=null; // homeHost: null = my home, else {uid,name}
 let homeView=null;      // the home being shown: S.home (mine) or a visited copy
@@ -12696,8 +12808,11 @@ function homeDefaults(){
   if(!Array.isArray(h.items))h.items=[];
   h.items=h.items.filter(function(i){return i&&HOME_ITEM_BY[i.id];}).slice(0,HOME_MAX_ITEMS);
   h.items.forEach(function(i){
-    if('f' in i)delete i.f;        // old mirror flag, replaced by rotation
+    if(i.f===true||i.f===false||i.f===0||i.f===1)delete i.f;   // old mirror flag, replaced by rotation
     i.o=(i.o|0)&3; i.r=Math.max(0,i.r|0);
+    if(i.ch!=null)i.ch=Math.abs(i.ch|0)%3;
+    if(i.off)i.off=1;else delete i.off;
+    if(i.f&&!(i.id==='trophy'&&FISH.some(function(f){return f.id===i.f;}))){delete i.f;delete i.fw;}
   });
   if(!h.own||typeof h.own!=='object')h.own={};
   ['type','paint','wall','floor'].forEach(function(k){if(!Array.isArray(h.own[k]))h.own[k]=[];});
@@ -12712,7 +12827,13 @@ function homeDefaults(){
     h.items.push({u:_homeUid(),id:'trophy',x:0,y:0,o:0,c:0,r:0,_center:1});
     h.items.push({u:_homeUid(),id:'mat',x:0,y:0,o:0,c:0,r:0,_door:1});
   }
-  if(h.trophy&&!(h.trophy.id&&FISH.some(function(f){return f.id===h.trophy.id;})))h.trophy=null;
+  // One plaque used to share a single home.trophy; now every plaque carries
+  // its own fish (f) and weight (fw).
+  if(h.trophy&&h.trophy.id&&FISH.some(function(f){return f.id===h.trophy.id;})){
+    const pl=h.items.find(function(i){return i.id==='trophy'&&!i.f;});
+    if(pl){pl.f=h.trophy.id;pl.fw=h.trophy.w||0;}
+  }
+  delete h.trophy;
   return h;
 }
 function _homeUid(){return 'i'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
@@ -12735,7 +12856,7 @@ function _homeDims(d,o){
   if(!(o&1))return {w:d.w,h:d.h};
   if(d.on==='wall')return {w:d.h,h:d.w};
   if(d.flat)return {w:d.h*2,h:d.w*0.5};
-  return {w:d.w*0.62,h:d.h};
+  return {w:d.sym?d.w:(d.sw||Math.round(d.w*0.62)),h:d.h};
 }
 function _homeClamp(it,R){
   const d=HOME_ITEM_BY[it.id], m=_homeDims(d,it.o);
@@ -13079,13 +13200,11 @@ function _homeDrawItem(c,it,T,h,now){
       const s=_homeDepth(it.y,T), m=_homeDims(d,o);c.translate(it.x,T.wall+it.y);
       c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.ellipse(0,0,m.w*s*0.5,7*s,0,0,6.28);c.fill();
       c.scale(s,s);
-      if(o===0)d.draw(c,d.w,d.h,it,h);
-      else{
-        const art=_homeArtCanvas(d,it,h,o===2?'back':'side');
-        const aw=art.width/_HP.k, ah=art.height/_HP.k;
-        if(o===2)c.drawImage(art,-aw/2,-(d.h+_HP.top),aw,ah);
-        else{const dir=o===1?1:-1;c.transform(0.62*dir,0.05,0,1,0,0);c.drawImage(art,-aw/2,-(d.h+_HP.top),aw,ah);}
-      }
+      // Front, back, and flat 2D side profiles (like a side-scrolling game):
+      // each piece draws its own side art; round things look the same all round.
+      if(o===0||d.sym)d.draw(c,d.w,d.h,it,h);
+      else if(o===2){const art=_homeArtCanvas(d,it,h,'back');const aw=art.width/_HP.k, ah=art.height/_HP.k;c.drawImage(art,-aw/2,-(d.h+_HP.top),aw,ah);}
+      else{const m=_homeDims(d,o);if(o===3)c.scale(-1,1);if(d.side)d.side(c,m.w,d.h,it,h);else d.draw(c,m.w,d.h,it,h);}
     }
   }catch(e){}
   c.restore();
@@ -13103,10 +13222,10 @@ function fishArtImage(id){
   }catch(e){}
   return im;
 }
-function _drawTrophyPlaque(c,w,h,home){
+function _drawTrophyPlaque(c,w,h,home,o){
   c.fillStyle='#6e4626';_hRR(c,-w/2,-h/2,w,h,12);c.fill();
   c.fillStyle='#8d5c31';_hRR(c,-w/2+6,-h/2+6,w-12,h-12,9);c.fill();
-  const tr=home&&home.trophy;
+  const tr=(o&&o.f)?{id:o.f,w:o.fw||0}:null;
   if(tr){
     const im=fishArtImage(tr.id);
     if(im.complete&&im.naturalWidth){const iw=w-26, ih=iw*(im.naturalHeight/im.naturalWidth);const sh=Math.min(ih,h-34);const sw=sh*(im.naturalWidth/im.naturalHeight);c.drawImage(im,-sw/2,-h/2+8,sw,sh);}
@@ -13179,7 +13298,10 @@ function _homePointerDown(e){
     _homeEditPanel();return;
   }
   if(door){_homeGoDoor(door);return;}
-  if(hit&&hit.id==='trophy'&&!homeHost){openTrophyPicker();return;}
+  if(hit&&!homeHost){
+    if(hit.id==='trophy'){openTrophyPicker(hit.u);return;}
+    if(HOME_ITEM_BY[hit.id].light){homeToggleLight(hit.u);return;}
+  }
   _homeWalkTo(rp,T);
 }
 function _homePointerMove(e){
@@ -13210,8 +13332,10 @@ function _homeEditPanel(){
   if(it){
     const d=HOME_ITEM_BY[it.id];
     sel.innerHTML='<b>'+d.name+'</b><span class="he-btns">'
-      +(it.id==='trophy'?'<button onclick="openTrophyPicker()">Choose fish</button>':'<button onclick="homeRotate()">↻ Rotate</button>')
+      +(it.id==='trophy'?'<button onclick="openTrophyPicker(\''+it.u+'\')">Choose fish</button>':'<button onclick="homeRotate()">↻ Rotate</button>')
       +(d.tint?'<button onclick="homeRecolor()">Recolor</button>':'')
+      +(it.id==='tv'?'<button onclick="openTvRemote(\''+it.u+'\')">Remote</button>':'')
+      +(d.light&&it.id!=='tv'?'<button onclick="homeToggleLight(\''+it.u+'\')">'+(it.off?'Turn on':'Turn off')+'</button>':'')
       +'<button onclick="homeStore()">Put away</button></span>';
   }else sel.innerHTML='<span style="opacity:.8">Drag anything to move it. Tap an item below to place it'+(homeTypeOf(S.home).rooms.length>1?' in this room':'')+'.</span>';
   const ids=Object.keys(S.home.own.items).filter(function(id){return HOME_ITEM_BY[id]&&homeAvail(id)>0;});
@@ -13257,31 +13381,63 @@ function homeRotate(){
   const names=['front','right side','back','left side'], d=HOME_ITEM_BY[it.id];
   if(d.on==='floor'&&!d.flat)toast(d.name+': '+names[it.o]+' view','#5a6b7a');
 }
-function homeRecolor(){const it=homeSel&&S.home.items.find(function(x){return x.u===homeSel;});if(!it)return;it.c=((it.c||0)+1)%HOME_TINTS.length;homeChanged();}
+function homeRecolor(){const it=homeSel&&S.home.items.find(function(x){return x.u===homeSel;});if(!it)return;const d=HOME_ITEM_BY[it.id];it.c=((it.c||0)+1)%(d.palette||HOME_TINTS.length);homeChanged();}
+// Lamps, the stove, the aquarium, Christmas lights: tap to switch on and off.
+function homeToggleLight(u){
+  if(homeHost)return;
+  const it=S.home.items.find(function(x){return x.u===u;});if(!it)return;
+  if(it.id==='tv'){openTvRemote(u);return;}
+  if(it.off)delete it.off;else it.off=1;
+  const d=HOME_ITEM_BY[it.id];
+  toast(d.name+(it.off?' switched off.':' switched on.'),'#5a6b7a');
+  _homeEditPanel();homeChanged();
+}
+const TV_CHANNELS=['Fishing','Sports','News'];
+function openTvRemote(u){
+  if(homeHost)return;
+  const it=S.home.items.find(function(x){return x.u===u;});if(!it)return;
+  const cur=(it.ch|0)%3, modal=document.getElementById('modal');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span><div class="mname" style="margin-bottom:4px;">TV Remote</div>'
+    +'<div class="ws-sub" style="margin:2px 0 12px;">'+(it.off?'The TV is off.':'Now showing: <b>'+TV_CHANNELS[cur]+'</b>')+'</div>'
+    +'<div class="tv-remote">'+TV_CHANNELS.map(function(n,k){return '<button class="'+(!it.off&&cur===k?'on':'')+'" onclick="homeTvSet(\''+u+'\','+k+')"><b>'+(k+1)+'</b>'+n+'</button>';}).join('')
+    +'<button class="pwr'+(it.off?' on':'')+'" onclick="homeTvSet(\''+u+'\',-1)">'+(it.off?'Turn on':'Turn off')+'</button></div>';
+  document.getElementById('modal-bg').classList.add('show');
+}
+function homeTvSet(u,k){
+  const it=S.home.items.find(function(x){return x.u===u;});if(!it)return;
+  if(k<0){if(it.off)delete it.off;else it.off=1;}
+  else{it.ch=k;delete it.off;}
+  closeModal();_homeEditPanel();homeChanged();
+}
 
 // ---- Trophy ----
-function openTrophyPicker(){
+let _trophyU=null;
+function openTrophyPicker(u){
   if(homeHost)return;
+  const pl=S.home.items.find(function(x){return x.u===u&&x.id==='trophy';});if(!pl)return;
+  _trophyU=u;
   const caught=FISH.filter(function(f){return (S.caught[f.id]||0)>0;});
   const order=['ultra','legendary','epic','rare','uncommon','common'];
   caught.sort(function(a,b){return order.indexOf(a.rarity)-order.indexOf(b.rarity)||((S.best[b.id]||0)-(S.best[a.id]||0));});
   const modal=document.getElementById('modal');
-  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span><div class="mname" style="margin-bottom:4px;">Trophy Wall</div>'
-    +'<div class="ws-sub" style="margin:2px 0 10px;">Pick one of your catches to mount on the plaque. It shows your biggest one.</div>'
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span><div class="mname" style="margin-bottom:4px;">Trophy Plaque</div>'
+    +'<div class="ws-sub" style="margin:2px 0 10px;">Pick one of your catches to mount on this plaque. It shows your biggest one.</div>'
     +(caught.length?'<div class="clancy-fishlist">'+caught.map(function(f){
-      const w=S.best[f.id]||0, on=S.home.trophy&&S.home.trophy.id===f.id;
+      const w=S.best[f.id]||0, on=pl.f===f.id;
       return '<button class="clancy-fishrow'+(on?' in-season':'')+'" onclick="setTrophy(\''+f.id+'\')"><span class="cfr-art">'+buildFishArt(f.id,38)+'</span><span class="cfr-name">'+f.name+(w?'<span class="cfr-season">'+(typeof fmtLb==='function'?fmtLb(w):w)+' lb</span>':'')+'</span><span class="cfr-rar" style="color:'+RARITY_COLORS[f.rarity]+'">'+(RAR_LBL[f.rarity]||f.rarity)+'</span></button>';
     }).join('')+'</div>':'<div class="clancy-tip">Catch something first, then come hang it up.</div>')
-    +(S.home.trophy?'<button class="chooser-close" style="margin-top:10px;" onclick="setTrophy(null)">Take the trophy down</button>':'')
+    +(pl.f?'<button class="chooser-close" style="margin-top:10px;" onclick="setTrophy(null)">Take the fish down</button>':'')
     +'<button class="chooser-close" style="margin-top:8px;" onclick="closeModal()">Close</button>';
   document.getElementById('modal-bg').classList.add('show');
 }
 function setTrophy(id){
-  S.home.trophy=id?{id:id, w:S.best[id]||0}:null;
-  if(id&&!S.home.items.some(function(x){return x.id==='trophy';})){S.home.items.push({u:_homeUid(),id:'trophy',x:0,y:0,o:0,c:0,r:_homeCurRoom(),_center:1});_homeSettle(S.home);}
+  const pl=S.home.items.find(function(x){return x.u===_trophyU&&x.id==='trophy';});if(!pl){closeModal();return;}
+  if(id){pl.f=id;pl.fw=S.best[id]||0;}else{delete pl.f;delete pl.fw;}
   closeModal();homeChanged();
   if(id){const f=FISH.find(function(x){return x.id===id;});toast((f?f.name:'Trophy')+' mounted on the wall!','#2aa890');}
 }
+// Your first plaque is free; each extra one costs 50 rubies more than the last.
+function homeTrophyPrice(){return 50*Math.max(1,(S.home&&S.home.own&&S.home.own.items.trophy)||1);}
 
 // ---- Save and publish ----
 function homeChanged(){queueSave();homePublishSoon(1500);}
@@ -13289,17 +13445,24 @@ function homeChanged(){queueSave();homePublishSoon(1500);}
 // doc (users/{uid}), which any signed-in player can already read.
 function homePublic(){
   const h=S.home;
-  return {t:h.type, rs:h.rs.map(function(st){return [st.p, st.w||null, st.fl||null];}), tr:h.trophy||null,
-    i:h.items.map(function(x){return [x.id,Math.round(x.x),Math.round(x.y),x.o|0,x.c||0,x.r|0];}),
+  const first=h.items.find(function(x){return x.id==='trophy'&&x.f;});
+  return {v:2, t:h.type, rs:h.rs.map(function(st){return [st.p, st.w||'', st.fl||''].join(',');}), tr:first?{id:first.f,w:first.fw||0}:null,
+    i:h.items.map(function(x){return [x.id,Math.round(x.x),Math.round(x.y),x.o|0,x.c||0,x.r|0,x.ch|0,x.off?1:0,x.f||'',x.fw||0].join(',');}),
     pets:(typeof ownedPets==='function'?ownedPets().map(function(p){return p.id;}):[]).slice(0,10)};
 }
 function homeFromPublic(o){
   o=o||{};
-  const rs=Array.isArray(o.rs)?o.rs.map(function(a){return {p:(a&&a[0])||'p_white', w:(a&&a[1])||null, fl:(a&&a[2])||null};})
+  const arr=function(a){return typeof a==='string'?a.split(','):(Array.isArray(a)?a:null);};
+  const rs=Array.isArray(o.rs)?o.rs.map(function(a){a=arr(a)||[];return {p:a[0]||'p_white', w:a[1]||null, fl:a[2]||null};})
     :[{p:o.p||'p_white', w:o.w||null, fl:null}];
-  return {type:o.t||'shack', rs:rs, trophy:o.tr||null, pets:Array.isArray(o.pets)?o.pets:[],
-    items:(Array.isArray(o.i)?o.i:[]).filter(function(a){return a&&HOME_ITEM_BY[a[0]];}).slice(0,HOME_MAX_ITEMS)
-      .map(function(a,k){return {u:'v'+k,id:a[0],x:+a[1]||0,y:+a[2]||0,o:(+a[3]||0)&3,c:+a[4]||0,r:+a[5]||0};})};
+  const items=(Array.isArray(o.i)?o.i:[]).map(arr).filter(function(a){return a&&HOME_ITEM_BY[a[0]];}).slice(0,HOME_MAX_ITEMS)
+      .map(function(a,k){const it={u:'v'+k,id:a[0],x:+a[1]||0,y:+a[2]||0,o:(+a[3]||0)&3,c:+a[4]||0,r:+a[5]||0,ch:(+a[6]||0)%3};
+        if(+a[7])it.off=1;
+        if(a[8]&&it.id==='trophy'){it.f=a[8];it.fw=+a[9]||0;}
+        return it;});
+  // Older copies kept one trophy fish for the whole home.
+  if(o.tr&&o.tr.id&&!items.some(function(x){return x.f;})){const pl=items.find(function(x){return x.id==='trophy';});if(pl){pl.f=o.tr.id;pl.fw=o.tr.w||0;}}
+  return {type:o.t||'shack', rs:rs, pets:Array.isArray(o.pets)?o.pets:[], items:items};
 }
 function homePublishSoon(ms){
   clearTimeout(_homeSaveT);
@@ -13414,6 +13577,8 @@ function homeIcon(key){
   }catch(e){}
   return (_homeIconCache[key]=cv.toDataURL());
 }
+const HOME_KITCHEN={fridge:1,counter:1,sink:1,range:1,island:1,wallcab:1};
+function _homeKitchenFirst(){return _homeSortByPrice(HOME_ITEMS.filter(function(x){return HOME_KITCHEN[x.id];}))[0].id;}
 const HOME_SHOP_TABS=[['type','Home Type'],['floor','Flooring'],['paint','Paint'],['wall','Wallpaper'],['deco','Decorations'],['furn','Furniture']];
 // Cheapest first; ruby items after every gold/cash item, cheapest ruby first.
 function _homePriceKey(x){return x.ruby?1e9+x.ruby:(x.cost||0);}
@@ -13423,6 +13588,7 @@ function _homeCat(kind,id){
   if(kind==='floor')return HOME_FLOORS.find(function(x){return x.id===id;});
   if(kind==='paint')return HOME_PAINTS.find(function(x){return x.id===id;});
   if(kind==='wall')return HOME_WALLPAPERS.find(function(x){return x.id===id;});
+  if(id==='trophy')return Object.assign({},HOME_ITEM_BY.trophy,{ruby:homeTrophyPrice()});
   return HOME_ITEM_BY[id];
 }
 function _homePay(kind,x){
@@ -13462,7 +13628,8 @@ function _homeRowFor(kind,x){
       on?'<span class="shop-action equip" onclick="homeUse(\'wall\',\'\')">Strip it</span>':own?'<span class="shop-action equip" onclick="homeUse(\'wall\',\''+x.id+'\')">Hang</span>':_homePay('wall',x));
   }
   const n=h.own.items[x.id]||0;
-  return _homeShopRow('<img class="shop-icon home-ic" src="'+homeIcon(x.id)+'" alt="">',x.name,(x.on==='wall'?'Hangs on the wall.':'Stands on the floor.')+(x.tint?' Recolorable.':'')+(n?' <b>You own '+n+'.</b>':''),_homePay('item',x));
+  const extra=x.id==='trophy'?' Mount another catch. Each extra plaque costs 50 more rubies.':(x.light?' Tap it at home to switch it on or off.':'')+(x.id==='tv'?' Three channels: Fishing, Sports and News.':'');
+  return _homeShopRow('<img class="shop-icon home-ic" src="'+homeIcon(x.id)+'" alt="">',x.name,(x.on==='wall'?'Hangs on the wall.':'Stands on the floor.')+(x.tint?' Recolorable.':'')+extra+(n?' <b>You own '+n+'.</b>':''),_homePay('item',x));
 }
 function renderHomeShop(){
   const h=homeDefaults();
@@ -13473,7 +13640,7 @@ function renderHomeShop(){
   const reg=document.getElementById('shop-region');if(reg){reg.style.display='';reg.innerHTML='<span class="sr-name">Home Shop</span><span class="sr-sub">'+(many?'Decorating the '+R.name+' · ':'')+'pay with gold, cash or rubies</span>';}
   document.getElementById('shop-tabs').innerHTML=HOME_SHOP_TABS.map(function(t){return '<div class="shop-tab'+(t[0]==='ruby'?' ruby':'')+(homeShopTab===t[0]?' active':'')+'" data-stab="home_'+t[0]+'">'+t[1]+'</div>';}).join('');
   let rows='';
-  const items=function(cat){return HOME_ITEMS.filter(function(it){return it.cat===cat&&!it.unique;});};
+  const items=function(cat){return HOME_ITEMS.filter(function(it){return it.cat===cat;}).map(function(it){return it.id==='trophy'?_homeCat('item','trophy'):it;});};
   if(homeShopTab==='type')rows=_homeSortByPrice(HOME_TYPES).map(function(x){return _homeRowFor('type',x);}).join('');
   else if(homeShopTab==='floor'){
     const st=homeRoomStyle(h,_homeCurRoom());
@@ -13484,8 +13651,10 @@ function renderHomeShop(){
   else if(homeShopTab==='paint')rows=_homeSortByPrice(HOME_PAINTS).map(function(x){return _homeRowFor('paint',x);}).join('');
   else if(homeShopTab==='wall')rows=_homeSortByPrice(HOME_WALLPAPERS).map(function(x){return _homeRowFor('wall',x);}).join('');
   else{
-    rows=_homeSortByPrice(items(homeShopTab)).map(function(x){return _homeRowFor('item',x);}).join('');
-    if(homeShopTab==='deco')rows='<div style="font-size:11px;color:var(--text-soft);margin:0 2px 8px;">Your Trophy Plaque is free: tap it at home to mount a catch.</div>'+rows;
+    const all=items(homeShopTab), kit=all.filter(function(x){return HOME_KITCHEN[x.id];}), rest=all.filter(function(x){return !HOME_KITCHEN[x.id];});
+    rows=_homeSortByPrice(rest).map(function(x){return _homeRowFor('item',x);}).join('')+_homeSortByPrice(kit).map(function(x){return _homeRowFor('item',x);}).join('');
+    if(homeShopTab==='deco')rows='<div style="font-size:11px;color:var(--text-soft);margin:0 2px 8px;">Your first Trophy Plaque is free. Tap a plaque at home to mount a catch. Each extra plaque costs 50 rubies more than the last.</div>'+rows;
+    if(homeShopTab==='furn')rows=rows.replace('<div class="shop-item" data-kind="home"><img class="shop-icon home-ic" src="'+homeIcon(_homeKitchenFirst())+'"','<div style="font-size:11px;font-weight:800;color:var(--wood-dark);margin:10px 2px 6px;">Kitchen</div><div class="shop-item" data-kind="home"><img class="shop-icon home-ic" src="'+homeIcon(_homeKitchenFirst())+'"');
   }
   document.getElementById('shop-list').innerHTML=rows;
 }
