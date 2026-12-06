@@ -62,7 +62,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <meta name="apple-mobile-web-app-title" content="Tide & Tackle">
 <meta name="theme-color" content="#10212e">
 <meta name="format-detection" content="telephone=no">
-<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.3</title>
+<title>Tide &amp; Tackle: Salt &amp; Freshwater Fishing Simulator V 0.9.9.9.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -530,6 +530,11 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   #rotate-msg span{font-size:13px;opacity:.75;font-family:'Nunito',sans-serif;font-weight:700;}
   @keyframes rotHint{0%,30%{transform:rotate(90deg);}60%,100%{transform:rotate(0deg);}}
   @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){#rotate-msg{display:flex;}}
+  .review-clancy{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;border:2px solid var(--wood);background:#eef1f4;display:inline-flex;}
+  .review-clancy svg{width:100%;height:100%;}
+  .review-stars{text-align:center;font-size:26px;letter-spacing:4px;color:#f2b632;margin:6px 0 2px;text-shadow:0 1px 0 #b5701a;}
+  .sign-input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:2px solid #d9c7a4;background:#fffaf0;font:800 16px 'Nunito',sans-serif;color:var(--wood-dark);margin-bottom:4px;}
+  .sign-input:focus{outline:none;border-color:#2aa890;}
   .tv-remote{display:flex;flex-direction:column;gap:8px;}
   .tv-remote button{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:2px solid #d9c7a4;background:#fbf6ec;font:800 14px 'Nunito',sans-serif;color:var(--wood-dark);cursor:pointer;text-align:left;}
   .tv-remote button b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#3d4a5a;color:#fff;font-size:12px;}
@@ -599,12 +604,12 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .surf-bobber::after{content:"";position:absolute;left:50%;top:64%;width:30px;height:9px;border-radius:50%;background:rgba(255,255,255,.26);transform:translateX(-50%);animation:surfRipple 2.4s ease-in-out infinite;}
   @keyframes surfBob{0%,100%{transform:translate(-50%,-50%) translateY(-3px);}50%{transform:translate(-50%,-50%) translateY(4px);}}
   @keyframes surfRipple{0%,100%{opacity:.28;width:24px;}50%{opacity:.5;width:36px;}}
-  .surf-panel{position:absolute;top:16px;left:50%;transform:translateX(-50%);text-align:center;background:rgba(8,24,38,.85);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 20px;max-width:86%;}
+  .surf-panel{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:5;left:50%;transform:translateX(-50%);text-align:center;background:rgba(8,24,38,.85);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 20px;max-width:86%;}
   .surf-h{font-family:'Fredoka';font-size:19px;font-weight:700;color:#ffe0a0;letter-spacing:.5px;}
   .surf-status{font-size:14px;color:#eaf2f8;margin-top:5px;line-height:1.45;min-height:20px;}
   .surf-bait{font-size:12px;color:#cfe0ec;margin-top:6px;font-weight:700;}
   /* Surf bait chooser: pick how many jacks/amberjacks to burn for a faster bite */
-  .surf-chooser{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:9px;background:rgba(8,24,38,.92);border:2px solid rgba(255,224,150,.45);border-radius:18px;padding:14px 20px 16px;min-width:236px;max-width:88%;box-shadow:0 10px 28px rgba(0,0,0,.5);}
+  .surf-chooser{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:9px;background:rgba(8,24,38,.97);border:2px solid rgba(255,224,150,.45);border-radius:18px;padding:14px 20px 16px;min-width:236px;max-width:88%;box-shadow:0 10px 28px rgba(0,0,0,.5);}
   .surf-chooser.show{display:flex;}
   .surf-chooser-h{font-family:'Fredoka';font-weight:800;font-size:18px;color:#ffe0a0;}
   .surf-chooser-sub{font-size:11.5px;color:#cfe0ec;text-align:center;line-height:1.4;max-width:210px;}
@@ -618,8 +623,13 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .surf-eta{font-size:13.5px;color:#eaf2f8;font-weight:700;min-height:18px;}
   .surf-cast-btn{margin-top:3px;padding:11px 28px;border-radius:14px;border:2px solid #ffe0a0;background:linear-gradient(135deg,#2aa890,#178a72);color:#fff;font-family:'Fredoka';font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #0d5a48;touch-action:manipulation;}
   .surf-cast-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0d5a48;}
-  .surf-leave{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(10,26,40,.7);color:#fff;font-family:'Fredoka';font-weight:700;font-size:14px;cursor:pointer;}
+  .surf-leave{position:absolute;z-index:5;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(10,26,40,.7);color:#fff;font-family:'Fredoka';font-weight:700;font-size:14px;cursor:pointer;}
   .surf-leave:active{transform:translateX(-50%) translateY(2px);}
+  /* While a shark is on, the fight screen owns the view: the surf title,
+     status, bait panel and Leave button tuck away instead of showing through. */
+  .surf-overlay.fighting .surf-panel,.surf-overlay.fighting .surf-leave,.surf-overlay.fighting .surf-chooser{display:none !important;}
+  /* The reel hides behind the bait panel rather than sitting on its edge. */
+  .surf-overlay.choosing .surf-reel{opacity:0;}
   @media (max-width:600px){.ability-btn{bottom:160px;font-size:13px;min-width:86px;}.items-btn{bottom:214px;font-size:13px;padding:9px 13px;}.surf-btn{bottom:158px;font-size:14px;}}
   /* hide the rig bar while driving so the joystick has clear room */
   body.driving .rig-bar{display:none;}
@@ -1009,6 +1019,11 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 .lobby-box{background:#10212e;border:2px solid var(--accent);border-radius:18px;padding:24px 20px;width:100%;max-width:380px;}
 .lobby-title{font-size:18px;font-weight:900;color:var(--accent);text-align:center;margin-bottom:4px;}
 .lobby-sub{font-size:12px;color:var(--text-soft);text-align:center;margin-bottom:14px;}
+.mm-wait{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 16px;}
+.mm-ring{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#ffd24a;border-right-color:#ffd24a;animation:mmSpin .9s linear infinite;}
+.mm-txt{font-size:13px;font-weight:800;color:rgba(255,255,255,.85);letter-spacing:.4px;animation:mmPulse 1.8s ease-in-out infinite;}
+@keyframes mmSpin{to{transform:rotate(360deg);}}
+@keyframes mmPulse{0%,100%{opacity:.55;}50%{opacity:1;}}
 .lobby-timer{font-size:36px;font-weight:900;color:#fff;text-align:center;letter-spacing:2px;margin-bottom:14px;}
 .lobby-players{list-style:none;padding:0;margin:0 0 14px;max-height:200px;overflow-y:auto;}
 .lobby-player{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.05);margin-bottom:5px;font-size:13px;font-weight:700;color:#fff;}
@@ -1369,7 +1384,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-box">
     <div class="auth-logo">Tide & Tackle</div>
-    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.3</div>
+    <div class="auth-sub">Salt &amp; Freshwater Fishing Simulator &nbsp;·&nbsp; V 0.9.9.9.4</div>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login" onclick="showAuthTab('login')">Log In</button>
       <button class="auth-tab" id="tab-signup" onclick="showAuthTab('signup')">Create Account</button>
@@ -1581,7 +1596,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   <div class="lobby-box">
     <div class="lobby-title" id="lobby-title">Tournament Lobby</div>
     <div class="lobby-sub" id="lobby-sub"></div>
-    <div class="lobby-timer" id="lobby-timer">0:30</div>
+    <div class="mm-wait" id="lobby-timer"><span class="mm-ring"></span><span class="mm-txt">Finding anglers…</span></div>
     <ul class="lobby-players" id="lobby-players"></ul>
     <button class="lobby-shop-btn" onclick="openInviteFriends()">Invite Friends</button>
     <button class="lobby-shop-btn" onclick="openShopFromLobby()">Open Shop</button>
@@ -2680,7 +2695,7 @@ const GUIDE_SECTIONS=[
     const pet=function(w){return PETS.filter(function(p){return (p.world||'salt')===w&&!p.reward;}).map(function(p){return '<b>'+p.name+'</b> (prestige '+p.prestige+'): '+p.buff;});};
     return '<h4>Prestige</h4>'
     +_gList(['Catch <b>every species</b> in a world (ultras, surf and Alaskan ice don’t count) and Clancy offers you a Prestige. Each world has its own, up to '+PRESTIGE_MAX+'.',
-      'It resets that world’s money, gear and Logbook. You keep rubies, stats, ultra catches, surf and ice catches, and freshwater licences.',
+      'It resets that world’s money, gear and Logbook (and in freshwater, your region licences). You keep rubies, stats, ultra catches, and surf and ice catches.',
       'Each prestige gives a permanent <b>+10% money</b> and <b>+20% XP</b> per level, plus a new companion.'])
     +'<h4>Saltwater companions</h4>'+_gList(pet('salt'))
     +'<h4>Freshwater companions</h4>'+_gList(pet('fresh'));}},
@@ -3471,8 +3486,6 @@ function startLobbyCountdown(){
   clearInterval(lobbyInt);
   lobbyInt=setInterval(function(){
     activeLobby.timeLeft--;
-    const m=Math.floor(activeLobby.timeLeft/60),s=activeLobby.timeLeft%60;
-    document.getElementById("lobby-timer").textContent=m+":"+(s<10?"0":"")+s;
     if(activeLobby.timeLeft<=0){clearInterval(lobbyInt);fillBotsAndStart();}
   },1000);
 }
@@ -5960,7 +5973,7 @@ function maybePrestigeOffer(){
 function prestigeRewardLine(next, w){
   const cur=(w==='fresh')?'cash':'coin';
   const lines=['You’ll keep your <b>rubies</b>, <b>stats</b> and <b>Ultra</b> catches'
-    +(w==='fresh'?', yer <b>region licences</b>, and everything ye own in <b>saltwater</b>.'
+    +(w==='fresh'?', and everything ye own in <b>saltwater</b>. Yer <b>region licences</b> reset, so ye buy them again.'
                  :', and everything ye own in <b>freshwater</b>.'),
     'A permanent <b>+'+(next*10)+'% '+cur+'</b> and <b>+'+(next*20)+'% XP bonus</b> on every catch.'];
   const pool=PETS.filter(function(p){return p.prestige===next&&((p.world||'salt')===(w||'salt'))&&!p.reward;});
@@ -6017,15 +6030,16 @@ function doPrestige(w){
     // Mirrors saltwater: the wallet goes to 0 and every freshwater boat, rod, reel
     // and line goes back to the Midwest starters. (It used to clear only the
     // equipped bags, so everything bought stayed owned and one tap re-equipped
-    // it: a prestige that cost nothing.) LICENCES survive: a licence is a one-time
-    // purchase and saltwater has nothing like it to reset. The level is shared by
-    // both worlds, so it stays too.
+    // it: a prestige that cost nothing.) V0.9.9.9.4: licences reset too, so every
+    // region past the Midwest has to be bought again. The level is shared by both
+    // worlds, so it stays.
     S[coinField('fresh')]=0;
     const dropFresh=function(arr, list){return (arr||[]).filter(function(id){
       const it=list.find(function(x){return x.id===id;});return !(it&&it.world==='fresh');});};
     S.ownedBoats=dropFresh(S.ownedBoats,BOATS);S.ownedRods=dropFresh(S.ownedRods,RODS);
     S.ownedReels=dropFresh(S.ownedReels,REELS);S.ownedBraids=dropFresh(S.ownedBraids,BRAIDS);
     S.fgear={};grantRegionStarter('midwest');   // hands the Midwest starters back
+    S.licenses={};                              // every region licence is bought again
     S.zone=3;S.lastZone=S.lastZone||{};S.lastZone.fresh=3;
     delete S.fwLoadout; // the shared fishing rig reseeds from the new Midwest bag
     // Freshwater consumables only.
@@ -6320,7 +6334,10 @@ const RODS=[
   {id:'no_rod2',  name:'Downrigger Trolling Rod',zoneBonus:16,color:'#22303a',cost:4200,lvl:10, desc:'A long parabolic blank that loads against a big-water laker without pulling hooks.',world:'fresh',region:'northern',fixedCost:true},
   // -- Mountains -- (fly:true marks half of the fly combo that opens the region)
   {id:'mt_rod0',  name:'Creek Spin Rod',     zoneBonus:0,  color:'#a8b89a', cost:0,    lvl:1,  desc:'A stubby 5 ft spin rod for flicking hardware under overhanging brush.',world:'fresh',region:'mountains',fixedCost:true},
-  {id:'flyrod',   name:'5wt Fly Rod',        zoneBonus:9,  color:'#8a6b2e', cost:620,  lvl:5,  desc:'A 9 ft 5-weight graphite fly rod. Half of the fly combo that opens the Mountains. Stocked at the Northern outfitter so you can kit up before the trailhead.', fly:true,world:'fresh',regions:['northern','mountains'],fixedCost:true},
+  {id:'mt_rod1',  name:'Trout Spinning Rod', zoneBonus:6,  color:'#6f8a5a', cost:900,  lvl:4,  desc:'A light 6 ft 6 in rod that flicks a tiny spinner across the pool and still feels a brook trout shake its head.',world:'fresh',region:'mountains',fixedCost:true},
+  {id:'mt_rod2',  name:'Canyon Spinning Rod',zoneBonus:12, color:'#3f5a4a', cost:2600, lvl:8,  desc:'A 7 ft medium rod with the backbone for bull trout and lake-run browns in heavy canyon water.',world:'fresh',region:'mountains',fixedCost:true},
+  {id:'mt_rod3',  name:'Sturgeon Still Rod', zoneBonus:18, color:'#2a3238', cost:5200, lvl:12, desc:'A 9 ft heavy rod made to sit in a holder over a deep river hole until a sturgeon finally takes.',world:'fresh',region:'mountains',fixedCost:true},
+  {id:'flyrod',   name:'5wt Fly Rod',        zoneBonus:9,  color:'#8a6b2e', cost:620,  lvl:5,  desc:'A 9 ft 5-weight graphite fly rod. Half of the fly combo you need to fly fish. Stocked at the Northern outfitter so you can kit up before the trailhead.', fly:true,world:'fresh',regions:['northern','mountains'],fixedCost:true},
   {id:'flyrod_p', name:'8wt Fly Rod',        zoneBonus:15, color:'#2e4a3a', cost:3600, lvl:10, desc:'A fast 8-weight that turns over streamers and stops a king in heavy current.', fly:true,world:'fresh',region:'mountains',fixedCost:true},
 ];
 const REELS=[
@@ -6348,11 +6365,13 @@ const REELS=[
   {id:'no_reel2', name:'Line-Counter Trolling Reel',range:460,drag:50, color:'#2a2f36', cost:4200, lvl:10, desc:'A counter on the spool so you can put the lure back at the exact depth that just bit.',world:'fresh',region:'northern',fixedCost:true},
   // -- Mountains --
   {id:'mt_reel0', name:'500 Ultralight Spinning',  range:130, drag:7,  color:'#c8d0c4', cost:0,    lvl:1,  desc:'A palm-sized spinner on 4 lb line. All a mountain creek ever asks for.',world:'fresh',region:'mountains',fixedCost:true},
+  {id:'mt_reel2', name:'2000 Trout Spinning',      range:220, drag:14, color:'#9aa89a', cost:900,  lvl:4,  desc:'A light, smooth spinner on 6 lb line. The everyday trout reel.',world:'fresh',region:'mountains',fixedCost:true},
+  {id:'mt_reel3', name:'3000 Canyon Spinning',     range:320, drag:28, color:'#5a6a5e', cost:2400, lvl:8,  desc:'More drag and a deeper spool for big browns and bull trout in fast water.',world:'fresh',region:'mountains',fixedCost:true},
   // V0.9.8.4: without this the ultralight was the ONLY non-fly reel in the
   // region, and a still-fished white sturgeon (fight strength up to 48 against
   // 7 lb of drag) snapped off deterministically.
   {id:'mt_reel1', name:'8000 Longcast Spinning',   range:420, drag:50, color:'#4a4e54', cost:3800, lvl:11, desc:'A surf-sized spinner packed up the canyon for one reason: sturgeon.',world:'fresh',region:'mountains',fixedCost:true},
-  {id:'flyreel',  name:'5/6 Click-Pawl Fly Reel',  range:300, drag:22, color:'#8a7a3a', cost:620,  lvl:5,  desc:'A simple click-pawl trout reel. Half of the fly combo that opens the Mountains. Stocked at the Northern outfitter so you can kit up before the trailhead.', fly:true,world:'fresh',regions:['northern','mountains'],fixedCost:true},
+  {id:'flyreel',  name:'5/6 Click-Pawl Fly Reel',  range:300, drag:22, color:'#8a7a3a', cost:620,  lvl:5,  desc:'A simple click-pawl trout reel. Half of the fly combo you need to fly fish. Stocked at the Northern outfitter so you can kit up before the trailhead.', fly:true,world:'fresh',regions:['northern','mountains'],fixedCost:true},
   {id:'flyreel_p',name:'9/10 Sealed-Drag Fly Reel',range:430, drag:50, color:'#2a4038', cost:3600, lvl:10, desc:'A sealed carbon drag that will stop anything that swims in fresh water.', fly:true,world:'fresh',region:'mountains',fixedCost:true},
 ];
 // Fish fight strength from size + rarity. Tuned so each reel's drag rating
@@ -8758,15 +8777,11 @@ function curMethod(){return METHODS.find(m=>m.id===gearGet('method'))||methodsFo
 // ---- Zone access ----------------------------------------------------------
 // Extra per-zone requirements beyond "your boat reaches it". In freshwater every
 // region past the Midwest needs its LICENCE; the Mountains additionally needs a
-// fly rod + fly reel on top of the licence and the waders.
+// V0.9.9.9.4: the Mountains are licence-only too; the fly combo is just for fly fishing.
 const ZONE_REQ={
   4:{label:'the Southern Licence',  license:true, check:function(){return hasLicense(4);}},
   5:{label:'the Northern Licence',  license:true, check:function(){return hasLicense(5);}},
-  6:{label:'the Mountains Licence', license:true,
-     check:function(){return hasLicense(6);},
-     // Checked only once the licence is held, so the message escalates in the
-     // order the player actually has to solve it: licence, then fly combo.
-     extra:{label:'a fly rod & fly reel', check:function(){return hasFlyCombo();}}},
+  6:{label:'the Mountains Licence', license:true, check:function(){return hasLicense(6);}},
 };
 // OWNERSHIP, not what happens to be equipped. The Mountains starter rig is a
 // spin outfit, so gating on the equipped rod would lock out anyone who arrived
@@ -8957,11 +8972,11 @@ function currentTide(){
 }
 // Weather: deterministic per game-hour block of ~6h so it doesn't flicker.
 const WEATHER=[
-  {id:'clear',       name:'Clear',         icon:'weather-day',    mul:1.00,w:30},
+  {id:'clear',       name:'Clear',         icon:'weather-day',    mul:1.00,w:33},
   {id:'partly',      name:'Partly Cloudy', icon:'weather-partly', mul:1.05,w:25},
   {id:'overcast',    name:'Overcast',      icon:'weather-overcast',mul:1.15,w:18},
-  {id:'rain',        name:'Light Rain',    icon:'weather-rain',   mul:1.20,w:12},
-  {id:'storm',       name:'Thunderstorm',  icon:'weather-storm',  mul:0.55,w:5},
+  {id:'rain',        name:'Light Rain',    icon:'weather-rain',   mul:1.20,w:9},
+  {id:'storm',       name:'Thunderstorm',  icon:'weather-storm',  mul:0.55,w:4},
 ];
 function _envRand(seed){const v=Math.sin(seed*97331+13.37)*43758.5453;return v-Math.floor(v);}
 function currentWeather(){
@@ -12749,6 +12764,21 @@ const HOME_ITEMS=[
   {id:'barrel', sym:true, name:'Bait Barrel', cat:'deco', on:'floor', w:48, h:62, cost:3500, draw:function(c,w,h){c.fillStyle='#8d5c31';_hRR(c,-w/2,-h,w,h,10);c.fill();c.fillStyle='#4a4a4a';c.fillRect(-w/2,-h+10,w,4);c.fillRect(-w/2,-14,w,4);c.fillStyle='#6e4626';c.beginPath();c.ellipse(0,-h+2,w/2-2,6,0,0,6.28);c.fill();}},
   {id:'buoy', sym:true, name:'Old Buoy', cat:'deco', on:'floor', w:40, h:70, cost:4500, draw:function(c,w,h){c.fillStyle='#d9533a';c.beginPath();c.moveTo(0,-h);c.lineTo(w/2,-12);c.lineTo(-w/2,-12);c.closePath();c.fill();c.fillStyle='#f4efe4';c.fillRect(-w/2+6,-h*0.55,w-12,8);c.fillStyle='#3d3d3d';c.fillRect(-w/2,-12,w,12);}},
   {id:'trophy', name:'Trophy Plaque', cat:'deco', on:'wall', w:120, h:84, ruby:50, draw:function(c,w,h,o,home){_drawTrophyPlaque(c,w,h,home,o);}},
+  {id:'sign', name:'Wooden Sign', cat:'deco', on:'wall', w:150, h:52, cost:3000, draw:function(c,w,h,o){
+     c.strokeStyle='#5a3a1e';c.lineWidth=2;c.beginPath();c.moveTo(-w/2+20,-h/2+3);c.lineTo(0,-h/2-15);c.lineTo(w/2-20,-h/2+3);c.stroke();
+     c.fillStyle='#3a2410';c.beginPath();c.arc(0,-h/2-15,3,0,6.28);c.fill();
+     c.fillStyle='rgba(0,0,0,.18)';_hRR(c,-w/2+3,-h/2+4,w,h,9);c.fill();
+     c.fillStyle='#7a4f2a';_hRR(c,-w/2,-h/2,w,h,9);c.fill();
+     c.fillStyle='#9a6a3c';_hRR(c,-w/2+4,-h/2+4,w-8,h-8,7);c.fill();
+     c.strokeStyle='rgba(90,58,30,.28)';c.lineWidth=1;[-0.22,0.06,0.3].forEach(function(f){c.beginPath();c.moveTo(-w/2+8,h*f);c.quadraticCurveTo(0,h*f+3,w/2-8,h*f-1);c.stroke();});
+     c.fillStyle='#d9a33a';[-1,1].forEach(function(sd){c.beginPath();c.arc(sd*(w/2-9),-h/2+9,2,0,6.28);c.fill();});
+     const t=(o&&o.t)||'', show=t||'Tap to write';
+     let fs=20;c.font='800 '+fs+'px Fredoka, sans-serif';
+     while(fs>9&&c.measureText(show).width>w-24){fs--;c.font='800 '+fs+'px Fredoka, sans-serif';}
+     c.textAlign='center';c.textBaseline='middle';
+     if(t){c.fillStyle='rgba(50,28,10,.55)';c.fillText(show,1,2);c.fillStyle='#fff3dc';}else c.fillStyle='rgba(255,243,220,.5)';
+     c.fillText(show,0,1);c.textBaseline='alphabetic';
+   }},
   {id:'xmaslights', name:'Christmas Lights', cat:'deco', on:'wall', w:210, h:46, ruby:50, tint:true, light:true, palette:9,
    draw:function(c,w,h,o){
      const t=performance.now()/1000, lit=!(o&&o.off), ci=((o&&o.c)|0)%9;
@@ -12813,7 +12843,9 @@ function homeDefaults(){
     if(i.ch!=null)i.ch=Math.abs(i.ch|0)%3;
     if(i.off)i.off=1;else delete i.off;
     if(i.f&&!(i.id==='trophy'&&FISH.some(function(f){return f.id===i.f;}))){delete i.f;delete i.fw;}
+    if(i.t!=null){i.t=_cleanSign(i.t);if(!i.t||i.id!=='sign')delete i.t;}
   });
+  h.extra=Math.max(0,Math.min(HOME_EXTRA_MAX,h.extra|0));
   if(!h.own||typeof h.own!=='object')h.own={};
   ['type','paint','wall','floor'].forEach(function(k){if(!Array.isArray(h.own[k]))h.own[k]=[];});
   if(h.own.type.indexOf('shack')<0)h.own.type.push('shack');
@@ -12838,7 +12870,20 @@ function homeDefaults(){
 }
 function _homeUid(){return 'i'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
 function homeTypeOf(h){return HOME_TYPES.find(function(t){return t.id===(h&&h.type);})||HOME_TYPES[0];}
-function homeRoomDef(h,r){const rs=homeTypeOf(h).rooms;return rs[Math.max(0,Math.min(rs.length-1,r|0))];}
+// Extra rooms (bought with rubies) belong to YOU, not the house: they sit
+// after the home type's own rooms, and come with you when you move.
+const HOME_EXTRA_MAX=6, _homeRoomsCache={};
+function homeRooms(h){
+  const T=homeTypeOf(h), n=Math.max(0,Math.min(HOME_EXTRA_MAX,(h&&h.extra)|0));
+  if(!n)return T.rooms;
+  const key=T.id+'|'+n;
+  if(_homeRoomsCache[key])return _homeRoomsCache[key];
+  const r0=T.rooms[0], out=T.rooms.slice();
+  for(let i=0;i<n;i++)out.push({name:'Extra Room '+(i+1), w:660, fd:330, wall:r0.wall, floor:r0.floor, view:r0.view, windows:1, round:!!r0.round, extra:true});
+  return (_homeRoomsCache[key]=out);
+}
+function homeRoomPrice(){return 500+250*Math.max(0,(S.home&&S.home.extra)|0);}
+function homeRoomDef(h,r){const rs=homeRooms(h);return rs[Math.max(0,Math.min(rs.length-1,r|0))];}
 function homeRoomStyle(h,r){if(!Array.isArray(h.rs))h.rs=[];return h.rs[r]||(h.rs[r]={p:'p_white',w:null,fl:null});}
 function _homeCurRoom(){return (homeActive&&!homeHost)?homeRoom:0;}
 function homeBlock(){
@@ -12866,7 +12911,7 @@ function _homeClamp(it,R){
 // Place starter items that were queued with a "_center"/"_door" hint once the
 // room size is known, and keep everything inside its room.
 function _homeSettle(h){
-  const n=homeTypeOf(h).rooms.length;
+  const n=homeRooms(h).length;
   h.items.forEach(function(it){
     it.r=Math.max(0,Math.min(n-1,it.r|0));
     const R=homeRoomDef(h,it.r);
@@ -12925,7 +12970,7 @@ function leaveHome(){
 // Doors sit at the ends of the back wall: left leads to the previous room,
 // right to the next. Walk into one to go through.
 function _homeDoors(r){
-  const n=homeTypeOf(homeView).rooms.length, R=homeRoomDef(homeView,r), out=[];
+  const n=homeRooms(homeView).length, R=homeRoomDef(homeView,r), out=[];
   const dw=66, dh=Math.round(R.wall*0.66);
   if(r>0)out.push({side:'L', to:r-1, x:20, y:R.wall-dh, w:dw, h:dh});
   if(r<n-1)out.push({side:'R', to:r+1, x:R.w-20-dw, y:R.wall-dh, w:dw, h:dh});
@@ -12937,11 +12982,8 @@ function _homeDrawDoor(c,dr){
   const g=c.createLinearGradient(0,dr.y,0,dr.y+dr.h);g.addColorStop(0,'#2a1a0e');g.addColorStop(1,'#4a2e16');
   c.fillStyle=g;c.fillRect(dr.x,dr.y,dr.w,dr.h);
   c.fillStyle='rgba(255,220,150,.10)';c.fillRect(dr.x+(dr.side==='L'?0:dr.w*0.55),dr.y,dr.w*0.45,dr.h);
-  c.font='800 10px Nunito, sans-serif';c.textAlign='center';
-  const label=(dr.side==='L'?'‹ ':'')+to.name+(dr.side==='R'?' ›':'');
-  const tw=c.measureText(label).width+12, cx=dr.x+dr.w/2, ly=dr.y-20;
-  c.fillStyle='rgba(30,22,14,.82)';_hRR(c,cx-tw/2,ly-7,tw,15,7);c.fill();
-  c.fillStyle='#ffe7b8';c.fillText(label,cx,ly+4);
+  // a brass knob on the latch side
+  c.fillStyle='#d9a33a';c.beginPath();c.arc(dr.side==='L'?dr.x+dr.w-10:dr.x+10,dr.y+dr.h*0.55,3.2,0,6.28);c.fill();
 }
 function _homeEnterRoom(r, side){
   homeRoom=r;homeSel=null;_homeCamX=null;
@@ -12957,7 +12999,7 @@ function _homeEnterRoom(r, side){
 
 // ---- Pets: every owned companion lives at home; the equipped ones follow ----
 function _homeBuildPets(){
-  const n=homeTypeOf(homeView).rooms.length;
+  const n=homeRooms(homeView).length;
   let ids, followIds;
   if(homeHost){ids=(homeView.pets||[]);followIds=[];}
   else{ids=(typeof ownedPets==='function'?ownedPets():[]).map(function(p){return p.id;});followIds=(typeof equippedPets==='function'?equippedPets():[]);}
@@ -13058,18 +13100,37 @@ function _homeFloorDraw(c,st,w,h){
     c.fillStyle='rgba(0,0,0,.06)';for(let i=0;i<w*h/120;i++)c.fillRect((i*71+13)%w,(i*37+5)%h,1.5,1.5);
     c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=5;c.strokeRect(14,10,w-28,h-20);
   }else if(st==='marble'){
-    // soft grey veins wandering diagonally, seeded so they never shimmer
-    const rnd=mulberry32(77);
-    for(let i=0,n=Math.max(4,Math.round(w*h/7000));i<n;i++){
-      let x=rnd()*w, y=rnd()*h, a=0.5+rnd()*0.7;
-      c.strokeStyle='rgba(110,110,125,'+(0.12+rnd()*0.18).toFixed(2)+')';c.lineWidth=0.6+rnd()*1.2;
-      c.beginPath();c.moveTo(x,y);
-      for(let k=0,m=6+Math.floor(rnd()*8);k<m;k++){a+=(rnd()-0.5)*0.9;const L=10+rnd()*22;const nx=x+Math.cos(a)*L, ny=y+Math.sin(a)*L;c.quadraticCurveTo(x+(rnd()-0.5)*10,y+(rnd()-0.5)*10,nx,ny);x=nx;y=ny;}
-      c.stroke();
+    // Polished slabs. Each one has its own tone, soft grey clouding, a vein or
+    // two (a faint wide halo around a fine dark line) and a bevelled edge.
+    const rnd=mulberry32(77), T=74, tones=['#f1efea','#ebe8e2','#f5f3ef','#eeebe5'];
+    c.lineCap='round';
+    for(let ty=0;ty<h;ty+=T)for(let tx=0;tx<w;tx+=T){
+      c.save();c.beginPath();c.rect(tx,ty,T,T);c.clip();
+      c.fillStyle=tones[Math.floor(rnd()*tones.length)];c.fillRect(tx,ty,T,T);
+      for(let k=0;k<3;k++){
+        const cx=tx+rnd()*T, cy=ty+rnd()*T, r=16+rnd()*30, a=(0.05+rnd()*0.07).toFixed(3);
+        const g=c.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(160,158,168,'+a+')');g.addColorStop(1,'rgba(160,158,168,0)');
+        c.fillStyle=g;c.fillRect(tx,ty,T,T);
+      }
+      // veins: smooth S-curves running corner-ish to corner-ish, never kinked
+      const nv=rnd()<0.6?1:2;
+      for(let v=0;v<nv;v++){
+        const flip=rnd()<0.5;
+        const x0=tx-8, y0=ty+(flip?rnd()*T*0.5:T*0.5+rnd()*T*0.5), x1=tx+T+8, y1=ty+(flip?T*0.5+rnd()*T*0.5:rnd()*T*0.5);
+        const c1x=tx+T*(0.25+rnd()*0.2), c1y=y0+(rnd()-0.5)*T*0.7, c2x=tx+T*(0.55+rnd()*0.2), c2y=y1+(rnd()-0.5)*T*0.7;
+        const path=function(){c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(c1x,c1y,c2x,c2y,x1,y1);};
+        c.strokeStyle='rgba(150,148,160,.09)';c.lineWidth=9;path();c.stroke();
+        c.strokeStyle='rgba(150,148,160,.10)';c.lineWidth=4;path();c.stroke();
+        c.strokeStyle='rgba(120,118,132,.26)';c.lineWidth=0.8;path();c.stroke();
+        if(rnd()<0.5){const bx=(x0+3*c1x+3*c2x+x1)/8, by=(y0+3*c1y+3*c2y+y1)/8;c.strokeStyle='rgba(125,123,137,.16)';c.lineWidth=0.6;c.beginPath();c.moveTo(bx,by);c.bezierCurveTo(bx+10,by+(rnd()-0.5)*10,bx+18,by+(rnd()-0.5)*18,bx+26+rnd()*10,by+(rnd()-0.5)*24);c.stroke();}
+      }
+      const sh=c.createLinearGradient(tx,ty,tx+T,ty+T);sh.addColorStop(0,'rgba(255,255,255,.28)');sh.addColorStop(.45,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,0,.035)');
+      c.fillStyle=sh;c.fillRect(tx,ty,T,T);
+      c.restore();
+      c.fillStyle='rgba(255,255,255,.7)';c.fillRect(tx,ty,T,1);c.fillRect(tx,ty,1,T);
+      c.fillStyle='rgba(110,108,120,.18)';c.fillRect(tx,ty+T-1,T,1);c.fillRect(tx+T-1,ty,1,T);
     }
-    c.strokeStyle='rgba(150,150,160,.22)';c.lineWidth=1;
-    for(let y=0;y<=h;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
-    for(let x=0;x<=w;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}
+    c.lineCap='butt';
   }else{
     const plank=st==='bamboo'?16:(st==='deck'?22:26);
     c.strokeStyle=st==='deck'?'rgba(40,45,50,.45)':'rgba(0,0,0,.16)';c.lineWidth=st==='deck'?2.2:1.2;
@@ -13301,6 +13362,7 @@ function _homePointerDown(e){
   if(hit&&!homeHost){
     if(hit.id==='trophy'){openTrophyPicker(hit.u);return;}
     if(HOME_ITEM_BY[hit.id].light){homeToggleLight(hit.u);return;}
+    if(hit.id==='sign'){openSignEditor(hit.u);return;}
   }
   _homeWalkTo(rp,T);
 }
@@ -13335,9 +13397,10 @@ function _homeEditPanel(){
       +(it.id==='trophy'?'<button onclick="openTrophyPicker(\''+it.u+'\')">Choose fish</button>':'<button onclick="homeRotate()">↻ Rotate</button>')
       +(d.tint?'<button onclick="homeRecolor()">Recolor</button>':'')
       +(it.id==='tv'?'<button onclick="openTvRemote(\''+it.u+'\')">Remote</button>':'')
+      +(it.id==='sign'?'<button onclick="openSignEditor(\''+it.u+'\')">Edit text</button>':'')
       +(d.light&&it.id!=='tv'?'<button onclick="homeToggleLight(\''+it.u+'\')">'+(it.off?'Turn on':'Turn off')+'</button>':'')
       +'<button onclick="homeStore()">Put away</button></span>';
-  }else sel.innerHTML='<span style="opacity:.8">Drag anything to move it. Tap an item below to place it'+(homeTypeOf(S.home).rooms.length>1?' in this room':'')+'.</span>';
+  }else sel.innerHTML='<span style="opacity:.8">Drag anything to move it. Tap an item below to place it'+(homeRooms(S.home).length>1?' in this room':'')+'.</span>';
   const ids=Object.keys(S.home.own.items).filter(function(id){return HOME_ITEM_BY[id]&&homeAvail(id)>0;});
   inv.innerHTML=ids.length?ids.map(function(id){const d=HOME_ITEM_BY[id];return '<button class="he-chip" onclick="homePlace(\''+id+'\')">'+d.name+(homeAvail(id)>1?' <b>×'+homeAvail(id)+'</b>':'')+'</button>';}).join('')
     :'<span style="opacity:.75;font-size:12px;">Everything you own is out. Buy more in the Shop.</span>';
@@ -13391,6 +13454,29 @@ function homeToggleLight(u){
   const d=HOME_ITEM_BY[it.id];
   toast(d.name+(it.off?' switched off.':' switched on.'),'#5a6b7a');
   _homeEditPanel();homeChanged();
+}
+// Signs: the owner writes what they say (shown to visiting friends too).
+const SIGN_MAX=24;
+function _cleanSign(t){return String(t||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,SIGN_MAX);}
+function openSignEditor(u){
+  if(homeHost)return;
+  const it=S.home.items.find(function(x){return x.u===u&&x.id==='sign';});if(!it)return;
+  const modal=document.getElementById('modal');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span><div class="mname" style="margin-bottom:4px;">Your Sign</div>'
+    +'<div class="ws-sub" style="margin:2px 0 10px;">Write anything, up to '+SIGN_MAX+' letters. Friends who visit will see it.</div>'
+    +'<input id="sign-input" class="sign-input" type="text" maxlength="'+SIGN_MAX+'" autocomplete="off" placeholder="Kitchen, Gone Fishin’, …">'
+    +'<button class="catch-ok" onclick="saveSign(\''+u+'\')">Hang it</button>'
+    +'<button class="chooser-close" style="margin-top:8px;" onclick="closeModal()">Cancel</button>';
+  document.getElementById('modal-bg').classList.add('show');
+  const inp=document.getElementById('sign-input');inp.value=it.t||'';
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')saveSign(u);});
+  setTimeout(function(){try{inp.focus();inp.select();}catch(e){}},60);
+}
+function saveSign(u){
+  const it=S.home.items.find(function(x){return x.u===u&&x.id==='sign';});if(!it){closeModal();return;}
+  const inp=document.getElementById('sign-input'), t=_cleanSign(inp&&inp.value);
+  if(t)it.t=t;else delete it.t;
+  closeModal();_homeEditPanel();homeChanged();
 }
 const TV_CHANNELS=['Fishing','Sports','News'];
 function openTvRemote(u){
@@ -13447,7 +13533,8 @@ function homePublic(){
   const h=S.home;
   const first=h.items.find(function(x){return x.id==='trophy'&&x.f;});
   return {v:2, t:h.type, rs:h.rs.map(function(st){return [st.p, st.w||'', st.fl||''].join(',');}), tr:first?{id:first.f,w:first.fw||0}:null,
-    i:h.items.map(function(x){return [x.id,Math.round(x.x),Math.round(x.y),x.o|0,x.c||0,x.r|0,x.ch|0,x.off?1:0,x.f||'',x.fw||0].join(',');}),
+    x:h.extra|0,
+    i:h.items.map(function(x){return [x.id,Math.round(x.x),Math.round(x.y),x.o|0,x.c||0,x.r|0,x.ch|0,x.off?1:0,x.f||'',x.fw||0,x.t?encodeURIComponent(x.t):''].join(',');}),
     pets:(typeof ownedPets==='function'?ownedPets().map(function(p){return p.id;}):[]).slice(0,10)};
 }
 function homeFromPublic(o){
@@ -13459,10 +13546,11 @@ function homeFromPublic(o){
       .map(function(a,k){const it={u:'v'+k,id:a[0],x:+a[1]||0,y:+a[2]||0,o:(+a[3]||0)&3,c:+a[4]||0,r:+a[5]||0,ch:(+a[6]||0)%3};
         if(+a[7])it.off=1;
         if(a[8]&&it.id==='trophy'){it.f=a[8];it.fw=+a[9]||0;}
+        if(a[10]&&it.id==='sign'){try{it.t=_cleanSign(decodeURIComponent(a[10]));}catch(e){}}
         return it;});
   // Older copies kept one trophy fish for the whole home.
   if(o.tr&&o.tr.id&&!items.some(function(x){return x.f;})){const pl=items.find(function(x){return x.id==='trophy';});if(pl){pl.f=o.tr.id;pl.fw=o.tr.w||0;}}
-  return {type:o.t||'shack', rs:rs, pets:Array.isArray(o.pets)?o.pets:[], items:items};
+  return {type:o.t||'shack', extra:Math.max(0,Math.min(HOME_EXTRA_MAX,+o.x||0)), rs:rs, pets:Array.isArray(o.pets)?o.pets:[], items:items};
 }
 function homePublishSoon(ms){
   clearTimeout(_homeSaveT);
@@ -13541,7 +13629,6 @@ function _homeHud(){
   const T=homeTypeOf(homeView), R=homeRoomDef(homeView,homeRoom);
   const title=homeHost?(homeHost.name+'’s Home'):'Your Home';
   hud.innerHTML='<button class="hh-btn" onclick="leaveHome()">← Leave</button>'
-    +'<div class="hh-title"><b>'+title+'</b><span>'+T.name+(T.rooms.length>1?' · '+R.name:'')+'</span></div>'
     +(homeHost?'':'<div class="hh-acts"><button class="hh-btn" onclick="openMenuTab(\'shop\')">Shop</button>'
       +'<button class="hh-btn'+(homeEdit?' on':'')+'" onclick="toggleHomeEdit()">'+(homeEdit?'Done':'Decorate')+'</button>'
       +'<button class="hh-btn" onclick="openHomeInvite()">Invite</button></div>');
@@ -13559,6 +13646,11 @@ function homeIcon(key){
       c.fillStyle=wp.bg;c.fillRect(0,0,S2,S2);wp.draw(c,0,0,S2,S2);
     }else if(key.indexOf('f:')===0){
       c.save();c.scale(0.5,0.5);_homeFloorDraw(c,key.slice(2),S2*2,S2*2);c.restore();
+    }else if(key==='room'){
+      c.fillStyle='#efe6d4';c.fillRect(0,0,S2,S2);c.fillStyle='#b98b4e';c.fillRect(0,S2*0.72,S2,S2*0.28);
+      c.fillStyle='#6e4626';_hRR(c,26,16,36,58,4);c.fill();c.fillStyle='#4a2e16';c.fillRect(31,21,26,53);
+      c.fillStyle='rgba(255,220,150,.18)';c.fillRect(44,21,13,53);c.fillStyle='#d9a33a';c.beginPath();c.arc(36,50,2.6,0,6.28);c.fill();
+      c.fillStyle='#2aa890';c.beginPath();c.arc(68,22,12,0,6.28);c.fill();c.fillStyle='#fff';c.fillRect(62,20.5,12,3);c.fillRect(66.5,16,3,12);
     }else if(key.indexOf('t:')===0){
       // a little picture of the home's first room
       const T=HOME_TYPES.find(function(t){return t.id===key.slice(2);}), R=T.rooms[0], k=S2/R.w;
@@ -13588,6 +13680,7 @@ function _homeCat(kind,id){
   if(kind==='floor')return HOME_FLOORS.find(function(x){return x.id===id;});
   if(kind==='paint')return HOME_PAINTS.find(function(x){return x.id===id;});
   if(kind==='wall')return HOME_WALLPAPERS.find(function(x){return x.id===id;});
+  if(kind==='room')return {id:'room', name:'Extra Room', ruby:homeRoomPrice()};
   if(id==='trophy')return Object.assign({},HOME_ITEM_BY.trophy,{ruby:homeTrophyPrice()});
   return HOME_ITEM_BY[id];
 }
@@ -13606,7 +13699,7 @@ function _homePay(kind,x){
 }
 function _homeShopRow(icon,name,desc,action){return '<div class="shop-item" data-kind="home">'+icon+'<div class="shop-info"><div class="shop-name">'+name+'</div><div class="shop-desc">'+desc+'</div></div>'+action+'</div>';}
 function _homeRowFor(kind,x){
-  const h=S.home, r=_homeCurRoom(), st=homeRoomStyle(h,r), many=homeTypeOf(h).rooms.length>1, inRoom=many?' this room':'';
+  const h=S.home, r=_homeCurRoom(), st=homeRoomStyle(h,r), many=homeRooms(h).length>1, inRoom=many?' this room':'';
   if(kind==='type'){
     const own=h.own.type.indexOf(x.id)>=0, on=h.type===x.id;
     return _homeShopRow('<img class="shop-icon home-ic" src="'+homeIcon('t:'+x.id)+'" alt="">',x.name,x.desc+' <i>('+x.rooms.length+' room'+(x.rooms.length>1?'s':'')+')</i>',
@@ -13628,7 +13721,7 @@ function _homeRowFor(kind,x){
       on?'<span class="shop-action equip" onclick="homeUse(\'wall\',\'\')">Strip it</span>':own?'<span class="shop-action equip" onclick="homeUse(\'wall\',\''+x.id+'\')">Hang</span>':_homePay('wall',x));
   }
   const n=h.own.items[x.id]||0;
-  const extra=x.id==='trophy'?' Mount another catch. Each extra plaque costs 50 more rubies.':(x.light?' Tap it at home to switch it on or off.':'')+(x.id==='tv'?' Three channels: Fishing, Sports and News.':'');
+  const extra=x.id==='trophy'?' Mount another catch. Each extra plaque costs 50 more rubies.':x.id==='sign'?' Tap it at home to write on it.':(x.light?' Tap it at home to switch it on or off.':'')+(x.id==='tv'?' Three channels: Fishing, Sports and News.':'');
   return _homeShopRow('<img class="shop-icon home-ic" src="'+homeIcon(x.id)+'" alt="">',x.name,(x.on==='wall'?'Hangs on the wall.':'Stands on the floor.')+(x.tint?' Recolorable.':'')+extra+(n?' <b>You own '+n+'.</b>':''),_homePay('item',x));
 }
 function renderHomeShop(){
@@ -13636,12 +13729,19 @@ function renderHomeShop(){
   const wg=document.getElementById('wallet-gold');if(wg)wg.textContent=coinGet('salt').toLocaleString()+' · '+coinGet('fresh').toLocaleString();
   const wi=document.getElementById('wallet-coin-icon');if(wi)wi.className='coin-s';
   const wr=document.getElementById('wallet-rubies');if(wr)wr.textContent=S.rubies||0;
-  const many=homeTypeOf(h).rooms.length>1, R=homeRoomDef(h,_homeCurRoom());
+  const many=homeRooms(h).length>1, R=homeRoomDef(h,_homeCurRoom());
   const reg=document.getElementById('shop-region');if(reg){reg.style.display='';reg.innerHTML='<span class="sr-name">Home Shop</span><span class="sr-sub">'+(many?'Decorating the '+R.name+' · ':'')+'pay with gold, cash or rubies</span>';}
   document.getElementById('shop-tabs').innerHTML=HOME_SHOP_TABS.map(function(t){return '<div class="shop-tab'+(t[0]==='ruby'?' ruby':'')+(homeShopTab===t[0]?' active':'')+'" data-stab="home_'+t[0]+'">'+t[1]+'</div>';}).join('');
   let rows='';
   const items=function(cat){return HOME_ITEMS.filter(function(it){return it.cat===cat;}).map(function(it){return it.id==='trophy'?_homeCat('item','trophy'):it;});};
-  if(homeShopTab==='type')rows=_homeSortByPrice(HOME_TYPES).map(function(x){return _homeRowFor('type',x);}).join('');
+  if(homeShopTab==='type'){
+    rows=_homeSortByPrice(HOME_TYPES).map(function(x){return _homeRowFor('type',x);}).join('');
+    const ex=h.extra|0, full=ex>=HOME_EXTRA_MAX;
+    rows+='<div style="font-size:11px;font-weight:800;color:var(--wood-dark);margin:10px 2px 6px;">Add a Room</div>'
+      +_homeShopRow('<img class="shop-icon home-ic" src="'+homeIcon('room')+'" alt="">','Extra Room',
+        'Adds a room to your home with a door to the last one. It’s yours: if you move to another house, your extra rooms (and everything in them) come along.'+(ex?' <b>You have '+ex+'.</b>':''),
+        full?'<span class="shop-action equipped-tag">Max rooms</span>':_homePay('room',{id:'room',ruby:homeRoomPrice()}));
+  }
   else if(homeShopTab==='floor'){
     const st=homeRoomStyle(h,_homeCurRoom());
     rows=_homeShopRow('<img class="shop-icon home-ic" src="'+homeIcon('f:'+R.floor)+'" alt="">','Original Floor','The floor this room came with.',
@@ -13670,6 +13770,14 @@ function homeBuy(kind,id,wallet){
     if(!coinCanAfford(x.cost,wallet)){toast('Not enough '+(wallet==='fresh'?'cash':'gold')+'.','#b3402a');return;}
     coinSpend(x.cost,wallet);
   }else if(x.ruby)return;
+  if(kind==='room'){
+    if((h.extra|0)>=HOME_EXTRA_MAX){S.rubies+=x.ruby;toast('That’s as big as a home gets.','#b58b53');return;}
+    h.extra=(h.extra|0)+1;
+    if(homeActive&&!homeHost){_homeHud();_homeEditPanel();}
+    try{AUDIO.sfx('buy');}catch(e){}
+    toast('New room added! Walk through the door on the right of your last room.','#2aa890');
+    updatePills();queueSave();homeChanged();renderHomeShop();return;
+  }
   if(kind==='type'){h.own.type.push(id);homeUse('type',id,true);}
   else if(kind==='floor'){h.own.floor.push(id);homeUse('floor',id,true);}
   else if(kind==='paint'){h.own.paint.push(id);homeUse('paint',id,true);}
@@ -13682,11 +13790,23 @@ function homeBuy(kind,id,wallet){
 function homeUse(kind,id,quiet){
   const h=homeDefaults(), r=_homeCurRoom(), st=homeRoomStyle(h,r);
   if(kind==='type'){
+    const oldN=homeTypeOf(h).rooms.length;
     h.type=id;
-    // Anything left in a room this home doesn't have goes back into storage
-    // (the trophy plaque moves to the first room instead).
-    const n=homeTypeOf(h).rooms.length;
-    h.items=h.items.filter(function(it){if((it.r|0)<n)return true;if(it.id==='trophy'){it.r=0;it._center=1;return true;}return false;});
+    const newN=homeTypeOf(h).rooms.length, ex=Math.max(0,h.extra|0), rs=h.rs||[], nrs=[];
+    // The new house's own rooms keep the styles of rooms that existed at the
+    // same spot; your extra rooms move along, after the new house's rooms.
+    for(let i=0;i<newN;i++)nrs[i]=i<oldN?rs[i]:null;
+    for(let k=0;k<ex;k++)nrs[newN+k]=rs[oldN+k]||null;
+    h.rs=nrs.map(function(x){return x||{p:'p_white',w:null,fl:null};});
+    // Things in an extra room move with it. Anything left in a room the new
+    // house doesn't have goes back into storage (plaques move to the first room).
+    h.items=h.items.filter(function(it){
+      const r=it.r|0;
+      if(r>=oldN){it.r=r-oldN+newN;return true;}
+      if(r<newN)return true;
+      if(it.id==='trophy'){it.r=0;it._center=1;return true;}
+      return false;
+    });
     _homeSettle(h);
     if(homeActive&&!homeHost){homeRoom=0;const R=homeRoomDef(h,0);homeMe.x=homeMe.tx=R.w/2;homeMe.y=homeMe.ty=R.fd-30;homeMe.door=null;_homeCamX=null;_homeBuildPets();_homeHud();_homeEditPanel();}
   }
@@ -16655,14 +16775,14 @@ const ROD_ART={
   ul_rod:'spin', spin_rod:'spin', cast_rod:'cast',
   so_rod0:'cane', so_rod1:'cast', so_rod2:'cast',
   no_rod0:'spin', no_rod1:'spin', no_rod2:'troll',
-  mt_rod0:'spin', flyrod:'fly', flyrod_p:'fly',
+  mt_rod0:'spin', mt_rod1:'spin', mt_rod2:'spin', mt_rod3:'conv', flyrod:'fly', flyrod_p:'fly',
 };
 const REEL_ART={
   reel0:'spin', reel1:'spin', reel2:'spin', reel3:'conv', reel4:'biggame',
   spin1000:'spin', spin3000:'spin', baitcast:'baitcast', mw_round:'round',
   so_reel0:'spincast', so_reel1:'baitcast', roundcast:'round',
   no_reel0:'spin', no_reel1:'spin', no_reel2:'round',
-  mt_reel0:'spin', mt_reel1:'spin', flyreel:'fly', flyreel_p:'fly',
+  mt_reel0:'spin', mt_reel1:'spin', mt_reel2:'spin', mt_reel3:'spin', flyreel:'fly', flyreel_p:'fly',
 };
 function rodArt(rod){
   if(!rod)return 'spin';
@@ -17273,7 +17393,6 @@ function openLicenseModal(zone){
     +'<div class="mfact" style="margin-top:10px;">'+l.blurb+'</div>'
     +'<div class="mrow"><span class="ml">Cost</span><span class="mv">'+l.cost.toLocaleString()+' cash</span></div>'
     +'<div class="mrow"><span class="ml">Your cash</span><span class="mv">'+have.toLocaleString()+'</span></div>'
-    +(zone===6?'<div class="mrow"><span class="ml">Also needs</span><span class="mv">waders + a fly rod &amp; reel</span></div>':'')
     +action;
   document.getElementById('modal-bg').classList.add('show');
 }
@@ -17402,8 +17521,30 @@ function validateEquipped(){
   });
   return fixed;
 }
+// Mountains: the rig follows the method. Fly fishing puts the fly rod, reel and
+// line on; spin casting or still fishing swaps back to the regular combo. The
+// combo you last used of each kind is remembered, else the best one you own.
+function mtSyncCombo(quiet){
+  if(!isFresh()||curRegionId()!=='mountains')return false;
+  const bag=regionGearBag('mountains');if(!bag)return false;
+  const fly=gearGet('method')==='fly';
+  let changed=false;
+  [['rod',RODS,S.ownedRods],['reel',REELS,S.ownedReels],['braid',BRAIDS,S.ownedBraids]].forEach(function(sl){
+    const k=sl[0], list=sl[1], owned=sl[2]||[];
+    const cur=list.find(function(x){return x.id===bag[k];});
+    if(cur&&!!cur.fly===fly)return;
+    if(cur)bag[(cur.fly?'_fly_':'_reg_')+k]=cur.id;
+    const ok=function(x){return !!x&&!!x.fly===fly&&owned.indexOf(x.id)>=0&&itemInRegion(x,'mountains');};
+    let pick=list.find(function(x){return x.id===bag[(fly?'_fly_':'_reg_')+k];});
+    if(!ok(pick)){const pool=list.filter(ok);pick=pool[pool.length-1];}
+    if(pick){bag[k]=pick.id;changed=true;}
+  });
+  if(changed&&!quiet){toast(fly?'Fly combo on.':'Regular combo on.','#5a6b7a');if(typeof updateRigBar==='function')updateRigBar();}
+  return changed;
+}
 function ensureRig(){
   validateEquipped();
+  mtSyncCombo(true);
   const zm=methodsForZone(S.zone);
   if(!zm.length)return;                                   // never crash on an unmapped zone
   // Freshwater gearGet already stands in a legal method without saving it.
@@ -20389,6 +20530,7 @@ function enterSurf(){
 function leaveSurf(){
   clearTimeout(surfBiteTimer);clearTimeout(surfTwitchTimer);
   surfActive=false;surfPhase='idle';surfShark=null;
+  {const ov=document.getElementById('surf-overlay');if(ov)ov.classList.remove('fighting','choosing');}
   const ch=document.getElementById('surf-chooser');if(ch)ch.classList.remove('show');
   const dr=document.getElementById('surf-drone');if(dr)dr.classList.remove('show');
   document.getElementById('surf-overlay').classList.remove('show');
@@ -20412,11 +20554,13 @@ function showSurfBaitChooser(){
   const have=S.surfBait||0;
   if(have<=0){
     surfPhase='nobait';
+  {const ov=document.getElementById('surf-overlay');if(ov)ov.classList.remove('fighting','choosing');}
     if(ch)ch.classList.remove('show');
     setSurfStatus('Out of surf bait. Catch a Crevalle Jack or Amberjack on the flats, they are the only surf bait.');
     return;
   }
   surfPhase='choosing';
+  {const ov=document.getElementById('surf-overlay');if(ov){ov.classList.remove('fighting');ov.classList.add('choosing');}}
   surfUseCount=Math.max(1,Math.min(surfUseCount||1,have));
   setSurfStatus('Pick how much bait to use, then cast.');
   renderSurfChooser();
@@ -20447,6 +20591,7 @@ function surfCastLines(){
   S.surfBait=have-n;queueSave();updateSurfBaitLine();
   const ch=document.getElementById('surf-chooser');if(ch)ch.classList.remove('show');
   surfShark=null;surfPhase='waiting';
+  {const ov=document.getElementById('surf-overlay');if(ov)ov.classList.remove('fighting','choosing');}
   const night=phaseOf(hourNow())==='night';
   const secs=surfWaitSeconds(n);
   setSurfStatus((night?'Lines out in the dark wash with ':'Lines out on the bar with ')+n+' bait. A shark should hit in about '+fmtMMSS(secs)+'.');
@@ -20483,6 +20628,7 @@ function pickSurfShark(){
 function surfBiteNow(){
   if(!surfActive||surfPhase!=='waiting')return;
   surfShark=pickSurfShark();surfPhase='hooked';
+  const ov=document.getElementById('surf-overlay');if(ov){ov.classList.remove('choosing');setTimeout(function(){if(surfActive&&surfPhase==='hooked')ov.classList.add('fighting');},780);}
   setSurfStatus('SHARK ON! It’s a '+surfShark.name+'!');
   const fig=document.getElementById('surf-rig');if(fig)fig.classList.add('bent');
   setTimeout(function(){startSharkFight(surfShark);},800);
@@ -20595,8 +20741,8 @@ function hasChainsaw(){return S.rod==='chainsaw'&&(S.ownedRods||[]).indexOf('cha
 function surfRigOK(){return S.reel==='reel4'&&(S.rod==='rod4'||hasChainsaw())&&curBraid().line>=130;}
 function surfHookOK(){return S.surfHook||S.toothHook;}
 function loseTackle(){const tid=currentTackleId();if(tid&&S.tackleInv[tid]){const inv=S.tackleInv[tid];inv.qty--;inv.dur=inv.qty>0?tackleById(tid).dur:0;}}
-function snap(f, w, msg){phase='done';bobber.active=false;S.misses++;S.breakoffs++;if(iceActive)setIceStatus(msg);if(surfActive){surfPhase='idle';setSurfStatus(msg+' Rebaiting\u2026');queueSave();setTimeout(function(){if(surfActive)startSurfWait();},2300);return;}loseTackle();updateRigBar();setStatus(msg);toast('Snapped off!','#b3402a');queueSave();setTimeout(()=>{if(phase==='done'){phase='idle';setStatus('Rig up and cast again. Check the shop (\u2630).');}},2400);}
-function fail(msg){phase='done';bobber.active=false;S.misses++;AUDIO.sfx('fail');queueSave();if(iceActive)setIceStatus(msg);if(surfActive){surfPhase='idle';setSurfStatus(msg+' Rebaiting\u2026');setTimeout(function(){if(surfActive)startSurfWait();},2000);return;}setStatus(msg);setTimeout(()=>{if(phase==='done'){phase='idle';setStatus('Set your rig and cast again.');}},1400);}
+function snap(f, w, msg){phase='done';bobber.active=false;S.misses++;S.breakoffs++;if(iceActive)setIceStatus(msg);if(surfActive){surfPhase='idle';{const ov=document.getElementById('surf-overlay');if(ov)ov.classList.remove('fighting');}setSurfStatus(msg+' Rebaiting\u2026');queueSave();setTimeout(function(){if(surfActive)startSurfWait();},2300);return;}loseTackle();updateRigBar();setStatus(msg);toast('Snapped off!','#b3402a');queueSave();setTimeout(()=>{if(phase==='done'){phase='idle';setStatus('Rig up and cast again. Check the shop (\u2630).');}},2400);}
+function fail(msg){phase='done';bobber.active=false;S.misses++;AUDIO.sfx('fail');queueSave();if(iceActive)setIceStatus(msg);if(surfActive){surfPhase='idle';{const ov=document.getElementById('surf-overlay');if(ov)ov.classList.remove('fighting');}setSurfStatus(msg+' Rebaiting\u2026');setTimeout(function(){if(surfActive)startSurfWait();},2000);return;}setStatus(msg);setTimeout(()=>{if(phase==='done'){phase='idle';setStatus('Set your rig and cast again.');}},1400);}
 
 // Ruby payout. The Alaskan ice roster carries a FIXED, published price on the
 // species row (V0.9.8.8): a Burbot is always 3 rubies, an Inconnu always 30, so
@@ -20775,6 +20921,7 @@ function catchCoinValue(f, w){
 // convert, so the reward line must name the one that actually went up.
 function _coinWord(){return isFresh()?'cash':'gold';}
 function showCatch(f, w, o){
+  if(f&&f.id==='tarpon'&&!S.reviewAsked)_reviewDue=true;
   const ultra=f.rarity==='ultra';
   const badges=[];
   if(ultra)badges.push(['ULTRA LEGENDARY','ultra']);
@@ -20805,7 +20952,41 @@ function _repaintCatchArt(id){
   const a=document.getElementById('catch-art');
   if(a)a.innerHTML=buildFishArt(id,210);
 }
-function closeCatch(){document.getElementById('catch-bg').classList.remove('show');if(surfActive){surfPhase='idle';phase='idle';startSurfWait();return;}if(phase==='caught'){phase='idle';setStatus('Cast again, or rig up to target something new.');}}
+// ---- App Store review (V0.9.9.9.4) ----
+// The first tarpon is a high point, so that's when Clancy asks (once, iOS app
+// only). "Leave a review" opens the App Store's write-a-review page.
+// APP_STORE_ID is the app's numeric Apple ID (App Store Connect → App
+// Information). While it's blank the id is looked up from the bundle id.
+const APP_STORE_ID='';
+const APP_BUNDLE_ID='com.chainblaino.tidetackle';
+let _reviewDue=false;
+function _isNativeApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());}catch(e){return false;}}
+function maybeAskReview(){
+  if(S.reviewAsked||!_isNativeApp())return;
+  S.reviewAsked=1;queueSave();
+  setTimeout(openReviewPrompt,650);
+}
+function openReviewPrompt(){
+  const modal=document.getElementById('modal');
+  modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'
+    +'<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;"><span class="review-clancy">'+(typeof CLANCY_SVG!=='undefined'?CLANCY_SVG:'')+'</span>'
+    +'<div><div class="mname" style="margin:0;">A Tarpon!</div><div style="font-size:12px;color:var(--text-soft);font-weight:700;">Captain Clancy</div></div></div>'
+    +'<div class="mfact" style="margin:0 0 4px;">Now THAT’s fishin’, angler. If ye’re enjoyin’ Tide &amp; Tackle, would ye leave us a quick review on the App Store? It helps more anglers find the water.</div>'
+    +'<div class="review-stars">★★★★★</div>'
+    +'<button class="catch-ok" onclick="goReview()">Leave a review</button>'
+    +'<button class="chooser-close" style="margin-top:8px;" onclick="closeModal()">Not now</button>';
+  document.getElementById('modal-bg').classList.add('show');
+}
+function goReview(){
+  closeModal();
+  const open=function(id){const u='https://apps.apple.com/app/id'+id+'?action=write-review';try{const w=window.open(u,'_blank');if(!w)location.href=u;}catch(e){location.href=u;}};
+  if(APP_STORE_ID){open(APP_STORE_ID);return;}
+  fetch('https://itunes.apple.com/lookup?bundleId='+APP_BUNDLE_ID).then(function(r){return r.json();}).then(function(d){
+    const id=d&&d.results&&d.results[0]&&d.results[0].trackId;
+    if(id)open(id);else toast('Couldn’t reach the App Store just now.','#b58b53');
+  }).catch(function(){toast('Couldn’t reach the App Store just now.','#b58b53');});
+}
+function closeCatch(){if(_reviewDue){_reviewDue=false;maybeAskReview();}document.getElementById('catch-bg').classList.remove('show');if(surfActive){surfPhase='idle';phase='idle';startSurfWait();return;}if(phase==='caught'){phase='idle';setStatus('Cast again, or rig up to target something new.');}}
 
 // ===================== UI =====================
 function setStatus(m){document.getElementById('status').textContent=m;}
@@ -21116,7 +21297,7 @@ document.getElementById('chooser-bg').addEventListener('click',e=>{
   // chooser and land on the shelf that sells it instead of doing nothing.
   if(type==='shop'){closeChooser();openShopAt(val, val2||null);return;}
   if(type==='zone'){const zi=+val;if(gateBlockReason(zi))return;S.zone=zi;if(S.lastZone)S.lastZone[worldOf(zi)]=zi;bobber.active=false;ensureRig();clearSightFish();setStatus('Now fishing the '+ZONES[zi].name.toLowerCase()+', '+ZONES[zi].sub.toLowerCase()+'.');}
-  else if(type==='method'){if(typeof cancelTrollDrag==='function')cancelTrollDrag(false);gearSet('method', val);ensureRig();}
+  else if(type==='method'){if(typeof cancelTrollDrag==='function')cancelTrollDrag(false);gearSet('method', val);mtSyncCombo(false);ensureRig();}
   else if(type==='tackle'){S.tackleSel[methodCat()]=val;}
   else if(type==='bait'){gearSet('baitSel', val);}
   else if(type==='trollbait'){gearSet('baitSel', val);gearSet('lureSel', null);}  // troll on bait: clear the lure
@@ -21490,7 +21671,7 @@ function comboRows(rows, render){
   let html=spin.map(render).join('');
   if(fly.length){
     html+='<div style="margin:10px 2px 5px;font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--text-soft);">'
-      +(curRegionId()==='mountains'?'THE FLY COMBO':'FLY GEAR \u00b7 opens the Mountains, kit up before the trailhead')+'</div>';
+      +(curRegionId()==='mountains'?'THE FLY COMBO':'FLY GEAR \u00b7 for fly fishing in the Mountains, kit up before the trailhead')+'</div>';
     html+=fly.map(render).join('');
   }
   return html;
@@ -21814,8 +21995,15 @@ function _shopListClick(e){
     // current world - obj.maxZone is already an absolute zone index (0-2 salt,
     // 3-5 fresh), so this never hops worlds.
     if(kind==='boat'&&!_shopZoneSwapped&&S.zone>obj.maxZone){S.zone=Math.max(worldZoneLo(), obj.maxZone);ensureRig();initStructures();clearSightFish();initWorld('center',true);updateDriveUI();}
-    // Losing the fly combo while standing in the Mountains walks you back down.
-    if((kind==='rod'||kind==='reel')&&!_shopZoneSwapped&&S.zone===6&&!hasFlyCombo()){S.zone=5;ensureRig();initStructures();clearSightFish();initWorld('center',true);updateDriveUI();toast('Without a fly combo you head back down out of the mountains.','#b58b53');}
+    // Mountains: equipping fly gear switches you to fly fishing (once the whole
+    // fly combo is owned), and regular gear switches you off it. The rest of the
+    // combo follows.
+    if((kind==='rod'||kind==='reel'||kind==='braid')&&isFresh()&&curRegionId()==='mountains'){
+      if(obj.fly&&gearGet('method')!=='fly'&&hasFlyCombo())gearSet('method','fly');
+      else if(!obj.fly&&gearGet('method')==='fly')gearSet('method','spincast');
+      if(obj.fly&&!hasFlyCombo())toast('Get the fly '+(kind==='rod'?'reel':'rod')+' too and you can fly fish.','#5a6b7a');
+      mtSyncCombo(true);ensureRig();
+    }
   }
   updateRigBar();renderShop();queueSave();
   checkAchievements();
@@ -22254,7 +22442,7 @@ const CLANCY_TIPS_FRESH=[
   "Lakes freeze in winter. Bring an Ice Auger and fish through the hole.",
   "Trout want cold, clean water: riffles, spring creeks and alpine lakes.",
   "Catfish and sturgeon hug the deep holes, dawn, dusk and dark.",
-  "Licences open new regions for good, prestige won't take 'em back.",
+  "Licences open new regions. A freshwater prestige takes 'em back, so ye buy 'em again.",
 ];
 const CLANCY_TIPS=[
   "Fish feed best at dawn and dusk, low light makes 'em bold.",
