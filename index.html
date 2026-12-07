@@ -23775,6 +23775,7 @@ function bossHurtPlayer(dmg,src){
 function bossFightOver(won){
   const f=bossFight;if(!f||f.over)return;
   f.over=true;f.won=won;
+  f.proj.length=0;   // clear shots still in the air so nothing hangs during the closing lines
   _cannonArmed=false;
   const id=f.id, B=BOSSES[id], b=bossState();
   hideBossHud();updateCannonButton();
@@ -23847,13 +23848,24 @@ function bossUpdate(){
 }
 // Circle the player at orbitR, staying on water.
 function bossWet(x,y){return !shoreScene()||isWaterAt(x,y);}
+// The orbit is squeezed into an ellipse that fits the screen (clear of the boss
+// health bar up top), so ranged bosses stay in view and can be aimed at on a phone.
+function bossOrbitPt(e){
+  const bx=boat.wx-camera.x, by=boat.wy-camera.y;
+  const rx=Math.max(110,Math.min(e.orbitR,bx-60,CW-bx-60));
+  const ry=Math.max(110,Math.min(e.orbitR,by-130,CH-by-70));
+  let tx=boat.wx+Math.cos(e.orbitA)*rx, ty=boat.wy+Math.sin(e.orbitA)*ry;
+  tx=Math.max(camera.x+60,Math.min(camera.x+CW-60,tx));
+  ty=Math.max(camera.y+130,Math.min(camera.y+CH-70,ty));
+  return {x:tx,y:ty};
+}
 function bossSteer(e,dt,speedMul){
   e.orbitA+=e.orbitDir*0.32*dt;
   // Freshwater has banks and islands: slide the orbit point round to open water.
-  let tx=boat.wx+Math.cos(e.orbitA)*e.orbitR, ty=boat.wy+Math.sin(e.orbitA)*e.orbitR;
+  let op=bossOrbitPt(e), tx=op.x, ty=op.y;
   for(let k=0;k<12&&!bossWet(tx,ty);k++){
     e.orbitA+=e.orbitDir*0.5;
-    tx=boat.wx+Math.cos(e.orbitA)*e.orbitR;ty=boat.wy+Math.sin(e.orbitA)*e.orbitR;
+    op=bossOrbitPt(e);tx=op.x;ty=op.y;
   }
   let dx=tx-e.wx, dy=ty-e.wy;const d=Math.hypot(dx,dy)||1;
   const sp=Math.min(d,(e.key==='caldwell'?110:150)*(speedMul||1)*dt);
