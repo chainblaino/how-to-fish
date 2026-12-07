@@ -17,6 +17,8 @@ const SHIP = [
   'gender',
   'npc',
   'npc boat',
+  'boss',
+  'boss boat',
   'pets',
   'sets',
   'skin tone',
