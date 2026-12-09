@@ -1147,6 +1147,8 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
 .guide-tab{padding:7px 4px;border-radius:10px;border:1.5px solid #e7dcc7;background:var(--parchment);color:var(--text-soft);font-size:11.5px;font-weight:800;cursor:pointer;}
 .guide-tab.active{background:var(--sea);color:#fff;border-color:#13506f;}
 .guide-tab.ultra{color:#c21fb6;border-color:#f3b6ee;}
+.guide-tab.shimmer{color:#2a8fb8;border-color:#9fe8ff;}
+.guide-tab.shimmer.active{background:linear-gradient(100deg,#5fd0ff,#b98cff);color:#fff;border-color:#5aa9d8;}
 .guide-tab.ultra.active{background:#c21fb6;color:#fff;border-color:#8e1585;}
 .guide-sec{font-size:12.5px;line-height:1.55;color:var(--ink);}
 .guide-sec h4{font-family:'Fredoka',sans-serif;font-size:14px;color:var(--wood-dark);margin:12px 0 4px;}
@@ -2800,11 +2802,7 @@ const GUIDE_SECTIONS=[
         '<b>Hold REEL</b> to rise and let go to sink. Keep the fish inside the green bar until the meter fills.',
         'Lose and you can retry once: watch an ad, or pay '+SDEW_RETRY_COST+' rubies.',
         'Surf sharks and Alaskan ice fish go 3 rounds. Ultra legendaries go 5.'])
-      +'<h4>Shimmer fish</h4>'
-      +_gList(['Some species have a rare <b style="color:#4fb8e0">shimmer</b> colouring. Any catch of one has a <b>0.02%</b> chance (about 1 in 5,000) to come up shimmering.',
-        'It\u2019s the same fish and fight, but it pays <b>5\u00d7 gold or cash</b> and <b>'+SHIMMER_RUBIES+' rubies</b>. You also get the colours, a reveal on the catch card and a \u2726 mark in your Logbook.',
-        'Shimmer catches are kept forever, through every prestige.',
-        'Species with a shimmer: '+Object.keys(SHIMMER_FISH).map(function(id){const f=FISH.find(function(x){return x.id===id;});return f?f.name:id;}).join(', ')+'.'])
+      +'<h4>Shimmer fish</h4><p>Some species come in a rare <b style="color:#4fb8e0">shimmer</b> colouring. See the <b>Shimmer Fish</b> page for the full breakdown.</p>'
       +'<h4>Seasons and time</h4><p>Most fish have a season and a time of day. Check a fish in your Logbook to see when and where it bites.</p>';}},
   {id:'ultra', label:'Ultra Legendary', cls:'ultra', html:function(){
     const ultras=FISH.filter(function(f){return f.rarity==='ultra';});
@@ -2831,6 +2829,44 @@ const GUIDE_SECTIONS=[
             '<b>Reward</b>: '+(ULTRA_REWARD_TXT[f.id]||'Bragging rights.')])
           +'</div>';
       }).join('');}},
+  {id:'shimmer', label:'Shimmer Fish', cls:'shimmer', html:function(){
+    const ids=Object.keys(SHIMMER_FISH).filter(function(id){return FISH.some(function(f){return f.id===id;});});
+    const found=ids.filter(function(id){return shimmerCount(id)>0;}).length;
+    const cap=function(a,all){a=a||[];return a.indexOf('all')>=0?all:a.map(function(x){return x[0].toUpperCase()+x.slice(1);}).join(', ');};
+    const card=function(id){
+      const f=FISH.find(function(x){return x.id===id;}), n=shimmerCount(id), best=(S.shimmerBest&&S.shimmerBest[id])||0;
+      const art=n?'<span class="sh-log">'+shimmerArt(id,110)+'</span>'
+        :'<span style="display:inline-block;line-height:0;filter:brightness(0) drop-shadow(0 0 5px rgba(159,232,255,.9));opacity:.55;">'+shimmerArt(id,110)+'</span>';
+      return '<div class="guide-card" style="border-color:'+(n?'#9fe8ff':'#cfe7ef')+';'+(n?'box-shadow:0 0 0 1px #9fe8ff,0 0 10px rgba(159,232,255,.45);':'')+'">'
+        +'<div style="display:flex;align-items:center;gap:10px;"><div style="flex:0 0 auto;width:110px;text-align:center;">'+art+'</div>'
+        +'<div style="flex:1;min-width:0;"><b class="gt" style="color:#2a8fb8;">'+(n?'\u2726 ':'')+'Shimmer '+f.name+'</b>'
+        +'<div style="font-size:11px;font-weight:800;color:'+RARITY_COLORS[f.rarity]+';">'+(RAR_LBL[f.rarity]||f.rarity)+'</div>'
+        +'<div style="font-size:11.5px;font-weight:800;margin-top:2px;color:'+(n?'#2a8fb8':'var(--text-soft)')+';">'+(n?'Caught \u00d7'+n+(best?' \u00b7 best '+fmtLb(best)+' lb':''):'Not found yet')+'</div></div></div>'
+        +_gList(['<b>Where</b>: '+(ZONE_LBL[f.zone]||ZONES[f.zone].name),
+          '<b>When</b>: '+cap(f.season,'All year')+' \u00b7 '+cap(f.time,'Any time'),
+          '<b>Method</b>: '+_gNames(f.methods, METHODS),
+          '<b>Bait</b>: '+_gNames(f.baits, BAIT),
+          '<b>Structure</b>: '+_gStruct(f.structure)])
+        +'</div>';
+    };
+    const fresh=ids.filter(function(id){return worldOf(FISH.find(function(f){return f.id===id;}).zone)==='fresh';});
+    const salt=ids.filter(function(id){return fresh.indexOf(id)<0;});
+    return '<p>Every so often a fish comes up in colours nobody has seen on it before: a <b style="color:#4fb8e0">shimmer</b>. There are <b>'+ids.length+'</b> to find, '+fresh.length+' freshwater and '+salt.length+' saltwater. You\u2019ve found <b>'+found+' of '+ids.length+'</b>.</p>'
+      +'<h4>How they work</h4>'
+      +_gList(['Every catch of a species below has a <b>0.04%</b> chance to shimmer, about <b>1 in 2,500</b>.',
+        'No special setup. Fish for the species the normal way: same spot, bait, season and time.',
+        'It\u2019s the same fight. You find out when it lands: a flash, a glow, and the shimmer colours on the catch card.',
+        'Nothing changes the odds. Pets, sets and the Blood Moon don\u2019t help, so every catch is a fresh roll.'])
+      +'<h4>What a shimmer pays</h4>'
+      +_gList(['<b>5\u00d7 gold</b> in saltwater or <b>5\u00d7 cash</b> in freshwater, on top of every other bonus (new species, perfect fight, personal best and so on).',
+        '<b>'+SHIMMER_RUBIES+' rubies</b>, every time.',
+        'In a tournament you still get the rubies, but no coins, since tournament catches never pay coins.'])
+      +'<h4>Keeping them</h4>'
+      +_gList(['Each one gets a glowing \u2726 mark and its shimmer art in your <b>Logbook</b>.',
+        'Shimmer catches are kept forever, through every prestige.',
+        'Mount one on a <b>Trophy Plaque</b> at home: shimmers are listed separately at the top of the picker, and friends see the colours when they visit.'])
+      +'<h4>Freshwater shimmers</h4>'+fresh.map(card).join('')
+      +'<h4>Saltwater shimmers</h4>'+salt.map(card).join('');}},
   {id:'modes', label:'Surf, Ice & Fly', html:function(){return '<h4>Surf fishing</h4>'
     +_gList(['Unlocks once you own the top saltwater rod and reel with 130 lb braid.',
       'Drive to the beach at the south edge of the inshore. Jacks and amberjacks you catch become surf bait.',
@@ -8082,13 +8118,13 @@ const PNG_FISH={
   sockeyesalmon:{file:'sockeye salmon.png',alt:'Sockeye Salmon',dir:'freshwater fish'},
 };
 // ---- Shimmer fish (V0.9.9.9.9) ----
-// A rare colour variant: any catch of a species listed here has a 0.02% chance
+// A rare colour variant: any catch of a species listed here has a 0.04% chance
 // to come up shimmering. Same fish and fight; it pays 5x coins (gold or cash)
 // plus SHIMMER_RUBIES, shows a reveal on the catch card and is marked in the Logbook. Counts live
 // in S.shimmer, apart from S.caught, so they survive prestige like ultras do.
 // Each variant rides the normal sprite loader under the key 'sh_'+id and takes
 // the base species' facing (noMirror) so it swims the same way.
-const SHIMMER_CHANCE=0.0002;
+const SHIMMER_CHANCE=0.0004;
 const SHIMMER_FISH={
   channelcat:'channel catfish', grayling:'arctic grayling', blackbullhead:'black bullhead',
   bluetilapia:'blue tilapia', knifefish:'clown knifefish', northernpike:'northern pike',
@@ -22439,7 +22475,7 @@ function showCatch(f, w, o){
     '<div class="catch-len">'+fishLenStr(f, w)+'</div>'+
     '<div class="catch-rewards">+'+o.xp+' XP'+((activeTournament&&!(activeTournament.def&&activeTournament.def.coop))?' &nbsp;\u00b7&nbsp; tournament catch':(o.rubies>0?' &nbsp;\u00b7&nbsp; +'+o.gold+' '+_coinWord()+' &nbsp;\u00b7&nbsp; <span style="color:#d61f3a;">+'+o.rubies+' rubies</span>':' &nbsp;\u00b7&nbsp; +'+o.gold+' '+_coinWord()))+'</div>'+
     '<div class="catch-fact">'+f.fact+'</div>'+
-    (sh?'<div class="catch-fact sh-note">A shimmer: about one catch in 5,000 of this species comes up in these colours. It pays 5\u00d7 '+_coinWord()+' and '+SHIMMER_RUBIES+' rubies, and it\u2019s marked in your Logbook.</div>':'')+
+    (sh?'<div class="catch-fact sh-note">A shimmer: about one catch in 2,500 of this species comes up in these colours. It pays 5\u00d7 '+_coinWord()+' and '+SHIMMER_RUBIES+' rubies, and it\u2019s marked in your Logbook.</div>':'')+
     '<button class="catch-ok" onclick="closeCatch()">'+(ultra?'Once in a lifetime!':(sh?'It\u2019s shimmering!':'Nice!'))+'</button>';
   document.getElementById('catch-bg').classList.add('show');
 }
