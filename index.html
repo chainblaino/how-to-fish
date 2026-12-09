@@ -1326,6 +1326,27 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .scene-art.blur{background-size:cover;filter:blur(18px) brightness(.85);transform:scale(1.08);}
   .surf-art-day{background-image:url('scenes/surf_day.jpg');}
   .surf-art-night{background-image:url('scenes/surf_night.jpg');opacity:0;transition:opacity 1.2s;}
+  /* The surf is zoomed out: the whole painting fits (palm, island and beach all
+     in frame), anchored to the bottom so the sand stays under the rod; the
+     blurred copy fills the sky band above it on tall phones. */
+  .surf-art-day:not(.blur),.surf-art-night:not(.blur){background-size:contain;background-position:center bottom;}
+  /* Moving water laid over the painting, in the painting's own coordinates
+     (the box is sized to the fitted art in layoutSurfRig). */
+  .surf-fx{position:absolute;pointer-events:none;overflow:hidden;transition:opacity 1.2s;}
+  .surf-fx .sfx-crest{position:absolute;animation:sfxCrest var(--d,7s) ease-in-out var(--dl,0s) infinite;opacity:0;}
+  .surf-fx .sfx-crest svg{display:block;width:100%;height:auto;}
+  .surf-fx .sfx-crest path{fill:#c9f6ff;}
+  .surf-fx .sfx-swash{position:absolute;left:18%;width:66%;top:80%;height:11%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);}
+  .surf-fx .sfx-swash svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+  .surf-fx .sfx-swash .sw{animation:sfxSwash 5.2s ease-in-out infinite;opacity:0;transform-box:view-box;}
+  .surf-fx .sfx-swash .sw.b{animation-delay:-2.6s;}
+  .surf-fx .sfx-swash .wet{animation:sfxWet 5.2s ease-in-out infinite;}
+  .surf-fx .sfx-glint{position:absolute;width:7px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px rgba(255,255,255,.8);opacity:0;animation:sfxGlint var(--d,3s) ease-in-out var(--dl,0s) infinite;}
+  @keyframes sfxCrest{0%{opacity:0;transform:translateX(-8%) scaleX(.85);}35%{opacity:.95;}65%{opacity:.85;}100%{opacity:0;transform:translateX(9%) scaleX(1.05);}}
+  @keyframes sfxSwash{0%{opacity:0;transform:translateY(-34%);}15%{opacity:.95;}45%{opacity:.92;transform:translateY(10%);}75%{opacity:.4;transform:translateY(-8%);}100%{opacity:0;transform:translateY(-20%);}}
+  @keyframes sfxWet{0%,100%{opacity:0;}50%{opacity:.22;}}
+  @keyframes sfxGlint{0%,100%{opacity:0;transform:scaleX(.4);}50%{opacity:.95;transform:scaleX(1.3);}}
+  @media (prefers-reduced-motion:reduce){.surf-fx{display:none;}}
   .ice-art{background-image:url('scenes/ice_bg.jpg');}
   .surf-overlay .surf-sky,.surf-overlay .surf-sea,.surf-overlay .surf-sand,.surf-overlay .surf-foamlace,
   .surf-overlay .surf-swash,.surf-overlay .surf-night{display:none;}
@@ -1650,6 +1671,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   <div class="scene-art surf-art-day"></div>
   <div class="scene-art blur surf-art-night" id="surf-art-night-b"></div>
   <div class="scene-art surf-art-night" id="surf-art-night"></div>
+  <div class="surf-fx" id="surf-fx" aria-hidden="true"></div>
   <div class="surf-sky"></div>
   <div class="surf-sea" id="surf-sea"></div>
   <div class="surf-sand"></div>
@@ -21906,6 +21928,7 @@ function enterSurf(){
   surfActive=true;surfPhase='idle';boat.anchored=true;
   const b=document.getElementById('surf-btn');if(b)b.classList.remove('show');
   document.getElementById('surf-rig').innerHTML=buildSurfRig();
+  buildSurfFx();
   requestAnimationFrame(layoutSurfRig);
   document.getElementById('surf-overlay').classList.add('show');
   const dr=document.getElementById('surf-drone');if(dr)dr.classList.toggle('show',!!S.droneBuilt);
@@ -22032,6 +22055,42 @@ function startSharkFight(shark){
 // .surf-rig, which twitches and bends as one piece, so the line is laid out
 // once from the rig's own (untransformed) size rather than measured per frame.
 const SURF_POLE={w:432,h:768,tipX:.035,tipY:.035};
+// The surf painting's size and where the bobber sits in it (fractions of the
+// image), so the float always lands on open water however the art is fitted.
+const SURF_ART={w:788,h:1400,bob:{x:.40,y:.60}};
+// Animated water over the painting: crests drifting across the painted swell
+// (kept clear of the palm and bushes), foam running up and back down the beach
+// along the painted shoreline, and sun/moon glints near the horizon.
+const SURF_CRESTS=[[.45,.495,.22],[.72,.515,.24],[.42,.565,.26],[.68,.585,.28],[.15,.635,.30],[.56,.650,.32],
+  [.10,.700,.30],[.52,.715,.34],[.22,.765,.30],[.62,.780,.33],[.36,.815,.28],[.80,.700,.20]];
+// Shoreline under the foam, as [x, y] across the swash box (0-1000 by 0-100).
+const SURF_SHORE=[[0,41],[182,56],[409,73],[636,84],[818,75],[1000,60]];   // box = 80%-91% of the art's height
+function buildSurfFx(){
+  const fx=document.getElementById('surf-fx');if(!fx||fx.dataset.built)return;
+  const crest='<svg viewBox="0 0 100 14"><path d="M0 13 C16 13 27 2 50 2 C73 2 84 13 100 13 C84 10.5 72 6 50 6 C28 6 16 10.5 0 13Z"/></svg>';
+  let h='';
+  SURF_CRESTS.forEach(function(c,i){
+    const d=(6+Math.random()*3.5).toFixed(2), dl=(-Math.random()*8).toFixed(2);
+    h+='<div class="sfx-crest" style="left:'+(c[0]*100)+'%;top:'+(c[1]*100-1)+'%;width:'+(c[2]*100)+'%;--d:'+d+'s;--dl:'+dl+'s"></div>';
+  });
+  const shoreY=function(x){for(let i=1;i<SURF_SHORE.length;i++){const a=SURF_SHORE[i-1],b=SURF_SHORE[i];if(x<=b[0]){const t=(x-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t;}}return SURF_SHORE[SURF_SHORE.length-1][1];};
+  // Foam band: a smooth trailing edge and a scalloped leading edge.
+  let top='',lead='';
+  for(let x=0;x<=1000;x+=20)top+=(x?' L':'M')+x+' '+(shoreY(x)-24).toFixed(1);
+  for(let x=1000;x>=0;x-=40){const y=shoreY(x);lead+=' Q'+(x-20)+' '+(y+7).toFixed(1)+' '+(x-40)+' '+shoreY(x-40).toFixed(1);}
+  const band='M0 '+(shoreY(0)).toFixed(1)+' L'+top.slice(1)+' L1000 '+shoreY(1000).toFixed(1)+lead+'Z';
+  h+='<div class="sfx-swash"><svg viewBox="0 0 1000 100" preserveAspectRatio="none">'
+    +'<path class="wet" d="'+band+'" fill="#3a2a10" transform="translate(0 8)"/>'
+    +'<path class="sw" d="'+band+'" fill="rgba(255,255,255,.92)"/>'
+    +'<path class="sw b" d="'+band+'" fill="rgba(225,250,255,.8)"/></svg></div>';
+  for(let i=0;i<9;i++){
+    const x=(42+Math.random()*52).toFixed(1), y=(46.5+Math.random()*9).toFixed(1);
+    h+='<i class="sfx-glint" style="left:'+x+'%;top:'+y+'%;--d:'+(2.2+Math.random()*2).toFixed(2)+'s;--dl:'+(-Math.random()*4).toFixed(2)+'s"></i>';
+  }
+  fx.innerHTML=h;
+  fx.querySelectorAll('.sfx-crest').forEach(function(el){el.innerHTML=crest;});
+  fx.dataset.built='1';
+}
 function buildSurfRig(){
   return '<img class="surf-pole-img" id="surf-pole-img" src="scenes/surf_pole.png" alt="" draggable="false">'
     +'<svg class="surf-line-svg"><path id="surf-line"/></svg>'
@@ -22041,11 +22100,20 @@ function layoutSurfRig(){
   const rig=document.getElementById('surf-rig'), img=document.getElementById('surf-pole-img'), ln=document.getElementById('surf-line');
   if(!rig||!img||!ln)return;
   const W=rig.clientWidth, H=rig.clientHeight;if(W<2||H<2)return;
-  const ph=Math.min(H*0.42, W*0.9), pw=ph*SURF_POLE.w/SURF_POLE.h;
+  const ph=Math.min(H*0.34, W*0.72), pw=ph*SURF_POLE.w/SURF_POLE.h;
   const left=W-pw*0.94, top=H-ph*0.97;
   img.style.width=pw+'px';img.style.height=ph+'px';img.style.left=left+'px';img.style.top=top+'px';
   const tx=left+pw*SURF_POLE.tipX, ty=top+ph*SURF_POLE.tipY;
-  const bx=W*0.36, by=H*0.56-6;
+  // Same fit as the CSS (contain, bottom-centred).
+  const s=Math.min(W/SURF_ART.w, H/SURF_ART.h), dw=SURF_ART.w*s, dh=SURF_ART.h*s;
+  const bobX=(W-dw)/2+SURF_ART.bob.x*dw, bobY=H-dh+SURF_ART.bob.y*dh;
+  const bob=rig.querySelector('.surf-bobber');if(bob){bob.style.left=bobX+'px';bob.style.top=bobY+'px';}
+  const fx=document.getElementById('surf-fx');
+  if(fx){fx.style.left=((W-dw)/2)+'px';fx.style.top=(H-dh)+'px';fx.style.width=dw+'px';fx.style.height=dh+'px';}
+  // Feather the painting's top edge into the blurred sky above it.
+  const top0=Math.max(0,H-dh), m=top0>2?'linear-gradient(to bottom,transparent '+top0.toFixed(0)+'px,#000 '+(top0+70).toFixed(0)+'px)':'none';
+  document.querySelectorAll('.surf-art-day:not(.blur),.surf-art-night:not(.blur)').forEach(function(el){el.style.webkitMaskImage=m;el.style.maskImage=m;});
+  const bx=bobX, by=bobY-6;
   ln.setAttribute('d','M'+tx.toFixed(1)+','+ty.toFixed(1)+' Q'+((tx+bx)/2).toFixed(1)+','+((ty+by)/2+H*0.05).toFixed(1)+' '+bx.toFixed(1)+','+by.toFixed(1));
 }
 // The ice hole's place in the painting (fractions of the image), and the
@@ -22073,7 +22141,8 @@ function updateSurfSky(){
   if(!surfActive)return;
   const h=hourNow(),dk=skyState(h).darkness;
   const night=document.getElementById('surf-night');if(night)night.style.opacity=(dk*0.58).toFixed(2);
-  {const no=Math.min(1,Math.max(0,(dk-0.2)/0.55)).toFixed(2);['surf-art-night','surf-art-night-b'].forEach(function(id){const e=document.getElementById(id);if(e)e.style.opacity=no;});}
+  {const no=Math.min(1,Math.max(0,(dk-0.2)/0.55)).toFixed(2);['surf-art-night','surf-art-night-b'].forEach(function(id){const e=document.getElementById(id);if(e)e.style.opacity=no;});
+   const fx=document.getElementById('surf-fx');if(fx)fx.style.opacity=(1-no*0.45).toFixed(2);}
   // BASE sits above the horizon so the disc never dips into the sea; ZEN is the peak.
   const BASE=33,ZEN=22;
   function place(el, frac, vis){
