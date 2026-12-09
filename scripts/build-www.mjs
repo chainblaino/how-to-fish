@@ -23,6 +23,7 @@ const SHIP = [
   'sets',
   'skin tone',
   'skins',
+  'scenes',
 ];
 
 rmSync(out, { recursive: true, force: true });
