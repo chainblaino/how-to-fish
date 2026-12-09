@@ -14136,9 +14136,10 @@ function _homeDrawItem(c,it,T,h,now){
 const _fishImgCache={};
 function fishArtImage(id){
   if(_fishImgCache[id])return _fishImgCache[id];
-  const im=new Image();_fishImgCache[id]=im;
+  const sh=id.indexOf('sh_')===0, ready=!sh||!!FISH_SPRITE_URL[id];
+  const im=new Image();if(ready)_fishImgCache[id]=im;
   try{
-    const html=buildFishArt(id,160)||'';
+    const html=(sh?shimmerArt(id.slice(3),160):buildFishArt(id,160))||'';
     const svg=html.match(/<svg[\s\S]*<\/svg>/);
     if(svg){let s=svg[0];if(s.indexOf('xmlns=')<0)s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);}
     else{const m=html.match(/src="([^"]+)"/);if(m)im.src=m[1];}
@@ -14150,12 +14151,14 @@ function _drawTrophyPlaque(c,w,h,home,o){
   c.fillStyle='#8d5c31';_hRR(c,-w/2+6,-h/2+6,w-12,h-12,9);c.fill();
   const tr=(o&&o.f)?{id:o.f,w:o.fw||0}:null;
   if(tr){
-    const im=fishArtImage(tr.id);
-    if(im.complete&&im.naturalWidth){const iw=w-26, ih=iw*(im.naturalHeight/im.naturalWidth);const sh=Math.min(ih,h-34);const sw=sh*(im.naturalWidth/im.naturalHeight);c.drawImage(im,-sw/2,-h/2+8,sw,sh);}
-    const f=FISH.find(function(x){return x.id===tr.id;});
+    const im=fishArtImage(tr.id), shim=tr.id.indexOf('sh_')===0, fid=shim?tr.id.slice(3):tr.id;
+    if(im.complete&&im.naturalWidth){const iw=w-26, ih=iw*(im.naturalHeight/im.naturalWidth);const sh=Math.min(ih,h-34);const sw=sh*(im.naturalWidth/im.naturalHeight);
+      if(shim){c.save();c.shadowColor='rgba(191,244,255,.95)';c.shadowBlur=14;c.drawImage(im,-sw/2,-h/2+8,sw,sh);c.restore();}
+      else c.drawImage(im,-sw/2,-h/2+8,sw,sh);}
+    const f=FISH.find(function(x){return x.id===fid;});
     c.fillStyle='#d9a33a';_hRR(c,-w/2+14,h/2-22,w-28,15,4);c.fill();
     c.fillStyle='#3a2410';c.font='800 9px Nunito, sans-serif';c.textAlign='center';
-    c.fillText(((f&&f.name)||'Trophy')+(tr.w?' · '+(typeof fmtLb==='function'?fmtLb(tr.w):tr.w)+' lb':''),0,h/2-11.5);
+    c.fillText((shim?'\u2726 ':'')+((f&&f.name)||'Trophy')+(tr.w?' · '+(typeof fmtLb==='function'?fmtLb(tr.w):tr.w)+' lb':''),0,h/2-11.5);
   }else{
     c.fillStyle='rgba(255,235,200,.55)';c.font='800 10px Nunito, sans-serif';c.textAlign='center';
     c.fillText(homeHost?'No trophy yet':'Tap to hang a trophy',0,4);
@@ -14488,7 +14491,7 @@ function openTrophyPicker(u){
   const modal=document.getElementById('modal');
   modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span><div class="mname" style="margin-bottom:4px;">Trophy Plaque</div>'
     +'<div class="ws-sub" style="margin:2px 0 10px;">Pick one of your catches to mount on this plaque. It shows your biggest one.</div>'
-    +(caught.length?'<div class="clancy-fishlist">'+caught.map(function(f){
+    +(caught.length||_shimmerTrophyRows(pl)?'<div class="clancy-fishlist">'+_shimmerTrophyRows(pl)+caught.map(function(f){
       const w=S.best[f.id]||0, on=pl.f===f.id;
       return '<button class="clancy-fishrow'+(on?' in-season':'')+'" onclick="setTrophy(\''+f.id+'\')"><span class="cfr-art">'+buildFishArt(f.id,38)+'</span><span class="cfr-name">'+f.name+(w?'<span class="cfr-season">'+(typeof fmtLb==='function'?fmtLb(w):w)+' lb</span>':'')+'</span><span class="cfr-rar" style="color:'+RARITY_COLORS[f.rarity]+'">'+(RAR_LBL[f.rarity]||f.rarity)+'</span></button>';
     }).join('')+'</div>':'<div class="clancy-tip">Catch something first, then come hang it up.</div>')
@@ -14496,11 +14499,21 @@ function openTrophyPicker(u){
     +'<button class="chooser-close" style="margin-top:8px;" onclick="closeModal()">Close</button>';
   document.getElementById('modal-bg').classList.add('show');
 }
+// Shimmer catches are offered as their own rows, mounted as 'sh_'+id so the
+// plaque (and a friend's copy of your home) draws the shimmer colours.
+function _shimmerTrophyRows(pl){
+  const ids=Object.keys(S.shimmer||{}).filter(function(id){return S.shimmer[id]>0&&SHIMMER_FISH[id]&&FISH.some(function(f){return f.id===id;});});
+  return ids.map(function(id){
+    const f=FISH.find(function(x){return x.id===id;}), w=(S.shimmerBest&&S.shimmerBest[id])||0, on=pl.f==='sh_'+id;
+    return '<button class="clancy-fishrow'+(on?' in-season':'')+'" onclick="setTrophy(\'sh_'+id+'\')"><span class="cfr-art sh-log">'+shimmerArt(id,38)+'</span><span class="cfr-name">Shimmer '+f.name+(w?'<span class="cfr-season">'+fmtLb(w)+' lb</span>':'')+'</span><span class="cfr-rar" style="color:#4fb8e0">\u2726 Shimmer</span></button>';
+  }).join('');
+}
 function setTrophy(id){
   const pl=S.home.items.find(function(x){return x.u===_trophyU&&x.id==='trophy';});if(!pl){closeModal();return;}
-  if(id){pl.f=id;pl.fw=S.best[id]||0;}else{delete pl.f;delete pl.fw;}
+  const shim=!!id&&id.indexOf('sh_')===0, fid=shim?id.slice(3):id;
+  if(id){pl.f=id;pl.fw=(shim?(S.shimmerBest&&S.shimmerBest[fid]):S.best[fid])||0;}else{delete pl.f;delete pl.fw;}
   closeModal();homeChanged();
-  if(id){const f=FISH.find(function(x){return x.id===id;});toast((f?f.name:'Trophy')+' mounted on the wall!','#2aa890');}
+  if(id){const f=FISH.find(function(x){return x.id===fid;});toast((shim?'Shimmer ':'')+(f?f.name:'Trophy')+' mounted on the wall!','#2aa890');}
 }
 // Your first plaque is free; each extra one costs 50 rubies more than the last.
 function homeTrophyPrice(){return 50*Math.max(1,(S.home&&S.home.own&&S.home.own.items.trophy)||1);}
@@ -22174,7 +22187,7 @@ function land(f, w, perfect, bullseye){
   else if(f.rarity==='ultra'&&typeof ultraCatches==='function'){ultraCatches();S.ultraCatches++;}
   S.caught[f.id]=(S.caught[f.id]||0)+1;
   const shimmer=rollShimmer(f);
-  if(shimmer){S.shimmer=S.shimmer||{};S.shimmer[f.id]=(S.shimmer[f.id]||0)+1;S.shimmerCatches=(S.shimmerCatches||0)+1;}
+  if(shimmer){S.shimmer=S.shimmer||{};S.shimmer[f.id]=(S.shimmer[f.id]||0)+1;S.shimmerBest=S.shimmerBest||{};if(w>(S.shimmerBest[f.id]||0))S.shimmerBest[f.id]=w;S.shimmerCatches=(S.shimmerCatches||0)+1;}
   if(typeof activeChallenge!=='undefined'&&activeChallenge)challengeOnCatch(f, w);
   if(typeof bossFight!=="undefined"&&bossFight)bossOnCatch(f);   // V0.9.9.9.6: every catch loads a boss cannon
   const isNew=S.caught[f.id]===1;
