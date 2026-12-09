@@ -2558,7 +2558,8 @@ function renderEquipSections(){
   let petHtml=head('Companions','Earned by Prestige (saltwater and freshwater) and by landing certain Ultra Legendaries. '
     +(multiPet
       ? 'The <b>Dragon</b> is out: up to <b>'+petCap+'</b> companions ride with ye at once and every buff stacks. <b>'+eqIds.length+' / '+petCap+' equipped.</b>'
-      : 'Only one pet floats with ye at a time, giving its buff. Equip the <b>Dragon</b> to bring four more along.'));
+      : 'Only one pet floats with ye at a time, giving its buff. Equip the <b>Dragon</b> to bring four more along.')
+    +(S.krakenEye?' <b>Kraken Eye:</b> +1 companion slot, so tap a second pet to bring it along.':''));
   {
     petHtml+='<div class="proj-equip" style="'+_equipCardCss(eqIds.length===0)+'" onclick="equipPet(null)">'
       +'<span style="width:34px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--text-soft);">'+svgIcon('none',16)+'</span>'
@@ -2626,10 +2627,11 @@ function equipPet(id){
   if(petEquipped(id)){
     S.equippedPets=S.equippedPets.filter(function(x){return x!==id;});
     // Taking the Dragon off collapses the extra slots.
-    if(id==='dragon'&&S.equippedPets.length>PET_SOLO_CAP){
-      const kept=S.equippedPets[0];S.equippedPets=[kept];
-      toast('The Dragon left, only '+petNameOf(kept)+' stays with ye.','#b58b53');
-    }
+    {const cap=petCapFor(S.equippedPets);
+     if(id==='dragon'&&S.equippedPets.length>cap){
+      S.equippedPets=S.equippedPets.slice(0,cap);
+      toast('The Dragon left, only '+S.equippedPets.map(petNameOf).join(' and ')+' stay with ye.','#b58b53');
+    }}
   }else{
     // Equipping the Golden Trout is what starts its 10-minute run, but only
     // from a ready state, so re-equipping mid-cooldown never sneaks a second one.
@@ -2641,9 +2643,9 @@ function equipPet(id){
     // The Dragon opens its slots the moment it goes on, so measure the cap
     // against the set we are ABOUT to have, not the one we have now.
     const next=S.equippedPets.concat([id]);
-    const cap=(next.indexOf('dragon')>=0)?PET_DRAGON_CAP:PET_SOLO_CAP;
+    const cap=petCapFor(next);
     if(next.length>cap){
-      if(cap===PET_SOLO_CAP)S.equippedPets=[id];                 // single slot: plain replace
+      if(next.indexOf('dragon')<0)S.equippedPets=next.slice(next.length-cap);   // full: the oldest steps aside
       else{toast('Only '+cap+' companions at a time, even for the Dragon.','#b58b53');return;}
     }else S.equippedPets=next;
   }
@@ -2824,6 +2826,7 @@ const GUIDE_SECTIONS=[
       'Their boat circles you and attacks. <b>Drive to dodge</b>: the red circles show where things will land.',
       'Every fish you land loads a <b>cannon</b>. Rarer fish hit harder: common '+BOSS_CANNON_DMG.common+', rare '+BOSS_CANNON_DMG.rare+', legendary '+BOSS_CANNON_DMG.legendary+' damage. Drag back from your boat to aim.',
       'A <b>legendary</b> catch also hands you a <b>Harpoon Gun</b> (saltwater) or <b>Fishing Bow</b> (freshwater): '+BOSS_BOLT_AMMO+' quick shots of '+BOSS_BOLT_DMG+' damage.',
+      'At <b>half health</b> a boss becomes <b>enraged</b>: it glows red, moves 20% faster and hits 30% harder.',
       'Lose and the boss leaves, then comes back about <b>'+BOSS_RETRY_DAYS+' in-game days</b> later. Green Ice won’t rush them.',
       'Your <b>set ability</b> works on bosses too: stun, freeze, net, punch, shield or bounce their hits back.',
       'Crafted <b>Scale Armor</b> adds '+SERPENT_ARMOR_HP+' health for one fight.',
@@ -2850,7 +2853,7 @@ const GUIDE_SECTIONS=[
     h+='<h4>Legends of the deep</h4><p>Three monsters of the open sea, fought in any order, saltwater only. Each drops something no shop sells.</p>';
     SIDE_BOSSES.forEach(function(id){
       const A=BOSS_ART[id], B=BOSSES[id], D=BOSS_DROPS[id], x=b.side[id];
-      const pay='<span class="gem-s"></span> '+B.reward.rubies.toLocaleString()+' · <span class="coin-s"></span> '+B.reward.coins.toLocaleString()+' gold + trophy';
+      const pay=(B.reward.rubies?'<span class="gem-s"></span> '+B.reward.rubies.toLocaleString()+' · ':'')+'<span class="coin-s"></span> '+B.reward.coins.toLocaleString()+' gold + trophy';
       let st;
       if(id==='serpent')st='<b>Summon:</b> rises every 10 legendary fish (asks first). Beaten '+(x.wins||0)+'×.<br><span class="bc-prog">'+B.progress()+'</span>';
       else if(b.beaten[id])st='<div class="bc-done">Defeated ✓</div>';
@@ -6159,7 +6162,8 @@ function hasPet(id){return petOwned(id);}
 const PET_SOLO_CAP=1, PET_DRAGON_CAP=5;
 function equippedPets(){return Array.isArray(S.equippedPets)?S.equippedPets:[];}
 function petEquipped(id){return equippedPets().indexOf(id)>=0;}
-function petEquipCap(){return ((petEquipped('dragon')&&petOwned('dragon'))?PET_DRAGON_CAP:PET_SOLO_CAP)+(S.krakenEye?1:0);}
+function petCapFor(list){return ((list.indexOf('dragon')>=0&&petOwned('dragon'))?PET_DRAGON_CAP:PET_SOLO_CAP)+(S.krakenEye?1:0);}
+function petEquipCap(){return petCapFor(equippedPets());}
 // The single chokepoint every buff reads.
 function petActive(id){return petOwned(id)&&petEquipped(id);}
 // S.equippedPet survives as a DERIVED alias of the first equipped pet so old
@@ -8325,7 +8329,7 @@ function normalizeState(){
     else S.equippedPets=[];                       // explicit null: the player chose "No pet"
   }
   S.equippedPets=S.equippedPets.filter(function(id, i, a){return a.indexOf(id)===i&&petOwned(id);});
-  {const cap=(S.equippedPets.indexOf('dragon')>=0)?PET_DRAGON_CAP:PET_SOLO_CAP;
+  {const cap=((S.equippedPets.indexOf('dragon')>=0)?PET_DRAGON_CAP:PET_SOLO_CAP)+(S.krakenEye?1:0);
    if(S.equippedPets.length>cap)S.equippedPets=S.equippedPets.slice(0,cap);}
   syncEquippedPetAlias();
   // V0.9.6: mono leader retired. Everyone owns fluoro + wire from the start.
@@ -13681,7 +13685,7 @@ function _openHomeScene(){
   if(typeof closeMenu==='function')closeMenu();
   closeMenuDropdown&&closeMenuDropdown();
   const R=homeRoomDef(homeView,0);
-  homeMe={x:R.w/2, y:R.fd-30, tx:R.w/2, ty:R.fd-30, walk:0, door:null};
+  homeMe={x:R.w/2, y:R.fd-90, tx:R.w/2, ty:R.fd-90, walk:0, door:null};
   _homeBuildPets();
   document.getElementById('home-scene').classList.add('show');
   _homeHud();
@@ -13716,14 +13720,23 @@ function _homeDoors(r){
   const dw=66, dh=Math.round(R.wall*0.66);
   if(p>0)out.push({side:'L', to:ord[p-1], x:20, y:R.wall-dh, w:dw, h:dh});
   if(p<ord.length-1)out.push({side:'R', to:ord[p+1], x:R.w-20-dw, y:R.wall-dh, w:dw, h:dh});
-  // V0.9.9.9.8: the living room's front door leads back outside.
-  if(r===0){
-    const L=out.find(function(d){return d.side==='L';}), wr=_homeWindowRects(R);
-    const lo=(L?L.x+L.w:0)+18, hi=(wr.length?wr[0].x:R.w/2)-12;
-    const x=(hi-lo>=dw)?Math.round((lo+hi-dw)/2):Math.round(lo);
-    out.push({side:'F', to:-1, front:true, x:x, y:R.wall-dh, w:dw, h:dh});
-  }
   return out;
+}
+// V0.9.9.9.8: the way out. A glowing band with chevrons at the bottom middle of
+// the living room, like the gates between regions. Walk into it to leave.
+const HOME_EXIT_HW=56;
+function _homeInExit(T,x,y){return homeRoom===0&&!homeEdit&&y>=T.fd-16&&Math.abs(x-T.w/2)<HOME_EXIT_HW;}
+function _homeDrawExit(c,T,now){
+  const t=(now||performance.now())/1000, pulse=0.5+0.5*Math.sin(t*2.2), gx=T.w/2, gy=T.wall+T.fd-8;
+  c.save();
+  const grad=c.createRadialGradient(gx,gy,4,gx,gy,84);
+  grad.addColorStop(0,'rgba(90,200,255,'+(0.35+pulse*0.25)+')');grad.addColorStop(1,'rgba(90,200,255,0)');
+  c.fillStyle=grad;c.beginPath();c.ellipse(gx,gy,96,34,0,0,6.28);c.fill();
+  c.strokeStyle='rgba(235,250,255,'+(0.55+pulse*0.45)+')';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';
+  for(let i=0;i<3;i++){const o=i*11-14+pulse*4;c.beginPath();c.moveTo(gx-15,gy+o-8);c.lineTo(gx,gy+o);c.lineTo(gx+15,gy+o-8);c.stroke();}
+  c.font='800 13px Nunito, sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(12,20,28,.55)';c.fillStyle='#eafaff';
+  c.strokeText('Exit',gx,gy-30);c.fillText('Exit',gx,gy-30);
+  c.restore();
 }
 function _homeDrawDoor(c,dr){
   if(dr.front){
@@ -13824,7 +13837,8 @@ function _homeStep(dt){
   const T=homeRoomDef(homeView,homeRoom);
   const dx=homeMe.tx-homeMe.x, dy=homeMe.ty-homeMe.y, d=Math.hypot(dx,dy);
   if(d>1.5){const st=Math.min(d,170*dt);homeMe.x+=dx/d*st;homeMe.y+=dy/d*st;homeMe.walk+=dt*9;if(Math.abs(dx)>2)homeMe.face=dx>0?1:-1;}
-  else if(homeMe.door){const dr=homeMe.door;homeMe.door=null;if(dr.front){leaveHome();return;}_homeEnterRoom(dr.to,dr.side);return;}
+  else if(homeMe.door){const dr=homeMe.door;homeMe.door=null;_homeEnterRoom(dr.to,dr.side);return;}
+  else if(_homeInExit(T,homeMe.x,homeMe.ty)&&_homeInExit(T,homeMe.x,homeMe.y)){leaveHome();return;}
   homePets.forEach(function(p){
     if(p.follow){
       const off=[[-46,8],[46,8],[-30,24],[30,24],[0,30]][p.fi]||[0,30];
@@ -13974,6 +13988,7 @@ function _homeDraw(now){
   const here=h.items.filter(function(it){return (it.r|0)===homeRoom;});
   here.forEach(function(it){if(HOME_ITEM_BY[it.id].on==='wall')_homeDrawItem(c,it,T,h,now);});
   here.forEach(function(it){const d=HOME_ITEM_BY[it.id];if(d.on==='floor'&&d.flat)_homeDrawItem(c,it,T,h,now);});
+  if(homeRoom===0)_homeDrawExit(c,T,now);
   // depth sorted: standing furniture, people, pets
   const list=[];
   here.forEach(function(it){const d=HOME_ITEM_BY[it.id];if(d.on==='floor'&&!d.flat)list.push({y:it.y,f:function(){_homeDrawItem(c,it,T,h,now);}});});
@@ -14206,6 +14221,7 @@ function _homeDoorAt(rp){
 }
 function _homeWalkTo(rp,T){
   homeMe.door=null;
+  if(homeRoom===0&&!homeEdit&&rp.y>=T.wall+T.fd-34&&rp.y<=T.wall+T.fd+24&&Math.abs(rp.x-T.w/2)<HOME_EXIT_HW){homeMe.tx=T.w/2;homeMe.ty=T.fd-6;return;}
   if(rp.y>=T.wall-10&&rp.y<=T.wall+T.fd+20&&rp.x>=0&&rp.x<=T.w){
     homeMe.tx=Math.max(26,Math.min(T.w-26,rp.x));homeMe.ty=Math.max(14,Math.min(T.fd-6,rp.y-T.wall));
   }
@@ -15068,7 +15084,7 @@ function homeUse(kind,id,quiet){
       return false;
     });
     _homeSettle(h);
-    if(homeActive&&!homeHost){homeRoom=0;const R=homeRoomDef(h,0);homeMe.x=homeMe.tx=R.w/2;homeMe.y=homeMe.ty=R.fd-30;homeMe.door=null;_homeCamX=null;_homeBuildPets();_homeHud();_homeEditPanel();}
+    if(homeActive&&!homeHost){homeRoom=0;const R=homeRoomDef(h,0);homeMe.x=homeMe.tx=R.w/2;homeMe.y=homeMe.ty=R.fd-90;homeMe.door=null;_homeCamX=null;_homeBuildPets();_homeHud();_homeEditPanel();}
   }
   else if(kind==='floor'){st.fl=id||null;}
   else if(kind==='paint'){st.p=id;st.w=null;}
@@ -24770,7 +24786,7 @@ const BOSSES={
   },
   // ---- V0.9.9.9.8: legends of the deep (any order, saltwater only) ----
   serpent:{
-    hp:110, reward:{rubies:50,coins:10000,world:'salt'}, kit:'serpent', trophy:'boss_serpent',
+    hp:110, reward:{rubies:0,coins:10000,world:'salt'}, kit:'serpent', trophy:'boss_serpent',
     req:function(){return legendCatches()>=bossState().side.serpent.at;},
     reqText:'Every 10 legendary fish you land',
     progress:function(){const at=bossState().side.serpent.at;return 'Legendary catches '+Math.max(0,10-(at-legendCatches()))+'/10 toward the next one';},
@@ -24782,7 +24798,7 @@ const BOSSES={
     win:[{who:'serpent',say:"Back to the trench with you. Land ten more legends and I'll rise again."}]
   },
   kraken:{
-    hp:300, reward:{rubies:600,coins:15000,world:'salt'}, kit:'kraken', trophy:'boss_kraken',
+    hp:300, reward:{rubies:250,coins:15000,world:'salt'}, kit:'kraken', trophy:'boss_kraken',
     req:function(){return ultraCatches()>=2;},
     reqText:'Land 2 Ultra Legendary fish',
     progress:function(){return 'Ultra Legendary catches '+Math.min(2,ultraCatches())+'/2';},
@@ -24818,7 +24834,7 @@ const BOSS_DROPS={
   aaron:{name:'Aaron’s Briefcase', desc:'A tournament item. In the first 20 seconds, throw it at a rival: if they win, you win the same prize.'},
   caldwell:{name:'Every challenger’s house + the CEO Yacht', desc:'The challengers pay you 1-5 rubies each day you visit. The yacht is a skin for the Sportfisher and the Powerboat.'},
   serpent:{name:'Sea Serpent Scale', desc:'Five craft Scale Armor at a Tackle Bench at home: +50 health for one boss fight.'},
-  kraken:{name:'Kraken Eye', desc:'Carry one more pet at the same time.'},
+  kraken:{name:'Kraken Eye', desc:'Works on its own: you can now equip one more pet at the same time. Open Menu → Projects → Companions and tap a second pet.'},
   dutchman:{name:'Flying Dutchman Set + Ghost Ship', desc:'A secret outfit set, and the Ghost Ship skin for the Sportfisher and the Powerboat.'}
 };
 function bossGrantDrop(id){
@@ -24955,7 +24971,7 @@ function askSerpent(){
   modal.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">'
     +'<span style="width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid #2bb673;flex:none;background:#e6f6ee;"><img src="'+BOSS_ART.serpent.img+'" style="width:100%;height:100%;object-fit:contain;" alt=""></span>'
     +'<div><div class="mname">The Sea Serpent stirs</div><div style="font-size:11.5px;color:var(--text-soft);">'+legendCatches()+' legendary catches</div></div></div>'
-    +'<div style="font-size:12.5px;line-height:1.5;margin-bottom:12px;">Ten more legends landed, and something huge is circling under your boat. Summon the <b>Sea Serpent</b>? Beat it for <span class="gem-s"></span> '+BOSSES.serpent.reward.rubies+', <span class="coin-s"></span> '+BOSSES.serpent.reward.coins.toLocaleString()+' gold and a <b>Sea Serpent Scale</b>.</div>'
+    +'<div style="font-size:12.5px;line-height:1.5;margin-bottom:12px;">Ten more legends landed, and something huge is circling under your boat. Summon the <b>Sea Serpent</b>? Beat it for <span class="coin-s"></span> '+BOSSES.serpent.reward.coins.toLocaleString()+' gold and a <b>Sea Serpent Scale</b>.</div>'
     +'<div style="display:flex;gap:8px;"><button class="catch-ok" style="flex:1;margin:0;" onclick="closeModal();startBossFight(\'serpent\')">Summon it</button>'
     +'<button class="catch-ok" style="flex:1;margin:0;background:#8a8f98;box-shadow:0 3px 0 #5a5f68;" onclick="closeModal()">Not now</button></div>';
   bg.classList.add('show');
@@ -25006,6 +25022,13 @@ function startBossFight(id){
 }
 function bossLive(){return bossFight&&bossFight.started&&!bossFight.over;}
 const SERPENT_ARMOR_HP=50, SERPENT_ARMOR_SCALES=5;
+const BOSS_RAGE_SPEED=1.2, BOSS_RAGE_DMG=1.3;
+// A hit counts as enraged if it came from an enraged enemy, or (for shots and
+// lobs, which don't carry their thrower) while the boss itself is enraged.
+function bossRageHit(src){
+  if(src&&src.rage)return true;
+  return !!(bossFight&&bossFight.enemies.some(function(e){return !e.down&&e.rage&&e.key===bossFight.id;}));
+}
 // The fight holds still while you're reeling one in, reading a popup, or the
 // world is covered: you can't dodge from inside the fight mini-game.
 function bossPaused(){
@@ -25105,6 +25128,7 @@ function bossEnemyDown(e){
   if(bossFight.enemies.every(function(x){return x.down;}))bossFightOver(true);
 }
 function bossHurtPlayer(dmg,src){
+  if(bossRageHit(src))dmg=Math.round(dmg*BOSS_RAGE_DMG);
   if(!bossFight||bossFight.over||bossFight.iframes>0)return;
   if(immuneUntil>Date.now()){toast('Untouchable, blocked the hit!','#2aa890');bossFight.iframes=0.8;return;}
   // Phantom (Dutchman) and Trick (Jester) turn the hit back on a boss.
@@ -25174,6 +25198,7 @@ function sideBossOver(f,won){
     b.beaten[id]=true;x.wins=(x.wins||0)+1;x.retryAt=0;
     S.rubies=(S.rubies||0)+B.reward.rubies;
     coinAdd(B.reward.coins,B.reward.world||curWorldId());
+    toast((B.reward.rubies?'+'+B.reward.rubies.toLocaleString()+' rubies and ':'')+'+'+B.reward.coins.toLocaleString()+' gold!','#d61f3a');
     if(first&&B.trophy){try{const hh=homeDefaults();hh.own.items[B.trophy]=(hh.own.items[B.trophy]||0)+1;homeChanged&&homeChanged();}catch(e){}}
     bossGrantDrop(id);
     if(typeof updatePills==='function')updatePills();
@@ -25187,7 +25212,7 @@ function sideBossOver(f,won){
         +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">'
         +'<span style="width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid '+BOSS_ART[id].tint+';flex:none;background:#eef1f4;"><img src="'+BOSS_ART[id].img+'" style="width:100%;height:100%;object-fit:contain;" alt=""></span>'
         +'<div><div class="mname" style="color:var(--grass-dark);">'+BOSS_ART[id].name+' defeated!</div><div style="font-size:11px;color:var(--text-soft);">A legend of the deep</div></div></div>'
-        +'<div style="background:#e2f3ef;border:2px solid var(--grass);border-radius:11px;padding:10px;font-size:13px;font-weight:800;text-align:center;margin-bottom:8px;">Reward: <span class="gem-s"></span> '+B.reward.rubies.toLocaleString()+' &nbsp;·&nbsp; <span class="coin-s"></span> '+B.reward.coins.toLocaleString()+' gold'
+        +'<div style="background:#e2f3ef;border:2px solid var(--grass);border-radius:11px;padding:10px;font-size:13px;font-weight:800;text-align:center;margin-bottom:8px;">Reward: '+(B.reward.rubies?'<span class="gem-s"></span> '+B.reward.rubies.toLocaleString()+' &nbsp;·&nbsp; ':'')+'<span class="coin-s"></span> '+B.reward.coins.toLocaleString()+' gold'
         +(tro?'<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;"><img src="'+homeIcon(B.trophy)+'" style="width:46px;height:46px;border-radius:9px;background:#f3ead2;" alt=""><span>'+tro.name+' for your home</span></div>':'')+'</div>'
         +'<div style="background:#f7efdc;border:2px solid #d8b46a;border-radius:11px;padding:9px;font-size:12px;line-height:1.45;margin-bottom:12px;"><b>Drop: '+D.name+'</b><br>'+D.desc
         +(id==='serpent'?'<br><b>Scales: '+(S.serpentScales||0)+'</b> ('+SERPENT_ARMOR_SCALES+' make a suit of armor)':'')+'</div>'
@@ -25227,6 +25252,13 @@ function bossUpdate(){
   if(bossPaused())return;
   f.iframes=Math.max(0,f.iframes-dt);f.hurtFlash=Math.max(0,f.hurtFlash-dt);
   const B=BOSSES[f.id];
+  // Enrage (V0.9.9.9.8): at half health a boss moves 20% faster and hits 30% harder.
+  for(const e of f.enemies){
+    if(e.down||e.rage||e.hp>e.maxHp*0.5)continue;
+    e.rage=true;e.hitFlash=0.6;
+    bossSay(e,'ENOUGH!');
+    toast(BOSS_ART[e.key].short+' is enraged! Faster and hitting harder.','#c43a32');
+  }
   for(const e of f.enemies){
     if(e.down)continue;
     e.sayCD-=dt;
@@ -25272,7 +25304,7 @@ function bossSteer(e,dt,speedMul){
     op=bossOrbitPt(e);tx=op.x;ty=op.y;
   }
   let dx=tx-e.wx, dy=ty-e.wy;const d=Math.hypot(dx,dy)||1;
-  const sp=Math.min(d,(e.key==='caldwell'?110:150)*(speedMul||1)*dt);
+  const sp=Math.min(d,(e.key==='caldwell'?110:150)*(speedMul||1)*(e.rage?BOSS_RAGE_SPEED:1)*dt);
   // Head straight there, or veer up to 90° either way to get round a bank.
   const base=Math.atan2(dy,dx);let moved=false;
   for(const off of [0,0.45,-0.45,0.9,-0.9,1.4,-1.4]){
@@ -25323,7 +25355,7 @@ function bossPunchAI(e,dt){
   }else if(e.state==='lunge'){
     const tx=e.lungeTo.x, ty=e.lungeTo.y;
     let dx=tx-e.wx, dy=ty-e.wy;const d=Math.hypot(dx,dy)||1;
-    const sp=Math.min(d,620*dt);
+    const sp=Math.min(d,620*(e.rage?BOSS_RAGE_SPEED:1)*dt);
     const nx=e.wx+dx/d*sp, ny=e.wy+dy/d*sp;
     if(!shoreScene()||isWaterAt(nx,ny)){e.wx=nx;e.wy=ny;}
     e.heading=Math.atan2(dy,dx)+Math.PI/2;
@@ -25548,6 +25580,9 @@ function bossDrawEnemy(e,t){
     ctx.beginPath();for(let i=-1;i<=1;i++){ctx.moveTo(fx+ay*i*4-ax*2,fy-ax*i*4-ay*2);ctx.lineTo(fx+ay*i*4+ax*5,fy-ax*i*4+ay*5);}ctx.stroke();
     if(e.state==='windup'){ctx.fillStyle='#ffd24a';ctx.strokeStyle='#5a1a10';ctx.lineWidth=3;ctx.font='900 22px Fredoka, sans-serif';ctx.textAlign='center';ctx.strokeText('!',0,-NS*0.62-14);ctx.fillText('!',0,-NS*0.62-14);}
   }
+  // enraged: a pulsing red aura
+  if(e.rage){const p=0.5+0.5*Math.sin(t*8);ctx.save();ctx.globalAlpha=0.35+0.3*p;ctx.strokeStyle='#ff3a2a';ctx.lineWidth=4;ctx.shadowColor='#ff2a1a';ctx.shadowBlur=14;
+    ctx.beginPath();ctx.arc(0,-NS*0.2,NS*0.62+p*4,0,6.28);ctx.stroke();ctx.restore();}
   // set-ability status: netted / frozen / hacked / confused
   if(e.stunUntil&&Date.now()<e.stunUntil){
     ctx.save();ctx.translate(0,-NS*0.2);
