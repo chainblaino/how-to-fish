@@ -22677,14 +22677,14 @@ function layoutIceArt(){
   const s=H/ICE_ART.h, dw=ICE_ART.w*s, ox=(W-dw)/2;
   hole.style.left=(ox+ICE_ART.hole.x*dw)+'px';hole.style.top=(ICE_ART.hole.y*H)+'px';
   hole.style.width=(ICE_ART.hole.w*dw)+'px';hole.style.height=(ICE_ART.hole.h*H)+'px';
-  // V0.9.9.9.8.1: the heater stands on the ice just behind the hole's far rim,
-  // left of the line, and a size up from before. Placed off the hole itself so
-  // it stays put on any screen.
+  // V0.9.9.9.8.1: the heater stands on the ice up and to the right of the hole
+  // (where the auger stood in the old art), a size up from before. Placed off
+  // the hole itself so it stays put on any screen.
   const ht=document.getElementById('ice-heater');
   if(ht){const hh=Math.max(92,Math.min(150,H*0.135)), hw=hh*0.875;
     const hl=ox+ICE_ART.hole.x*dw, htp=ICE_ART.hole.y*H, hwid=ICE_ART.hole.w*dw, hhgt=ICE_ART.hole.h*H;
     ht.style.width=hw+'px';ht.style.height=hh+'px';
-    ht.style.left=(hl+hwid*0.3-hw/2)+'px';ht.style.top=(htp+hhgt*0.1-hh)+'px';
+    ht.style.left=(hl+hwid*0.94-hw/2)+'px';ht.style.top=(htp-hhgt*0.6-hh)+'px';
     ht.style.right='auto';ht.style.bottom='auto';}
   iceDrawLine.g=null;
 }
