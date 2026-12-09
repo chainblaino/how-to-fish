@@ -24,6 +24,8 @@ const SHIP = [
   'skin tone',
   'skins',
   'scenes',
+  'shimmer freshwater fish',
+  'shimmer saltwater fish',
 ];
 
 rmSync(out, { recursive: true, force: true });
