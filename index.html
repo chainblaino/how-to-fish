@@ -6878,7 +6878,7 @@ const ZONE_STRUCTS=[
   // ---- zone 3: MIDWEST (reservoirs, farm ponds and the big river channel) ----
   [{kind:'lilypad',xF:0.098,yF:0.194,tier:1},
    {kind:'weedbed',xF:0.474,yF:0.126,tier:1},
-   {kind:'boatdock',xF:0.314,yF:0.244,tier:1},
+   {kind:'boatdock',xF:0.3833,yF:0.6381,tier:1, fix:true},   // V0.9.9.9.8.1: open south shore, shore end on the bank
    {kind:'laydown',xF:0.8333,yF:0.1429,tier:1},   // NE flat, on the J2/K2 line
    {kind:'brushpile',xF:0.1,yF:0.586,tier:2},
    {kind:'riprap',xF:0.236,yF:0.53,tier:2},
@@ -6890,7 +6890,7 @@ const ZONE_STRUCTS=[
   // ---- zone 4: SOUTHERN (blackwater swamp, canal and oxbow) ----
   [{kind:'lilypad',xF:0.604,yF:0.142,tier:1},
    {kind:'laydown',xF:0.396,yF:0.733,tier:1},
-   {kind:'boatdock',xF:0.3125,yF:0.085,tier:1},
+   {kind:'boatdock',xF:0.575,yF:0.8476,tier:1, fix:true},   // V0.9.9.9.8.1: open south shore, shore end on the bank
    {kind:'weedbed',xF:0.196,yF:0.414,tier:2},
    {kind:'logjam',xF:0.8380,yF:0.7620,tier:2, fix:true},
    // V0.9.9.1: the whole east third of the Southern map had no spot on it at
@@ -6998,6 +6998,12 @@ function initStructures(){
     // around it, so a spot sits in the CHANNEL instead of against the edge with
     // half its art on the grass. BANK_SPOTS are exempt: they belong on the shore.
     if(WATER_SHAPE[i]&&typeof ctx!=='undefined'){
+      // V0.9.9.9.8.1: a boat dock's walkway runs from its head (st.y) down to the
+      // bank. Size it to the shoreline below so the bottom always sits on land.
+      z.structures.forEach(function(st){
+        if(st.kind!=='boatdock')return;
+        for(let k=60;k<=320;k+=2){if(!isWaterAt(st.x, st.y+k, i)){st.pierLen=k+8;return;}}
+      });
       z.structures.forEach(function(st){
         if(st.fix)return;                       // hand-placed: leave it exactly there
         if(isWaterAt(st.x, st.y, i))return;
@@ -10854,7 +10860,7 @@ function initTournamentWorld(def){
   // writes back into the open world.
   if(fresh){
     const live=(ZONES[def.zone]&&ZONES[def.zone].structures)||[];
-    tourn.structs=live.map(function(s){return {kind:s.kind, x:s.x, y:s.y, tier:s.tier};});
+    tourn.structs=live.map(function(s){return {kind:s.kind, x:s.x, y:s.y, tier:s.tier, pierLen:s.pierLen};});
     tourn.active=true;
     return;
   }
@@ -14176,7 +14182,7 @@ function _homeDraw(now){
   if(homeRoom===0)_homeDrawExit(c,T,now);
   // depth sorted: standing furniture, people, pets
   const list=[];
-  here.forEach(function(it){const d=HOME_ITEM_BY[it.id];if(d.on==='floor'&&!d.flat)list.push({y:_homeDepth(it),f:function(){_homeDrawItem(c,it,T,h,now);}});});
+  here.forEach(function(it){const d=HOME_ITEM_BY[it.id];if(d.on==='floor'&&!d.flat)list.push({y:_homeLayerY(it),f:function(){_homeDrawItem(c,it,T,h,now);}});});
   list.push({y:homeMe.y,f:function(){_homeDrawPerson(c,homeMe.x,homeMe.y,T,_homeMeLook(),homeHost?(fbUsername||'You'):'',homeMe,now);}});
   Object.keys(homeVisitors).forEach(function(k){const v=homeVisitors[k];if((v.r|0)!==homeRoom)return;list.push({y:v.y,f:function(){_homeDrawPerson(c,v.x,v.y,T,v,v.name,v,now);_homeDrawVisitorPets(c,v,T,now);}});});
   homePets.forEach(function(p){if(!p.follow&&p.r!==homeRoom)return;list.push({y:p.y,f:function(){_homeDrawPet(c,p.id,p.x,p.y,p.face,T,now,Math.hypot(p.tx-p.x,p.ty-p.y)>2,homePetName(p.id));}});});
@@ -14399,8 +14405,8 @@ function _homeDrawVisitorPets(c,v,T,now){
 // sort by depth, so each step counts as HOME_LAYER_STEP of floor depth: enough
 // to put a lamp drawn on top of a barrel in front of it.
 const HOME_LAYER_STEP=70, HOME_LAYER_MAX=6;
-function _homeDepth(it){return it.y+(it.lz|0)*HOME_LAYER_STEP;}
-function _homeZ(it){const d=HOME_ITEM_BY[it.id], l=(it.lz|0)*0.001;return d.on==='wall'?1+l:(d.flat?0.5+l:2+_homeDepth(it)/1000);}
+function _homeLayerY(it){return it.y+(it.lz|0)*HOME_LAYER_STEP;}
+function _homeZ(it){const d=HOME_ITEM_BY[it.id], l=(it.lz|0)*0.001;return d.on==='wall'?1+l:(d.flat?0.5+l:2+_homeLayerY(it)/1000);}
 function _byLayer(a,b){return (a.lz|0)-(b.lz|0);}
 function homeLayer(dir){
   const it=homeSel&&S.home.items.find(function(x){return x.u===homeSel;});if(!it)return;
