@@ -4070,7 +4070,12 @@ function startTournamentMode(def){
   if(!def.coop&&!def.session&&typeof questEvent==='function')questEvent('tournEnter');
   // Co op worlds have no timer (leave when you like); everything else runs for the
   // configured time limit (lobbies) or the default 6 minutes.
-  if(!def.coop)setTimeout(endTournament,(def.timeLimitMin||6)*60*1000);
+  // V0.9.9.9.8.1: the end timer is tracked and tied to THIS match. Untracked, a
+  // match you left early kept its timer running, and it ended the next match
+  // you joined minutes too soon (everyone frozen on the same species count).
+  if(_tournEndTimer){clearTimeout(_tournEndTimer);_tournEndTimer=null;}
+  if(!def.coop){const _myMatch=activeTournament;
+    _tournEndTimer=setTimeout(function(){_tournEndTimer=null;if(activeTournament&&activeTournament===_myMatch)endTournament();},(def.timeLimitMin||6)*60*1000);}
   // Freshwater Prestige 4 companion: one free target fish, once per match.
   if(typeof scheduleOtterCatch==='function')scheduleOtterCatch();
 }
@@ -4232,8 +4237,10 @@ function loseLastTargetCatch(){
   toast('Caught in the smoke! Lost your last '+lost.name+' ('+fmtLb(lost.w)+' lb).','#b3402a');
   return true;
 }
+let _tournEndTimer=null;
 function endTournament(){
   if(!activeTournament)return;
+  if(_tournEndTimer){clearTimeout(_tournEndTimer);_tournEndTimer=null;}
   // Friends sessions settle through their own path (co op teardown / ruby payout).
   if(activeTournament.def&&activeTournament.def.session){if(typeof AUDIO!=='undefined')AUDIO.setMood('calm');return endSession();}
   if(typeof AUDIO!=='undefined')AUDIO.setMood('calm');
@@ -11289,8 +11296,9 @@ function buildBountyBotPlan(){
     for(let i=0;i<finalN&&poolCopy.length;i++){picks.push(poolCopy.splice(Math.floor(r()*poolCopy.length),1)[0]);}
     const events=picks.map(function(f, i){
       const frac=(i+1)/finalN, jit=0.85+r()*0.3;
-      // V0.9.9.9.8.1: bounty anglers land their fish twice as fast.
-      const t=Math.round((16000+frac*(TOURN_MS-26000)*jit)/2);
+      // V0.9.9.9.8.1: bounty anglers were sped up 2x, then eased back 30%
+      // (each catch takes 1.3x as long as at 2x).
+      const t=Math.round((16000+frac*(TOURN_MS-26000)*jit)/2*1.3);
       const a=f.size[0],b=f.size[1], w=+(a+(b-a)*Math.pow(r(),1.7)).toFixed(2);
       return {t:t, fishId:f.id, fish:f.name, weight:w};
     });
@@ -11332,7 +11340,8 @@ function bountyWinCheck(){
     // Defer the wrap-up so the winning catch's popup (and any fight UI) finishes
     // cleanly first; ending mid-catch was leaving the world torn down under the
     // player and freezing the game.
-    setTimeout(function(){if(activeTournament)endTournament();},1600);
+    const _myMatch=activeTournament;
+    setTimeout(function(){if(activeTournament&&activeTournament===_myMatch)endTournament();},1600);
   }
 }
 // ── CANNON (Bounty only) ──
@@ -24230,6 +24239,7 @@ function renderSettings(){
   }else{
     html+='<div class="gfx-sub">Playing as a guest, progress is saved on this device only. Create an account to sync, add friends and join tournaments.</div>';
   }
+  html+='<button class="set-btn" onclick="openPrivacyPolicy()">Privacy policy</button>';
   html+='<button class="set-btn danger" onclick="resetAllProgress()">Reset all progress</button></div>';
   document.getElementById('settings-body').innerHTML=html;
 }
@@ -26555,6 +26565,8 @@ function clancyLoreTip(){
 // from inside the app). Wipes every doc keyed to this player, then the auth
 // account itself. Firebase demands a recent sign-in before delete(), so we
 // re-authenticate with the password, which doubles as the confirmation. ──
+const PRIVACY_URL='https://chainblaino.github.io/tide-tackle/privacy.html';
+function openPrivacyPolicy(){try{const w=window.open(PRIVACY_URL,'_blank');if(!w)location.href=PRIVACY_URL;}catch(e){location.href=PRIVACY_URL;}}
 function openDeleteAccount(){
   if(!fbUser||!fbDb){toast('You are not signed in.','#b58b53');return;}
   const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
