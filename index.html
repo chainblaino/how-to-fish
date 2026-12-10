@@ -2979,7 +2979,7 @@ const GUIDE_SECTIONS=[
       '<b>Challenges</b>: go head to head with a friend.',
       'In multiplayer, structures are solid and you can’t park on a spot someone else is fishing. Trolling rings are wider.',
       'Set abilities work in multiplayer and in <b>boss fights</b>.',
-      'Competitive lobby wagers: 500, 1k, 5k, 25k or 100k gold.',
+      'Competitive lobbies are free to enter. The host picks a <b>prize pool</b> (Small, Medium or Large) paid by the game. More real players means bigger prizes; the same opponents again and again pay less.',
       '<b>Aaron’s Briefcase</b> (boss drop): in the first 20 seconds of a match, throw it at a rival from Items. If they win, you win the same prize.']);}},
   {id:'clancy', label:'Clancy', html:function(){return _gList([
       'Tap Clancy’s face (top right) for a fish finder: what bites here, on what, and when.',
@@ -3709,8 +3709,8 @@ function renderMpLobbyList(){
   let h=slice.map(function(d){
     const n=Object.keys(d.players||{}).length, cap=(d.settings&&d.settings.size)||25, full=n>=cap;
     const mode=d.settings?(d.settings.type==='friendly'?'Friendly':_modeLabel(d.settings.mode)):'';
-    const gb=(d.settings&&d.settings.goldBuyIn)||0;
-    const stake=(gb?' · '+(gb>=1000?(gb/1000)+'k':gb)+' '+coinLabel(_lobbyWorldId(d.settings)):'');
+    const _pl=d.settings&&LOBBY_POOLS[d.settings.pool];
+    const stake=(_pl&&d.settings.type!=='friendly')?(' · '+_pl.label+' prizes'):'';
     return '<div class="friend-card"><div style="min-width:0;"><div class="friend-name">'+_worldBadge(d.settings)+(d.name||'Lobby')+'</div><div class="friend-lvl">'+mode+' · '+(d.settings?ZONE_LBL[d.settings.zone||0]:'')+stake+' · host '+(d.hostName||'Angler')+'</div></div>'
       +'<button class="friend-add-btn" '+(full?'disabled style="opacity:.5;"':'onclick="joinLobby(\''+d._id+'\')"')+'>'+n+'/'+cap+(full?' full':'')+'</button></div>';
   }).join('');
@@ -3939,7 +3939,7 @@ function _maybeShowInvite(){
   let head, line;
   if(inv.kind==='challenge'){
     head='Challenge Invite';
-    line='<b>'+(inv.from||'A friend')+'</b> challenged you<div style="font-size:16px;font-weight:900;color:var(--wood-dark);margin-top:6px;">Biggest '+(inv.fishName||'fish')+' wins</div><div style="font-size:13px;color:#d61f3a;font-weight:800;margin-top:4px;"><span class="gem-s"></span> '+(inv.stake||0)+' ruby ante &middot; 6 min</div>';
+    line='<b>'+(inv.from||'A friend')+'</b> challenged you<div style="font-size:16px;font-weight:900;color:var(--wood-dark);margin-top:6px;">Biggest '+(inv.fishName||'fish')+' wins</div><div style="font-size:13px;color:#d61f3a;font-weight:800;margin-top:4px;">Bragging rights &middot; 6 min</div>';
   }else if(inv.kind==='coop'){
     head='World Invite';
     line='<b>'+(inv.from||'A friend')+'</b>'+(inv.fromLevel?' <span style="color:var(--text-soft);">(Lv '+inv.fromLevel+')</span>':'')+' invited you to<div style="font-size:16px;font-weight:900;color:var(--wood-dark);margin-top:6px;">fish their world</div>';
@@ -4250,7 +4250,7 @@ function endTournament(){
   // Snapshot the final standings BEFORE the world teardown wipes the ghosts, so
   // real-player rivals still appear in the results (lobbies have no bots).
   const _variety=isBounty()||!!activeTournament.limited;
-  const _finalStand=(_variety?bountyStandings():tournStandings()).map(function(e){return {username:e.name,weight:e.weight||0,count:e.count||0,isPlayer:!!e.isPlayer};});
+  const _finalStand=(_variety?bountyStandings():tournStandings()).map(function(e){return {uid:e.uid,username:e.name,weight:e.weight||0,count:e.count||0,isPlayer:!!e.isPlayer};});
   restoreClockAfterMatch();   // put the player's real clock/season back
   if(typeof closeMenu==='function')closeMenu(); // don't leave the leaderboard/menu open behind the results
   document.body.classList.remove('tourn-active'); // shop unlocked again
@@ -4275,17 +4275,19 @@ function endTournament(){
   const _lob=isLobby?gameLobby:null;   // kept alive so everyone returns to the lobby
   // The standings snapshot (player + bots + real-player ghosts), already sorted.
   const entries=_finalStand.length?_finalStand:[{username:fbUsername||'You',weight:activeTournament.biggestWeight||0,count:(activeTournament.speciesCount||0),isPlayer:true}];
-  // Tournaments pay placement prizes (gold + rubies); lobbies pay their own
-  // house rewards plus the host-set GOLD buy-in pot, settled below. Gold is the
-  // only stakeable currency (see the CURRENCIES note), it cannot be bought, so
-  // staking it stays a game mechanic and not real-money gaming.
+  // Tournaments pay placement prizes (gold + rubies). Competitive lobbies pay a
+  // HOUSE prize pool (V0.9.9.9.8.1): nothing is pooled from players. It needs a
+  // real opponent, grows with the number of real anglers, shrinks against the
+  // same opponents played over and over, and is capped per day.
   const _mp=isLobby?null:matchPrizes(def);
-  // Competitive lobbies pay their own fixed HOUSE placement rewards (rubies +
-  // gold), but only when a real opponent turned up, so a solo lobby can't be
-  // farmed. Daily tournaments keep their rarity-scaled prizes.
-  const houseOk=isLobby&&entries.length>=2;
-  const prizes=isLobby?(houseOk?LOBBY_RUBY_PRIZES:[0,0,0]):_mp.rubies;
-  const goldPrizes=isLobby?(houseOk?LOBBY_GOLD_PRIZES:[0,0,0]):_mp.coin;
+  const _foes=isLobby?entries.filter(function(e){return !e.isPlayer&&e.uid&&String(e.uid).indexOf('bot_')!==0;}).map(function(e){return e.uid;}):[];
+  const houseOk=isLobby&&_foes.length>=1;
+  const _pool=LOBBY_POOLS[def.pool]||LOBBY_POOLS.small;
+  const _lobMult=houseOk?lobbyPlayerMult(_foes.length+1)*lobbyRepeatMult(_foes):0;
+  const _lobRepeat=houseOk&&lobbyRepeatMult(_foes)<1;
+  if(houseOk)lobbyNoteFoes(_foes);
+  const prizes=isLobby?(houseOk?_pool.rubies.map(function(r){return Math.round(r*Math.min(1,_lobMult));}):[0,0,0]):_mp.rubies;
+  const goldPrizes=isLobby?(houseOk?_pool.gold.map(function(g){return Math.round(g*_lobMult/10)*10;}):[0,0,0]):_mp.coin;
   const _cIc=matchCoinIcon(def), _cWord=matchCoinLabel(def), _cCol=_cWord==='cash'?'#2f8a3e':'#b8860b';
   const rank=entries.findIndex(function(e){return e.isPlayer;});
   // Did the player put up a real result? (a species in variety modes, a catch in classic)
@@ -4297,23 +4299,17 @@ function endTournament(){
   if(placed){S.top3Count=(S.top3Count||0)+1;}
   let winnings=placed?prizes[rank]:0;   // rubies
   let goldWin=placed?goldPrizes[rank]:0;
-  // Lobby winner (1st with a real result) scoops the whole ante pot. The gold
-  // buy-in is player-funded but earned-only, so winner-take-all carries no cash
-  // value. Rubies are NEVER pooled from players.
-  let goldPot=0;
-  if(isLobby&&rank===0&&playerHasResult){
-    if((def.goldBuyIn||0)>0)goldPot=(def.goldBuyIn||0)*entries.length;
-  }
-  // Lobby rubies pass through the daily cap; tournament rubies are uncapped.
-  if(isLobby)winnings=grantLobbyRubies(winnings);
+  // Lobby rubies and coin pass through their daily caps; tournaments are uncapped.
+  let _lobCapped=false;
+  if(isLobby){const _r0=winnings, _g0=goldWin;winnings=grantLobbyRubies(winnings);goldWin=grantLobbyCoin(goldWin, matchWorld(def));_lobCapped=(winnings<_r0||goldWin<_g0);}
   // Aaron's Briefcase: your mark won, so you collect their 1st-place prize too.
   let caseRubies=0, caseGold=0;const _bc=activeTournament.briefcaseOn;
   if(_bc&&entries[0]&&entries[0].username===_bc&&!entries[0].isPlayer&&(variety?entries[0].count>0:entries[0].weight>0)){
     caseRubies=prizes[0]||0;caseGold=goldPrizes[0]||0;
-    if(isLobby)caseRubies=grantLobbyRubies(caseRubies);
+    if(isLobby){caseRubies=grantLobbyRubies(caseRubies);caseGold=grantLobbyCoin(caseGold, matchWorld(def));}
     winnings+=caseRubies;goldWin+=caseGold;
   }
-  const goldTotal=goldWin+goldPot;
+  const goldTotal=goldWin;
   if(winnings>0||goldTotal>0){
     S.rubies=(S.rubies||0)+winnings;
     // Freshwater matches settle in CASH. Paying a Mountains lobby out in gold
@@ -4347,8 +4343,8 @@ function endTournament(){
         +prizeTag+"</div>";
     }).join("")
     +"</div>"
-    +(goldPot>0?"<div style=\"text-align:center;font-size:15px;font-weight:900;margin-top:10px;color:#b8860b;\">You won the pot! <span class=\"coin-s\"></span> +"+goldPot+" gold</div>"
-       :(placed?"<div style=\"text-align:center;font-size:15px;font-weight:900;margin-top:10px;\"><span style=\"color:"+_cCol+";\">"+_cIc+" +"+goldWin+" "+_cWord+"</span> &nbsp;·&nbsp; <span style=\"color:#d61f3a;\"><span class=\"gem-s\"></span> +"+winnings+" rubies!</span></div>":""))
+    +((placed?"<div style=\"text-align:center;font-size:15px;font-weight:900;margin-top:10px;\"><span style=\"color:"+_cCol+";\">"+_cIc+" +"+goldWin+" "+_cWord+"</span> &nbsp;·&nbsp; <span style=\"color:#d61f3a;\"><span class=\"gem-s\"></span> +"+winnings+" rubies!</span></div>":""))
+    +((isLobby&&placed&&(_lobRepeat||_lobCapped))?"<div style=\"text-align:center;font-size:11.5px;margin-top:4px;color:var(--text-soft);\">"+(_lobCapped?"Daily lobby prize limit reached.":"Smaller prize: you've played these anglers a lot today.")+"</div>":"")
     +((caseRubies||caseGold)?"<div style=\"text-align:center;font-size:13px;font-weight:900;margin-top:8px;color:#2a3f8a;\">Briefcase paid out! "+_bc+" won, so you collect <span class=\"coin-s\"></span> "+caseGold+" and <span class=\"gem-s\"></span> "+caseRubies+"</div>":(_bc?"<div style=\"text-align:center;font-size:12px;margin-top:8px;color:var(--text-soft);\">Your briefcase on "+_bc+" didn’t pay: they didn’t win.</div>":""))
     +(isLobby
       ? "<div style=\"display:flex;gap:8px;margin-top:14px;\"><button onclick=\"returnToLobbyRoom()\" style=\"flex:1;padding:11px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:800;cursor:pointer;\">Back to lobby</button><button onclick=\"leaveLobbyFromResults()\" style=\"flex:1;padding:11px;border-radius:10px;border:1.5px solid #c4a875;background:transparent;color:var(--text-soft);font-size:14px;font-weight:800;cursor:pointer;\">Leave lobby</button></div>"
@@ -4393,7 +4389,6 @@ function leaveLobbyFromResults(){
 // 6-min, random target species, everyone antes rubies, biggest catch takes the
 // pot. Up to 5 friends (6 anglers) per session.
 // ─────────────────────────────────────────────────────────────
-const CHALLENGE_STAKES=[5,10,20];
 const SESSION_MAX=6; // host + 5 friends
 let activeSession=null,_sessionUnsub=null;
 function requireOnlineForFriends(){
@@ -4416,17 +4411,16 @@ function startChallengeFlow(){
   const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
   modal.innerHTML='<span class="close-x" onclick="closeModal()">×</span>'
     +'<div class="mname" style="margin-bottom:4px;">Challenge Friends</div>'
-    +'<div style="font-size:11.5px;color:var(--text-soft);margin-bottom:14px;">Everyone antes the same. A random species is chosen, biggest catch in 6 minutes takes the whole pot. Pick a stake:</div>'
+    +'<div style="font-size:11.5px;color:var(--text-soft);margin-bottom:14px;">A random species is chosen. Biggest catch in 6 minutes wins bragging rights.</div>'
     +'<div style="display:flex;gap:8px;">'
-    +CHALLENGE_STAKES.map(function(s){return '<button class="stake-opt" onclick="createSession(\'challenge\','+s+')"><span class="gem-s"></span> '+s+'</button>';}).join('')
+    +'<button class="stake-opt" onclick="createSession(\'challenge\',0)">Start challenge</button>'
     +'</div>';
   bg.classList.add('show');
 }
 function createSession(mode, stake){
   if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   if(!requireOnlineForFriends())return;
-  stake=mode==='challenge'?stake:0;
-  if(mode==='challenge'&&(S.rubies||0)<stake){toast('You need '+stake+' rubies to host this.','#b3402a');closeModal();return;}
+  stake=0;   // V0.9.9.9.8.1: no ruby ante. Rubies are purchasable and are never pooled between players.
   const zone=S.zone||0;
   const fish=mode==='challenge'?_randChallengeSpecies(zone):null;
   const id=_newSessionId();
@@ -4451,9 +4445,9 @@ function openSessionLobby(){
   document.getElementById('menu-panel').classList.remove('show');
   document.getElementById('menu-bg').classList.remove('show');
   const isCh=activeSession.mode==='challenge';
-  document.getElementById('session-title').textContent=isCh?'Ruby Challenge':'Friends World';
+  document.getElementById('session-title').textContent=isCh?'Friend Challenge':'Friends World';
   document.getElementById('session-sub').innerHTML=isCh
-    ?('Biggest <b>'+activeSession.fishName+'</b> wins &middot; '+ZONE_LBL[activeSession.zone]+' &middot; <span class="gem-s"></span> '+activeSession.stake+' each')
+    ?('Biggest <b>'+activeSession.fishName+'</b> wins &middot; '+ZONE_LBL[activeSession.zone]+' &middot; bragging rights')
     :('Fish '+ZONE_LBL[activeSession.zone]+' together &middot; no stakes');
   const startBtn=document.getElementById('session-start-btn');
   startBtn.textContent=isCh?'Start challenge':'Start fishing';
@@ -4526,7 +4520,6 @@ function acceptSessionInvite(inv){
   if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   if(!fbUser||!fbDb||!inv){return;}
   if(activeTournament){toast('Finish your current match first.','#b58b53');return;}
-  if(inv.mode==='challenge'&&(S.rubies||0)<(inv.stake||0)){toast('You need '+inv.stake+' rubies to join.','#b3402a');return;}
   const ref=fbDb.collection('challenges').doc(inv.sessionId);
   ref.get().then(function(d){
     if(!d.exists){toast('That session has ended.','#b58b53');return;}
@@ -4565,9 +4558,9 @@ function enterSessionMatch(){
   if(_sessionUnsub){_sessionUnsub();_sessionUnsub=null;}
   document.getElementById('session-overlay').style.display='none';
   // challenge: ante up
-  if(activeSession.mode==='challenge'){S.rubies=Math.max(0,(S.rubies||0)-(activeSession.stake||0));updatePills();queueSave();}
+  // (no ante: challenges are for bragging rights)
   const fish=activeSession.fishId?FISH.find(function(f){return f.id===activeSession.fishId;}):null;
-  const def={id:'sess_'+activeSession.id, name:activeSession.mode==='challenge'?'Ruby Challenge':'Friends World',
+  const def={id:'sess_'+activeSession.id, name:activeSession.mode==='challenge'?'Friend Challenge':'Friends World',
     zone:activeSession.zone, rarity:fish?fish.rarity:'rare',targetFish:fish, maxP:SESSION_MAX,
     session:true, coop:activeSession.mode==='coop',mode:activeSession.mode, stake:activeSession.stake, sessId:activeSession.id};
   activeLobby={def:def, players:_sessionPlayersList()};
@@ -4634,7 +4627,7 @@ function leaveSession(fromLobby){
 // ---- Leaving a match -----------------------------------------------------------
 // Every multiplayer match can be left from the Leave button. Co op worlds keep
 // their own path (nothing at stake). A competitive match is a FORFEIT: you get
-// no results and no prize, and the entry fee, buy-in or ruby stake stays spent,
+// no results and no prize, and the entry fee stays spent,
 // otherwise leaving a losing match would be a free refund.
 function leaveMatch(){
   if(!activeTournament)return;
@@ -4642,7 +4635,6 @@ function leaveMatch(){
   if(def.coop){leaveSession(false);return;}
   const w=matchWorld(def);
   const stake=(def.fee>0)?(def.fee+' '+coinLabel(w)+' entry')
-    :(def.goldBuyIn>0)?(def.goldBuyIn+' '+coinLabel(w)+' buy-in')
     :(activeSession&&activeSession.stake>0)?(activeSession.stake+' ruby stake'):'';
   const modal=document.getElementById('modal'),bg=document.getElementById('modal-bg');
   modal.innerHTML='<div class="mname" style="margin-bottom:6px;">Leave this match?</div>'
@@ -4704,15 +4696,14 @@ function endSession(){
     const data=d.exists?(d.data()||{}):{players:sess.players, stake:sess.stake};
     const players=data.players||sess.players||{};
     const ids=Object.keys(players);
-    const stake=data.stake||sess.stake||0;
-    const pot=stake*ids.length;
+    const stake=0, pot=0;   // nothing is ever pooled from players
     const ranked=ids.map(function(uid){return {uid:uid, username:players[uid].username, best:players[uid].best||0,bestName:players[uid].bestName||''};})
       .sort(function(a, b){return b.best-a.best;});
     const winner=ranked[0];
     const iWon=winner&&winner.uid===fbUser.uid&&winner.best>0;
     // The winner credits the pot to themselves exactly once (guarded in the doc).
     const finish=function(credited){
-      if(credited){S.rubies=(S.rubies||0)+pot;S.tournamentWins=(S.tournamentWins||0)+1;updatePills();queueSave();checkAchievements&&checkAchievements();if(typeof questEvent==='function')questEvent('challengeWin');}
+      if(credited){S.tournamentWins=(S.tournamentWins||0)+1;updatePills();queueSave();checkAchievements&&checkAchievements();if(typeof questEvent==='function')questEvent('challengeWin');}
       _showChallengeResults(sess, ranked, stake, pot, winner, credited);
     };
     if(iWon&&fbDb){
@@ -4733,17 +4724,17 @@ function endSession(){
 function _showChallengeResults(sess, ranked, stake, pot, winner, iWon){
   const body=document.getElementById('modal');
   body.innerHTML='<div style="font-size:18px;font-weight:900;color:#e0a93c;text-align:center;margin-bottom:2px;">Challenge Over!</div>'
-    +'<div style="font-size:12px;color:var(--text-soft);text-align:center;margin-bottom:12px;">Biggest '+(sess.fishName||'fish')+' &middot; pot <span class="gem-s"></span> '+pot+'</div>'
+    +'<div style="font-size:12px;color:var(--text-soft);text-align:center;margin-bottom:12px;">Biggest '+(sess.fishName||'fish')+' wins</div>'
     +ranked.slice(0,SESSION_MAX).map(function(e, i){
       const me=e.uid===(fbUser&&fbUser.uid);
       return '<div style="display:flex;align-items:center;gap:8px;padding:7px;border-radius:8px;background:var(--parchment);border:1.5px solid '+(me?'var(--accent)':'#e7dcc7')+';margin-bottom:5px;">'
         +(i===0?medalBadge(0):'<span style="width:22px;text-align:center;font-weight:800;color:var(--text-soft);">'+(i+1)+'</span>')
         +'<span style="flex:1;font-size:13px;font-weight:700;color:var(--ink);">'+e.username+(me?' (you)':'')+'</span>'
         +'<span style="font-size:12px;color:var(--text-soft);white-space:nowrap;">'+(e.best>0?e.best.toFixed(1)+'lb':'No catch')+'</span>'
-        +(i===0&&e.best>0?'<span style="font-size:12px;font-weight:900;color:#d61f3a;white-space:nowrap;margin-left:6px;"><span class="gem-s"></span> +'+pot+'</span>':'')+'</div>';
+        +'</div>';
     }).join('')
-    +(iWon?'<div style="text-align:center;font-size:15px;font-weight:900;margin-top:10px;color:#d61f3a;">You won the pot! <span class="gem-s"></span> +'+pot+' rubies</div>'
-       :(winner&&winner.best>0?'<div style="text-align:center;font-size:12px;color:var(--text-soft);margin-top:10px;">'+winner.username+' takes the pot.</div>':'<div style="text-align:center;font-size:12px;color:var(--text-soft);margin-top:10px;">No winner, nobody landed one.</div>'))
+    +(iWon?'<div style="text-align:center;font-size:15px;font-weight:900;margin-top:10px;color:#d61f3a;">You won the challenge!</div>'
+       :(winner&&winner.best>0?'<div style="text-align:center;font-size:12px;color:var(--text-soft);margin-top:10px;">'+winner.username+' wins the challenge.</div>':'<div style="text-align:center;font-size:12px;color:var(--text-soft);margin-top:10px;">No winner, nobody landed one.</div>'))
     +'<button onclick="closeModal()" style="width:100%;margin-top:14px;padding:11px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:800;cursor:pointer;">Done</button>';
   document.getElementById('modal-bg').classList.add('show');
   if(typeof AUDIO!=='undefined')AUDIO.sfx(iWon?'win':'open');
@@ -4889,16 +4880,17 @@ function openCreateLobby(){
   if(typeof homeActive!=='undefined'&&homeActive)leaveHome();
   if(!requireOnlineForLobby())return;
   _lobbyDraft={name:'', type:'competitive', mode:'bounty', world:curWorldId(), zone:S.zone||0, targetFishId:null,
-    season:seasonNow(), size:8, cannonsOn:false, cannonCount:5, timeLimitMin:6, shopOn:false, mapsOn:true, goldBuyIn:0, castLimit:10};
+    season:seasonNow(), size:8, cannonsOn:false, cannonCount:5, timeLimitMin:6, shopOn:false, mapsOn:true, pool:'medium', castLimit:10};
   _renderLobbyForm();
 }
-function lobbySet(k, v){ if(!_lobbyDraft)return; if(k==='zone'||k==='size'||k==='cannonCount'||k==='timeLimitMin'||k==='goldBuyIn'||k==='castLimit')v=+v; _lobbyDraft[k]=v;
+function lobbySet(k, v){ if(!_lobbyDraft)return; if(k==='zone'||k==='size'||k==='cannonCount'||k==='timeLimitMin'||k==='castLimit')v=+v; _lobbyDraft[k]=v;
   if(k==='zone')_lobbyDraft.targetFishId=null;
   // Switching world has to drag the region and the target with it, or the draft
   // keeps a saltwater zone under a freshwater heading and publishes a lobby
   // nobody can fish.
-  if(k==='world'){_lobbyDraft.zone=worldZones(v)[0];_lobbyDraft.targetFishId=null;
-    if(_lobbyDraft.goldBuyIn>coinGet(v))_lobbyDraft.goldBuyIn=0;}
+  if(k==='world'){_lobbyDraft.zone=worldZones(v)[0];_lobbyDraft.targetFishId=null;}
+  // A shorter match drops the pool to the biggest one it still qualifies for.
+  if(!lobbyPoolOk(_lobbyDraft.pool,_lobbyDraft)){const ok=LOBBY_POOL_IDS.filter(function(p){return lobbyPoolOk(p,_lobbyDraft);});_lobbyDraft.pool=ok[ok.length-1]||'small';}
   _renderLobbyForm(); }
 function lobbyToggle(k){ if(!_lobbyDraft)return; _lobbyDraft[k]=!_lobbyDraft[k]; _renderLobbyForm(); }
 function _lchip(label, on, set){return '<button onclick="'+set+'" style="padding:8px 14px;border-radius:11px;border:none;background:'+(on?'var(--accent)':'var(--parchment)')+';color:'+(on?'#fff':'var(--ink)')+';font-family:Fredoka;font-weight:700;font-size:12.5px;cursor:pointer;'+(on?'box-shadow:0 2px 8px rgba(234,148,64,.34);':'')+'">'+label+'</button>';}
@@ -4942,8 +4934,12 @@ function _renderLobbyForm(){
   if(comp){
     h+='<div class="lob-lbl">Time limit</div><div class="lob-row">'+[3,6,10].map(function(n){return _lchip(n+' min',d.timeLimitMin===n,"lobbySet('timeLimitMin','"+n+"')");}).join('')+'</div>';
     h+='<div class="lob-lbl">Cannons</div><div class="lob-row">'+_lchip(d.cannonsOn?'On':'Off',d.cannonsOn,"lobbyToggle('cannonsOn')")+(d.cannonsOn?(_lchip('−',false,"lobbyStep('cannonCount',-1,1,10)")+'<span class="lob-val">'+d.cannonCount+'</span>'+_lchip('+',false,"lobbyStep('cannonCount',1,1,10)")):'')+'</div>';
-    const _cw=(d.world==='fresh')?'Cash':'Gold';
-    h+='<div class="lob-lbl">'+_cw+' buy-in (each)</div><div class="lob-row">'+GOLD_BUYIN_TIERS.map(function(g){return _lchip(g===0?'None':(g>=1000?(g/1000)+'k':g+''),d.goldBuyIn===g,"lobbySet('goldBuyIn','"+g+"')");}).join('')+'</div>';
+    const _cw=(d.world==='fresh')?'cash':'gold';
+    h+='<div class="lob-lbl">Prize pool (free entry, paid by the game)</div><div class="lob-row">'+LOBBY_POOL_IDS.map(function(p){
+      if(!lobbyPoolOk(p,d))return '<button disabled style="padding:8px 14px;border-radius:11px;border:none;background:var(--parchment);color:var(--text-soft);opacity:.55;font-family:Fredoka;font-weight:700;font-size:12.5px;">'+LOBBY_POOLS[p].label+' · '+lobbyPoolNeed(p,d)+'</button>';
+      return _lchip(LOBBY_POOLS[p].label,d.pool===p,"lobbySet('pool','"+p+"')");}).join('')+'</div>';
+    const _pp=LOBBY_POOLS[d.pool]||LOBBY_POOLS.small;
+    h+='<div style="font-size:11.5px;color:var(--text-soft);font-weight:700;margin:-4px 0 10px;line-height:1.4;">1st '+_pp.gold[0].toLocaleString()+' '+_cw+' + '+_pp.rubies[0]+' rubies with 2 anglers, up to 2.5x with more real players.</div>';
   }
   h+='</div>';
   h+='<div style="display:flex;justify-content:flex-end;margin-top:14px;"><button onclick="publishLobby()" style="padding:12px 32px;border-radius:13px;border:none;background:var(--grass,#2aa890);color:#fff;font-family:Fredoka;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(47,167,149,.4);">Open</button></div>';
@@ -4961,10 +4957,8 @@ function publishLobby(){
     targetFishId:(comp&&d.mode==='tournament')?d.targetFishId:null, season:(comp?d.season:seasonNow()),
     size:Math.max(2,Math.min(LOBBY_MAX,d.size)), cannonsOn:(comp&&d.cannonsOn), cannonCount:d.cannonCount,
     timeLimitMin:(comp?d.timeLimitMin:0), shopOn:!!d.shopOn, mapsOn:!!d.mapsOn,
-    goldBuyIn:(comp&&GOLD_BUYIN_TIERS.indexOf(d.goldBuyIn)>=0)?d.goldBuyIn:0,
+    pool:(comp&&LOBBY_POOLS[d.pool]&&lobbyPoolOk(d.pool,d))?d.pool:(comp?'small':null),
     castLimit:(comp&&d.mode==='limited')?d.castLimit:0 };
-  const _pw=worldOf(settings.zone), _pl=coinLabel(_pw);
-  if(settings.goldBuyIn>0&&coinGet(_pw)<settings.goldBuyIn){toast('You need '+settings.goldBuyIn+' '+_pl+' to host this buy-in.','#b3402a');return;}
   const id=_newSessionId(), seed=Math.floor(Math.random()*2147483646)+1;
   gameLobby={id:id, name:d.name.trim(), host:fbUser.uid, hostName:fbUsername, seed:seed, isHost:true, started:false, settings:settings, players:{}};
   gameLobby.players[fbUser.uid]={username:fbUsername, level:(S.level||1), sp:0, best:0};
@@ -5147,9 +5141,6 @@ function joinLobby(id){
     }
     const cap=(data.settings&&data.settings.size)||25;
     if(Object.keys(data.players||{}).length>=cap){toast('That lobby is full.','#b58b53');return;}
-    const gb=(data.settings&&data.settings.goldBuyIn)||0;
-    const jw=worldOf((data.settings&&data.settings.zone)||0);
-    if(gb>0&&coinGet(jw)<gb){toast('You need '+gb+' '+coinLabel(jw)+' to join this buy-in.','#b3402a');return;}
     const upd={};upd['players.'+fbUser.uid]={username:fbUsername, level:(S.level||1), sp:0, best:0};
     ref.update(upd).catch(function(){});
     gameLobby={id:id, name:data.name, host:data.host, hostName:data.hostName, seed:data.seed||(strHash('lobby_'+id)>>>0),
@@ -5190,10 +5181,6 @@ function enterLobbyMatch(){
   if(_lobbyCountdownInt){clearInterval(_lobbyCountdownInt);_lobbyCountdownInt=null;}
   const so=document.getElementById('session-overlay');if(so)so.style.display='none';
   const s=gameLobby.settings;
-  if(s.goldBuyIn>0){
-    coinSpend(s.goldBuyIn, worldOf(s.zone||0));
-    updatePills();queueSave();
-  }
   const players=Object.keys(gameLobby.players||{}).map(function(uid){return {uid:uid, username:(gameLobby.players[uid]||{}).username||'Angler',isBot:false};});
   // Friendly lobby = the old co op free-roam world (shared seed via the lobby doc).
   if(s.type==='friendly'){
@@ -5209,7 +5196,7 @@ function enterLobbyMatch(){
   const def={id:'lobby_'+gameLobby.id, name:gameLobby.name, zone:s.zone||0, rarity:fish?fish.rarity:'rare',
     targetFish:fish, bounty:(s.mode==='bounty'), limited:(s.mode==='limited'), castLimit:s.castLimit||10,
     season:s.season, maxP:s.size, cannonsOn:s.cannonsOn, cannonCount:s.cannonCount||0,
-    timeLimitMin:s.timeLimitMin||6, shopOn:s.shopOn, mapsOn:s.mapsOn, goldBuyIn:s.goldBuyIn||0,
+    timeLimitMin:s.timeLimitMin||6, shopOn:s.shopOn, mapsOn:s.mapsOn, pool:(LOBBY_POOLS[s.pool]?s.pool:'small'),
     lobby:true, lobbyId:gameLobby.id };
   if(s.mode==='bounty')def.bountyList=bountyDailyList(def.zone, strHash('lobby_'+gameLobby.id));
   activeSession={id:gameLobby.id, mode:s.mode, host:gameLobby.host, hostName:gameLobby.hostName, seed:gameLobby.seed, isHost:gameLobby.isHost, started:true, players:gameLobby.players, lobby:true, settings:s};
@@ -7337,7 +7324,7 @@ function fishLenStr(f, w){
 //          skins, items and second chances. NEVER stakeable.
 // (V0.9.8.5) PEARLS are gone. They existed only to be staked in competitive
 // lobbies and to buy skins; skins now cost rubies and the lobby ante is the
-// GOLD buy-in. The wall below is why the wager was NOT simply repointed at
+// GOLD buy-in (since replaced by house-paid prize pools, V0.9.9.9.8.1). The wall below is why the wager was NOT simply repointed at
 // rubies: rubies are purchasable, and staking a purchasable currency against
 // another player turns a game mechanic into real-money gaming. Gold cannot be
 // bought, so pooling it stays a mechanic. If you ever add a way to buy gold,
@@ -7347,7 +7334,7 @@ function fishLenStr(f, w){
 // instead of touching S.gold, so a freshwater price is paid in cash and a
 // freshwater catch pays out in cash without every call site knowing which world
 // it is in. Rubies stay global: they are account-wide, and the
-// competitive systems (tournaments, lobby buy-ins, achievements, prestige) stay
+// competitive systems (tournaments, lobby prizes, achievements, prestige) stay
 // on GOLD on purpose so a cross-world match has one shared stake.
 // ---- Endless bait (ultra reward) --------------------------------------------
 // A bait flagged `endless` is never consumed and is "owned" by holding its
@@ -7431,13 +7418,50 @@ function buyLicense(zone){
 // premium currency, so the lobby payout is deliberately small and daily-capped:
 // a free ruby handed out is a ruby someone didn't buy, and an uncapped faucet
 // would be farmable. A real result from >=2 anglers is required (no solo farming).
-const LOBBY_RUBY_PRIZES=[3,1,0];      // 1st/2nd/3rd rubies
-const LOBBY_GOLD_PRIZES=[600,300,150];// 1st/2nd/3rd gold
 const LOBBY_RUBY_DAILY_CAP=15;        // max rubies earnable from lobbies per ET day
-// Optional GOLD buy-in: an ante the host sets, winner takes the pot. Safe to make
-// winner-take-all because gold is soft, earned only and never purchasable, so the
-// pot carries no cash value.
-const GOLD_BUYIN_TIERS=[0,500,1000,5000,25000,100000];
+// V0.9.9.9.8.1: PRIZE POOLS replace the old player-funded buy-in. Entry is free
+// and the game pays every prize, so no currency ever moves from one player to
+// another: throwing a match only costs the thrower, and there is nothing for two
+// accounts to pass back and forth. The host picks the pool size; a bigger pool
+// needs a longer match (or more casts) so a quick throwaway game can't pay big.
+const LOBBY_POOLS={
+  small: {label:'Small',  gold:[600,300,150],   rubies:[3,1,0], min:3,  casts:5},
+  medium:{label:'Medium', gold:[1500,750,375],  rubies:[5,2,1], min:6,  casts:10},
+  large: {label:'Large',  gold:[3000,1500,750], rubies:[8,3,1], min:10, casts:15},
+};
+const LOBBY_POOL_IDS=['small','medium','large'];
+const LOBBY_COIN_DAILY_CAP=20000;     // max lobby gold (and, separately, cash) per ET day
+function lobbyPoolOk(id, s){
+  const p=LOBBY_POOLS[id];if(!p)return false;
+  return (s.mode==='limited')?((s.castLimit||0)>=p.casts):((s.timeLimitMin||0)>=p.min);
+}
+function lobbyPoolNeed(id, s){
+  const p=LOBBY_POOLS[id];
+  return (s.mode==='limited')?(p.casts+'+ casts'):(p.min+'+ min');
+}
+// Prizes grow with the number of REAL anglers (bots and empty seats add nothing):
+// x1 with two, +25% per extra angler, capped at x2.5.
+function lobbyPlayerMult(n){return Math.min(2.5, 1+0.25*Math.max(0,n-2));}
+// The same opponents over and over pay less: each foe is weighed by how many
+// lobby matches you've already played against them today (ET), then averaged.
+function _lobbyFoeDay(){const day=etDayKey();if(!S.lobbyFoes||S.lobbyFoes.day!==day)S.lobbyFoes={day:day, n:{}};return S.lobbyFoes;}
+function lobbyRepeatMult(foeUids){
+  if(!foeUids.length)return 1;
+  const f=_lobbyFoeDay();let sum=0;
+  foeUids.forEach(function(u){const c=f.n[u]||0;sum+=(c<3?1:(c<6?0.5:0.2));});
+  return sum/foeUids.length;
+}
+function lobbyNoteFoes(foeUids){const f=_lobbyFoeDay();foeUids.forEach(function(u){f.n[u]=(f.n[u]||0)+1;});}
+// Daily cap per wallet, like the ruby cap.
+function grantLobbyCoin(n, w){
+  if(!(n>0))return 0;
+  const day=etDayKey();
+  if(!S.lobbyCoin||S.lobbyCoin.day!==day)S.lobbyCoin={day:day, salt:0, fresh:0};
+  const k=(w==='fresh')?'fresh':'salt';
+  const grant=Math.max(0,Math.min(n, LOBBY_COIN_DAILY_CAP-(S.lobbyCoin[k]||0)));
+  S.lobbyCoin[k]=(S.lobbyCoin[k]||0)+grant;
+  return grant;
+}
 
 // Eastern-time calendar day, "YYYY-MM-DD", so the lobby ruby cap resets on the
 // same clock the daily quests use, regardless of the player's own timezone.
