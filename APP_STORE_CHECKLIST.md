@@ -1,8 +1,10 @@
 # Tide & Tackle: App Store checklist
 
-The game code is ready for ads and ruby purchases. What's left is accounts,
-App Store setup, and wrapping the game as an iPhone app on the Mac. Work top to
+The game code is ready for ads and ruby purchases. What's left is App Store
+setup, a privacy policy, the store listing, and testing on the Mac. Work top to
 bottom.
+
+*Last checked against the code at V0.9.9.9.8.1 on Dec 9, 2026.*
 
 ## Already done in the game
 
@@ -25,13 +27,16 @@ bottom.
 - **Local test mode.** On `localhost` / `127.0.0.1` the ad and purchases are
   simulated, so you can play the whole flow without paying.
 - **Account deletion** is already in Settings (Apple requires it).
+- **Tracking and ad consent.** The app asks Apple's tracking question and shows
+  Google's consent form before loading ads.
+- **Sign in with Apple isn't needed.** Accounts use username/email and
+  password only, with no Google or Facebook login.
 
-## 1. Accounts to create
+## 1. Accounts
 
-- [ ] **Apple Developer Program**: $99/year, enroll as an Individual.
-  developer.apple.com, or use the Apple Developer app on an iPhone. Your Apple
-  Account needs two-factor authentication turned on. Approval usually takes a
-  day or two.
+- [x] **Apple Developer Program**: $99/year. Enrollment is active, since the app
+  record and the team ID (`2Y6R8447KG`) in Xcode both exist. Renew yearly or
+  the app comes off the store.
 - [x] **AdMob** (Google's ad network): free. admob.google.com
   - iOS app and Rewarded unit created on Nov 30, 2026.
     - App ID: `ca-app-pub-5965361676717130~3621280187`
@@ -44,78 +49,105 @@ bottom.
 
 ## 2. Set up the Mac
 
-- [ ] Check the Mac can run a recent macOS (Apple menu → About This Mac).
-  Current Xcode needs one, and Apple only accepts uploads built with a current
-  Xcode.
-- [ ] Install **Xcode** from the Mac App Store and open it once to finish setup.
-- [ ] Install **Node.js**, the LTS version from nodejs.org.
-- [ ] Install Claude Code on the Mac and download the game:
-  `git clone https://github.com/chainblaino/tide-tackle.git`
+- [x] Xcode, Node.js and the game are on the Mac. The `ios/` project is built
+  and committed from there.
+- [ ] Before each build, update Xcode if the App Store offers it. Apple only
+  accepts uploads built with a current Xcode.
 
 ## 3. App Store Connect
 
-Once your developer account is approved:
-
 - [x] Create the app record: **Tide & Tackle: Fishing Game**, bundle ID
-  `com.chainblaino.tidetackle`, SKU `tidetackle001`. The Capacitor `appId` must
-  be `com.chainblaino.tidetackle`.
+  `com.chainblaino.tidetackle`, SKU `tidetackle001`. The Capacitor `appId`
+  matches.
+- [ ] Sign the **Paid Apps agreement** and fill in your banking and tax info
+  (Business section). In-app purchases won't work, even in testing, until this
+  is done.
 - [ ] Create the five products above as **Consumable** in-app purchases, with
-  the exact product ids.
-- [ ] Sign the **Paid Apps agreement** and fill in your banking and tax info.
-  In-app purchases won't work, even in testing, until this is done.
-- [ ] In **RevenueCat**, add the iOS app, connect it to App Store Connect, and
-  add the five products.
+  the exact product ids. Each needs a display name, a price and a review
+  screenshot of the ruby store.
+- [ ] In **RevenueCat**, add the five products and put them in the current
+  offering.
 
-## 4. Fill in the game's config
+## 4. Email security fix (you deploy it, not Claude)
 
-In `index.html`, search for `TT_CONFIG` and replace:
+The code that keeps player emails out of public profiles is on `main`, but it
+does nothing until the new rules are live.
+
+- [ ] Deploy the rules: `firebase deploy --only firestore:rules`.
+- [ ] Run the email migration (`tools/strip-public-emails.js`, dry run first,
+  then `--apply`).
+- [ ] Test login, sign-up and friends on the simulator afterwards. Claude can
+  help with this part.
+
+## 5. Release config
+
+In `index.html`, search for `TT_CONFIG`:
 
 - [x] `admobRewarded.ios`: set to the live unit
-  `ca-app-pub-5965361676717130/3507931240`. Android and `admobTesting` stay on
-  test settings.
-- [ ] `admobTesting`: set to `false` for the release build.
+  `ca-app-pub-5965361676717130/3507931240`.
 - [x] `revenueCatKey.ios`: set to `appl_dsThqqhiuxebNBGnBxkzYCeJcUi`.
+- [ ] `admobTesting`: still `true`. Set it to `false` for the build you submit.
+  Keep it `true` while you test, or tapping your own live ads can get the AdMob
+  account suspended.
 
-## 5. Wrap the game as an iPhone app (Capacitor)
+## 6. The iPhone app (Capacitor)
 
-I'll do this with you in a session on the Mac:
+- [x] Capacitor project, `appId` `com.chainblaino.tidetackle`, game in `www/`.
+- [x] Plugins: `@capacitor-community/admob` and `@revenuecat/purchases-capacitor`.
+- [x] `Info.plist`: `GADApplicationIdentifier`,
+  `NSUserTrackingUsageDescription`, and AdMob's 50 `SKAdNetworkItems`.
+- [x] App icon (plus the tinted version) and launch screen.
+- [ ] **iPhone only, or iPad too?** The project is set to support iPad
+  (`TARGETED_DEVICE_FAMILY = "1,2"`). That means iPad screenshots and Apple
+  testing it on an iPad. To skip both, set the target's Supported Destinations to
+  iPhone only in Xcode.
+- [ ] **Testing on the Mac:**
+  - [ ] `git pull`, then `npx cap sync ios`.
+  - [ ] Run it in the simulator, then on your own iPhone.
+  - [ ] Buy rubies with a **Sandbox** tester account. Create it in App Store
+    Connect → Users and Access → Sandbox.
+  - [ ] Watch a test ad from the retry screen.
 
-- Capacitor project with the game copied into `www/`. The Capacitor `appId`
-  must be `com.chainblaino.tidetackle`.
-- Plugins: `@capacitor-community/admob` and `@revenuecat/purchases-capacitor`.
-- **`Info.plist`:**
-  - [x] `GADApplicationIdentifier` = `ca-app-pub-5965361676717130~3621280187`
-    (the app id, not the unit id).
-  - [x] `NSUserTrackingUsageDescription`: "Used to show you more relevant ads."
-  - [x] AdMob's `SKAdNetworkItems` list (Google's official set from the iOS
-    quick-start, 50 identifiers).
-- **App icon and launch screen.**
-- **Testing:**
-  - Run the app in Xcode's simulator, then on your own iPhone.
-  - Test purchases with a **Sandbox** tester account, which you create in App
-    Store Connect.
-  - Upload a build to **TestFlight** before you submit it.
+## 7. Store listing
 
-## 6. Store listing
-
-- [ ] **Privacy policy URL.** It must cover:
+- [ ] **Privacy policy URL.** The game doesn't have one yet. A page on the
+  GitHub Pages site works. It must cover:
   - Firebase accounts: username and email
-  - saved game progress
-  - AdMob advertising data
-  - purchases
-- [ ] **App Privacy form** in App Store Connect. Declare the same data:
-  identifiers and usage data for ads, purchase history, email.
-- [ ] **Age rating questionnaire.** Answer yes to in-app purchases. There's no
-  gambling and nothing random is sold for real money.
+  - saved game progress, friends and multiplayer
+  - AdMob advertising data and tracking
+  - purchases (handled by Apple and RevenueCat)
+  - how to delete your account
+- [ ] **App Privacy form** in App Store Connect. Declare the same data: email,
+  user ID, identifiers and usage data for ads (used for tracking), purchase
+  history, gameplay content.
+- [ ] **Age rating questionnaire:**
+  - Cartoon or fantasy violence: Infrequent/Mild (boss fights, snowballs,
+    cannons).
+  - In-app purchases: yes.
+  - No gambling, and nothing random is sold for real money.
+  - Expect about 9+.
 - [ ] **Screenshots:**
-  - iPhone 6.9" and 6.5"
-  - iPad, if you support iPad. You can make the app iPhone-only to skip this.
+  - iPhone 6.9" (required; Apple scales it down for smaller phones).
+  - iPad 13", only if you keep iPad support.
 - [ ] **Description, keywords, support URL and contact email.**
 - [ ] **A test account for Apple's reviewer**, with its login in the review notes.
   Mention that ads and purchases are in the retry screen and the ruby store.
 
+## 8. Upload and submit
+
+- [ ] Set `admobTesting` to `false` and bump the build number. Every upload
+  needs a higher build number than the last; it's 1.0 (1) now.
+- [ ] In Xcode, pick **Any iOS Device**, then Product → Archive → Distribute App
+  → App Store Connect.
+- [ ] Play the build through **TestFlight** once, including a sandbox purchase.
+- [ ] In App Store Connect, attach the build and the in-app purchases to version
+  1.0, then **Submit for Review**. Review usually takes a day or two.
+
 ## Things to know
 
+- **Copyright risk.** The Webguy and Pirate sets look closest to existing
+  characters. Apple can reject an app for that (guideline 5.2.1), so consider
+  redrawing them before you submit.
 - **Rubies live in the player's save.** A guest's rubies stay on that device
   only, and the store tells guests to sign in to keep them. A determined cheater
   could still edit their save. The fix is to have RevenueCat notify a Firebase
@@ -123,5 +155,7 @@ I'll do this with you in a session on the Mac:
   pay-as-you-go plan. It's worth doing later, but launch doesn't need it.
 - **Ads in a tournament.** Watching an ad mid-tournament uses up match time.
   That's the player's choice to make.
+- **Updates after launch.** Code changes need a new build, upload and review.
+  The website version still updates as soon as you push to `main`.
 - **Google Play later.** The game code already supports Android, so adding it
   later is store setup and an Android build, not a rewrite.
