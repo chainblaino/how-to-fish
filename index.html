@@ -1900,6 +1900,10 @@ async function doSignup(){
 let _pendingNewUser=false;
 async function afterAuth(user, isNew){
   try{TTNative.identify(user.uid);}catch(e){}
+  // This device's save belongs to another account: start clean instead of
+  // handing that account's progress to this one.
+  {const own=saveOwner();if(own&&own!==user.uid)startFreshOnDevice();}
+  setSaveOwner(user.uid);
   fbUser=user;
   // Start the presence heartbeat as soon as we know who this is, not on the
   // first catch: a friend browsing the shop is still online.
@@ -1999,15 +2003,20 @@ function confirmSkin(){
 }
 function playAsGuest(){
   isGuest=true;
+  if(saveOwner()){startFreshOnDevice();setSaveOwner('');}   // an account's save is on this device
   document.getElementById("auth-overlay").style.display="none";
   startArtLoads();
 }
 function showUserMenu(){
   if(!fbUser){return;}
   if(confirm("Log out of "+fbUsername+"?")){
-    fbAuth.signOut().then(function(){
+    // Push the latest progress up before leaving; after sign-out the device
+    // starts clean, so the next player can't pick up this account's save.
+    try{forceCloudWrite=false;_lastSaveMs=0;saveGame();}catch(e){}
+    new Promise(function(r){setTimeout(r,800);}).then(function(){return fbAuth.signOut();}).then(function(){
       fbUser=null;fbUsername="Guest";isGuest=false;
-      document.getElementById("user-pill-btn").style.display="none";
+      startFreshOnDevice();setSaveOwner('');
+      const pill=document.getElementById("user-pill-btn");if(pill)pill.style.display="none";
       document.getElementById("auth-overlay").style.display="flex";
     });
   }
@@ -7532,6 +7541,30 @@ let S={
   fgear:{},
   totalCasts:0,totalCatches:0,misses:0,breakoffs:0,goldEarned:0,biggest:0,biggestName:'',
 };
+// A brand-new save, for when the progress on this device belongs to someone
+// else (see saveOwner below). Captured before any save is loaded into S.
+const S_DEFAULT_JSON=JSON.stringify(S);
+function freshState(){
+  const _a=S.audio;                 // sound settings belong to the device
+  S=JSON.parse(S_DEFAULT_JSON);if(_a)S.audio=_a;
+  normalizeState();
+}
+// Whose progress the save on this device is: an account uid, or '' for a guest
+// (and for saves made before this was tracked). Progress may move from a guest
+// into the account they sign up or log in with, but never from one account to
+// another: that used to copy a whole save onto any account signed in after it.
+const SAVE_OWNER_KEY='tide-tackle-owner';
+function saveOwner(){try{return localStorage.getItem(SAVE_OWNER_KEY)||'';}catch(e){return '';}}
+function setSaveOwner(id){try{if(id)localStorage.setItem(SAVE_OWNER_KEY,id);else localStorage.removeItem(SAVE_OWNER_KEY);}catch(e){}}
+function clearLocalSave(){
+  try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+  try{if(window.storage&&window.storage.delete)window.storage.delete(SAVE_KEY);}catch(e){}
+}
+// Start this device on a clean save (the old owner's progress is in their cloud save).
+function startFreshOnDevice(){
+  freshState();clearLocalSave();
+  try{ensureRig();initStructures();clearSightFish();initWorld('center',true);updateRigBar();updateDriveUI();updateCosmeticHUD();updateZonePill();refreshMenu();updatePills();}catch(e){}
+}
 
 
 // ===== enhanced field-guide fish art. faces right, viewBox 0 0 120 60 =====
