@@ -22475,7 +22475,9 @@ const TTNative=(function(){
       const r=await P.getProducts({productIdentifiers:RUBY_PACKS.map(function(p){return p.id;}),type:'NON_SUBSCRIPTION'});
       (r&&r.products||[]).forEach(function(p){products[p.identifier]=p;prices[p.identifier]=p.priceString;});
       iapReady=true;
-    }catch(e){console.warn('Purchases init failed',e);}
+      console.log('[TT IAP] ready, products: '+Object.keys(products).join(','));
+      try{if(typeof recoverRubyPurchase==='function')recoverRubyPurchase();}catch(e){}
+    }catch(e){console.warn('[TT IAP] init failed '+(e&&e.message));}
   }
   // Tie purchases to the signed-in account so RevenueCat's records follow the player.
   async function identify(uid){
@@ -22492,14 +22494,34 @@ const TTNative=(function(){
     try{
       const r=await P.purchaseStoreProduct({product:prod});
       const t=r&&r.transaction;
+      console.log('[TT IAP] purchase result '+JSON.stringify({id:id,tx:t&&t.transactionIdentifier,keys:r?Object.keys(r):null}));
       return {ok:true, tx:(t&&(t.transactionIdentifier||t.purchaseToken))||('rc_'+Date.now())};
     }catch(e){
+      console.warn('[TT IAP] purchase error '+JSON.stringify({id:id,code:e&&e.code,msg:e&&e.message,cancelled:e&&e.userCancelled}));
       if(e&&(e.userCancelled||e.code==='1'||/cancel/i.test(e.message||'')))return {ok:false, cancelled:true};
-      return {ok:false, msg:'The purchase didn’t go through. You were not charged.'};
+      return {ok:false, msg:'The purchase didn’t go through. If you were charged, your rubies will be added next time you open the store.'};
     }
   }
+  // Ruby purchases that Apple completed but the game never credited (the app
+  // closed mid-purchase, or the answer got lost): RevenueCat still lists them.
+  // Only purchases of the pack the player started, at or after they started it,
+  // count, so a fresh save can't re-claim old purchases.
+  async function pendingRubyTx(pending){
+    const P=plugin('Purchases');if(!P||!iapReady||!pending)return null;
+    try{
+      const r=await P.getCustomerInfo();
+      const list=(r&&r.customerInfo&&r.customerInfo.nonSubscriptionTransactions)||[];
+      const done=S.rubyTx||[];
+      const hit=list.find(function(t){
+        const ms=t.purchaseDateMillis||Date.parse(t.purchaseDate||'')||0;
+        return t.productIdentifier===pending.id&&done.indexOf(t.transactionIdentifier)<0&&ms>=pending.t-120000;
+      });
+      console.log('[TT IAP] pending check '+JSON.stringify({pending:pending,count:list.length,hit:hit?hit.transactionIdentifier:null}));
+      return hit?hit.transactionIdentifier:null;
+    }catch(e){console.warn('[TT IAP] customer info failed '+(e&&e.message));return null;}
+  }
   function init(){if(isNative()){initAds();initIAP();}}
-  return {init, isNative, testMode, adsAvailable, showRewardedAd, storeMode, priceOf, buy, identify};
+  return {init, isNative, testMode, adsAvailable, showRewardedAd, storeMode, priceOf, buy, identify, pendingRubyTx};
 })();
 // Start once the page has settled; plugins are present from the first frame in
 // the app, so there is nothing to wait on beyond the save loading.
@@ -22510,6 +22532,7 @@ function openRubyStore(after){
   _rstoreAfter=typeof after==='function'?after:null;
   renderRubyStore();
   document.getElementById('rstore-bg').classList.add('show');
+  recoverRubyPurchase();
 }
 function closeRubyStore(){
   document.getElementById('rstore-bg').classList.remove('show');
@@ -22558,21 +22581,47 @@ async function buyRubyPack(id, btn){
   const p=RUBY_PACKS.find(function(x){return x.id===id;});if(!p)return;
   document.querySelectorAll('.rs-buy').forEach(function(b){b.disabled=true;});
   if(btn)btn.textContent='…';
-  const r=await TTNative.buy(id);
+  // Remember the pack being bought, so a purchase Apple completes is still
+  // credited if the answer never reaches the game (see recoverRubyPurchase).
+  S.rubyPending={id:id,t:Date.now()};
+  try{_lastSaveMs=0;saveGame();}catch(e){queueSave();}
+  let r;
+  try{r=await TTNative.buy(id);}
+  catch(e){console.warn('[TT IAP] buy threw '+(e&&e.message));r={ok:false,msg:'The purchase didn’t go through. If you were charged, your rubies will be added next time you open the store.'};}
   if(r.ok){
-    // A transaction is credited once, even if the store reports it twice.
-    S.rubyTx=S.rubyTx||[];
-    if(S.rubyTx.indexOf(r.tx)<0){
-      S.rubyTx.push(r.tx);if(S.rubyTx.length>200)S.rubyTx=S.rubyTx.slice(-200);
-      S.rubies=(S.rubies||0)+p.rubies;
-      updatePills();
-      try{_lastSaveMs=0;saveGame();}catch(e){queueSave();}   // save now, past the 5 s throttle: real money was spent
-      if(typeof AUDIO!=='undefined')try{AUDIO.sfx('coin');}catch(e){}
-      toast('+'+p.rubies.toLocaleString()+' rubies! Thank you for supporting Tide & Tackle.','#d61f3a');
-    }
+    creditRubyTx(p,r.tx);
     if(_rstoreAfter){document.getElementById('rstore-bg').classList.remove('show');const a=_rstoreAfter;_rstoreAfter=null;a();return;}
-  }else if(!r.cancelled&&r.msg){toast(r.msg,'#b3402a');}
+  }else if(r.cancelled){S.rubyPending=null;queueSave();}
+  else{
+    if(r.msg)toast(r.msg,'#b3402a');
+    recoverRubyPurchase();          // it may have gone through after all
+  }
   renderRubyStore();
+}
+// A transaction is credited once, even if the store reports it twice.
+function creditRubyTx(p,tx){
+  S.rubyTx=S.rubyTx||[];
+  if(S.rubyPending&&S.rubyPending.id===p.id)S.rubyPending=null;
+  if(S.rubyTx.indexOf(tx)>=0){queueSave();return false;}
+  S.rubyTx.push(tx);if(S.rubyTx.length>200)S.rubyTx=S.rubyTx.slice(-200);
+  S.rubies=(S.rubies||0)+p.rubies;
+  updatePills();
+  try{_lastSaveMs=0;saveGame();}catch(e){queueSave();}   // save now, past the 5 s throttle: real money was spent
+  if(typeof AUDIO!=='undefined')try{AUDIO.sfx('coin');}catch(e){}
+  toast('+'+p.rubies.toLocaleString()+' rubies! Thank you for supporting Tide & Tackle.','#d61f3a');
+  if(document.getElementById('rstore-bg').classList.contains('show'))renderRubyStore();
+  return true;
+}
+// Credits a purchase that was started but never confirmed to the game.
+// Runs when the store opens and once the store connects at launch.
+let _rubyRecovering=false;
+async function recoverRubyPurchase(){
+  const pend=S.rubyPending;if(!pend||_rubyRecovering)return;
+  if(Date.now()-pend.t>7*864e5){S.rubyPending=null;queueSave();return;}   // a week old: give up
+  const p=RUBY_PACKS.find(function(x){return x.id===pend.id;});if(!p){S.rubyPending=null;return;}
+  _rubyRecovering=true;
+  try{const tx=await TTNative.pendingRubyTx(pend);if(tx)creditRubyTx(p,tx);}
+  finally{_rubyRecovering=false;}
 }
 
 // ─────────────────────────────────────────────────────────────

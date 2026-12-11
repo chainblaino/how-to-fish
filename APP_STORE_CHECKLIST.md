@@ -59,14 +59,15 @@ bottom.
 - [x] Create the app record: **Tide & Tackle: Fishing Game**, bundle ID
   `com.chainblaino.tidetackle`, SKU `tidetackle001`. The Capacitor `appId`
   matches.
-- [ ] Sign the **Paid Apps agreement** and fill in your banking and tax info
-  (Business section). In-app purchases won't work, even in testing, until this
-  is done.
-- [ ] Create the five products above as **Consumable** in-app purchases, with
-  the exact product ids. Each needs a display name, a price and a review
-  screenshot of the ruby store.
-- [ ] In **RevenueCat**, add the five products and put them in the current
-  offering.
+- [x] Sign the **Paid Apps agreement** and fill in your banking and tax info
+  (Business section). The EU (DSA trader status) is skipped for now.
+- [x] Create the five products above as **Consumable** in-app purchases, with
+  the exact product ids. Each has a display name, a price and the review
+  screenshot `ruby_store_review.png` (kept out of git).
+- [x] In **RevenueCat**, add the five products. No offering is needed: the game
+  loads the products by id. The In-App Purchase key (`K28K8Q38CR`) is uploaded.
+- [ ] Optional: an **App Store Connect API** key in RevenueCat, so its product
+  status stops saying "Could not check". Needs API access requested first.
 
 ## 4. Email security fix (you deploy it, not Claude)
 
@@ -110,8 +111,9 @@ In `index.html`, search for `TT_CONFIG`:
 
 ## 7. Store listing
 
-- [ ] **Privacy policy URL.** The game doesn't have one yet. A page on the
-  GitHub Pages site works. It must cover:
+- [x] **Privacy policy URL:**
+  `https://chainblaino.github.io/tide-tackle/privacy.html`. Still needs a real
+  contact email in place of `CONTACT_EMAIL`. It covers:
   - Firebase accounts: username and email
   - saved game progress, friends and multiplayer
   - AdMob advertising data and tracking
