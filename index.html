@@ -6077,22 +6077,34 @@ const SKINS=[
   {id:'dutch_sport',     base:'sport',     kind:'boat', name:'Ghost Ship',     cost:0, reward:'dutchman', file:'boss boat/flying dutchman.png', nokey:true},
   {id:'dutch_power',     base:'powerboat', kind:'boat', name:'Ghost Ship',     cost:0, reward:'dutchman', file:'boss boat/flying dutchman.png', nokey:true},
 ];
+// V0.9.9.9.8.3: account-only art. Anything in /blaino belongs to the blaino
+// account alone: the Blaino skin can be worn on every outfit set. Like other set
+// skins it shows on your own angler; other players see the set's normal art.
+const ACCOUNT_SKIN_FILES={blaino:'blaino/blaino skin.png'};
+SETS.forEach(function(st){SKINS.push({id:'blaino_'+st.id, base:st.id, kind:'set', name:'Blaino', cost:0, only:'blaino', file:ACCOUNT_SKIN_FILES.blaino});});
+function accountName(){return (typeof fbUsername==='string'&&fbUser)?fbUsername.toLowerCase():'';}
+function skinAllowed(sk){return !!sk&&(!sk.only||accountName()===sk.only);}
+function skinOwned(sk){return !!sk&&(sk.only?skinAllowed(sk):(S.ownedSkins||[]).includes(sk.id));}
 const SKIN_SPRITE={};
 whenArtAllowed(function(){
+const _byFile={};
 SKINS.forEach(function(sk){
+  // one download per file: the account skin is shared by every set
+  if(_byFile[sk.file]){_byFile[sk.file].push(sk.id);return;}
+  _byFile[sk.file]=[sk.id];
   const im=new Image();
-  im.onload=function(){try{SKIN_SPRITE[sk.id]=_downscaleHQ(sk.nokey?im:_keyOutPetBg(im, sk.kind==='boat'?212:234),sk.kind==='boat'?512:384);}catch(e){SKIN_SPRITE[sk.id]=im;}};
+  im.onload=function(){let out;try{out=_downscaleHQ(sk.nokey?im:_keyOutPetBg(im, sk.kind==='boat'?212:234),sk.kind==='boat'?512:384);}catch(e){out=im;}_byFile[sk.file].forEach(function(id){SKIN_SPRITE[id]=out;});};
   im.src=sk.file;
 });
 },5);
 function skinById(id){return SKINS.find(function(s){return s.id===id;});}
-function skinsForBase(base){return SKINS.filter(function(s){return s.base===base;});}
+function skinsForBase(base){return SKINS.filter(function(s){return s.base===base&&skinAllowed(s);});}
 function _isBoatBase(base){return typeof BOATS!=='undefined'&&BOATS.some(function(b){return b.id===base;});}
 function ownsSkinBase(base){
   if(_isBoatBase(base))return (S.ownedBoats||[]).includes(base);
   return (S.ownedSets||[]).includes(base);
 }
-function equippedSkinFor(base){return (S.skins&&S.skins[base])||null;}
+function equippedSkinFor(base){const id=(S.skins&&S.skins[base])||null;return (id&&skinAllowed(skinById(id)))?id:null;}
 function _skinBaseLabel(base){if(_isBoatBase(base)){const b=BOATS.find(function(x){return x.id===base;});return b.name+' Boat';}return (setById(base)&&setById(base).name)||base;}
 function customizeBtn(base){
   if(!skinsForBase(base).length)return '';
@@ -6106,7 +6118,7 @@ function openSkinChooser(base){
     +'<div class="shop-info"><div class="shop-name">Original</div><div class="shop-desc">The default look.</div></div>'
     +(!cur?'<span class="shop-action equipped-tag">Wearing</span>':'<span class="shop-action equip">Equip</span>')+'</div>';
   skinsForBase(base).forEach(function(sk){
-    const owned=(S.ownedSkins||[]).includes(sk.id), equipped=cur===sk.id;
+    const owned=skinOwned(sk), equipped=cur===sk.id;
     let act;
     if(equipped)act='<span class="shop-action equipped-tag">Wearing</span>';
     else if(owned)act='<span class="shop-action equip">Equip</span>';
@@ -6114,7 +6126,7 @@ function openSkinChooser(base){
     else if((sk.cost||0)>0)act='<span class="shop-action buy '+(((S.rubies||0)>=sk.cost)?'':'cant')+'"><span class="gem-s"></span> '+sk.cost+'</span>';
     else act='<span class="shop-action buy">Claim free</span>';
     rows+='<div class="shop-item '+(equipped?'equipped':'')+'" onclick="pickSkin(\''+base+'\',\''+sk.id+'\')">'+_skinSwatch(sk.file)
-      +'<div class="shop-info"><div class="shop-name">'+sk.name+'</div><div class="shop-desc">'+(sk.reward?('Boss drop: beat '+((typeof BOSS_ART!=='undefined'&&BOSS_ART[sk.reward])?BOSS_ART[sk.reward].name:'the boss')):((sk.cost>0?sk.cost+' rubies':'Free')+' · alternate look'))+'</div></div>'+act+'</div>';
+      +'<div class="shop-info"><div class="shop-name">'+sk.name+'</div><div class="shop-desc">'+(sk.only?'Only on your account':sk.reward?('Boss drop: beat '+((typeof BOSS_ART!=='undefined'&&BOSS_ART[sk.reward])?BOSS_ART[sk.reward].name:'the boss')):((sk.cost>0?sk.cost+' rubies':'Free')+' · alternate look'))+'</div></div>'+act+'</div>';
   });
   const note=owns?'':'<div style="font-size:11.5px;color:#b3402a;font-weight:700;margin-bottom:9px;">Buy the '+_skinBaseLabel(base)+' first to unlock its skins.</div>';
   // The chooser is a full-screen modal that covers the HUD ruby pill, so the
@@ -6127,9 +6139,9 @@ function openSkinChooser(base){
 }
 function pickSkin(base, skinId){
   if(skinId==='default'){if(S.skins)delete S.skins[base];queueSave();if(typeof updateCosmeticHUD==='function')updateCosmeticHUD();openSkinChooser(base);return;}
-  const sk=skinById(skinId);if(!sk)return;
+  const sk=skinById(skinId);if(!sk||!skinAllowed(sk))return;
   if(!ownsSkinBase(base)){toast('Buy the '+_skinBaseLabel(base)+' first.','#b58b53');return;}
-  const owned=(S.ownedSkins||[]).includes(skinId);
+  const owned=skinOwned(sk);
   if(!owned&&sk.reward){toast(sk.name+' is a boss drop. Beat '+(BOSS_ART[sk.reward]?BOSS_ART[sk.reward].name:'the boss')+' to own it.','#b58b53');return;}
   if(!owned){
     if((sk.cost||0)>0){
