@@ -20,3 +20,4 @@ ios/App/App/public/
 
 # Local editor / agent settings
 .claude/
+tools/.admin/

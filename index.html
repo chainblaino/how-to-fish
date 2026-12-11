@@ -1807,8 +1807,8 @@ function showForgotPassword(){
   showAuthTab("forgot");
 }
 function fbErr(code){
-  const map={"auth/email-already-in-use":"That email is already registered.","auth/invalid-email":"Invalid email address.","auth/wrong-password":"Incorrect password.","auth/user-not-found":"No account found.","auth/weak-password":"Password too weak.","auth/invalid-credential":"Incorrect login or password.","permission-denied":"Database permission error. Please try again.","auth/network-request-failed":"Network error. Check your connection."};
-  return map[code]||"Something went wrong. Try again.";
+  const map={"auth/email-already-in-use":"That email is already registered.","auth/invalid-email":"Invalid email address.","auth/wrong-password":"Incorrect password.","auth/user-not-found":"No account found.","auth/weak-password":"Password too weak.","auth/invalid-credential":"Incorrect login or password.","permission-denied":"Database permission error. Please try again.","auth/network-request-failed":"Network error. Check your connection.","auth/invalid-login-credentials":"Incorrect login or password.","auth/too-many-requests":"Too many tries. Wait a few minutes, or reset your password.","auth/user-disabled":"This account has been disabled."};
+  return map[code]||("Something went wrong"+(code?" ("+String(code).replace(/^auth\//,"")+")":"")+". Try again.");
 }
 // Resolve a username (or pass through an email) to the Firebase Auth email.
 // The address is not on the public usernames/ doc. loginEmails/{username}
@@ -1837,7 +1837,7 @@ async function doLogin(){
     email=resolved;
   }
   try{const c=await fbAuth.signInWithEmailAndPassword(email, pass);await afterAuth(c.user, false);}
-  catch(e){err.textContent=fbErr(e.code);}
+  catch(e){console.warn('[TT auth] login failed '+(e&&e.code)+' '+(e&&e.message));err.textContent=fbErr((e&&e.code)||(e&&e.message&&('app: '+e.message)));}
 }
 async function doForgotPassword(){
   const email=document.getElementById("fp-email").value.trim();
