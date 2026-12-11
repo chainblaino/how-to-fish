@@ -466,12 +466,6 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .pill .sub{font-weight:700;font-size:11px;opacity:.8;}
   .menu-btn{width:38px;height:38px;justify-content:center;font-size:18px;padding:0;}
   .clancy-pill{padding:0;background:none;border:none;width:auto;height:auto;position:relative;overflow:visible;}
-  /* V0.9.9.9.8.3: a "?" thought bubble over Clancy's head, so he reads as help */
-  .clancy-think{position:absolute;right:-11px;top:-5px;width:19px;height:17px;border-radius:50%;background:#fff;color:#2a5a86;font:900 12px/17px 'Fredoka',sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none;animation:clancyThink 2.6s ease-in-out infinite;}
-  .clancy-think:before,.clancy-think:after{content:'';position:absolute;background:#fff;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.3);}
-  .clancy-think:before{width:6px;height:6px;left:-1px;bottom:-4px;}
-  .clancy-think:after{width:3px;height:3px;left:-5px;bottom:-7px;}
-  @keyframes clancyThink{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
   .clancy-face{width:34px;height:34px;border-radius:50%;overflow:hidden;display:block;line-height:0;border:2px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.3);}
   .clancy-face svg{width:100%;height:100%;display:block;}
   .clancy-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
@@ -1419,7 +1413,7 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
            saltwater, green note in freshwater. The two wallets never mix. -->
       <div class="pill" id="coin-pill"><span class="coin-s" id="coin-icon"></span> <span id="gold-pill">0</span></div>
       <div class="pill" id="rubies-pill" title="Rubies: win them in tournaments or tap to get more" onclick="openRubyStore()" style="cursor:pointer"><span class="gem-s"></span> <span id="rubies-count">0</span></div>
-      <div class="pill click clancy-pill" id="clancy-pill" onclick="openClancyInfo()" title="Ask Captain Clancy"><span class="clancy-face" id="clancy-face"></span><span class="clancy-think">?</span></div>
+      <div class="pill click clancy-pill" id="clancy-pill" onclick="openClancyInfo()" title="Ask Captain Clancy"><span class="clancy-face" id="clancy-face"></span></div>
     </div>
     </div>
     <canvas id="ocean" width="760" height="560"></canvas>
@@ -2877,12 +2871,17 @@ const GUIDE_SECTIONS=[
         :'<span style="display:inline-block;line-height:0;filter:brightness(0) drop-shadow(0 0 5px rgba(159,232,255,.9));opacity:.55;">'+shimmerArt(id,110)+'</span>';
       return '<div class="guide-card" style="border-color:'+(n?'#9fe8ff':'#cfe7ef')+';'+(n?'box-shadow:0 0 0 1px #9fe8ff,0 0 10px rgba(159,232,255,.45);':'')+'">'
         +'<div style="display:flex;align-items:center;gap:10px;"><div style="flex:0 0 auto;width:110px;text-align:center;">'+art+'</div>'
-        +'<div style="flex:1;min-width:0;"><b class="gt" style="color:#2a8fb8;">'+(n?'\u2726 ':'')+'Shimmer '+f.name+'</b>'
+        +'<div style="flex:1;min-width:0;"><b class="gt" style="color:'+(RARITY_COLORS[f.rarity]||'#2a8fb8')+';">'+(n?'\u2726 ':'')+'Shimmer '+f.name+'</b>'
+        +'<div style="font-size:11px;font-weight:800;color:'+(RARITY_COLORS[f.rarity]||'#2a8fb8')+';">'+(RAR_LBL[f.rarity]||f.rarity)+' \u00b7 '+shimmerRubies(f).toLocaleString()+' rubies</div>'
         +(n?'<div style="font-size:11.5px;font-weight:800;margin-top:2px;color:#2a8fb8;">Caught \u00d7'+n+(best?' \u00b7 best '+fmtLb(best)+' lb':'')+'</div>':'')+'</div></div>'
         +'</div>';
     };
     const fresh=ids.filter(function(id){return worldOf(FISH.find(function(f){return f.id===id;}).zone)==='fresh';});
     const salt=ids.filter(function(id){return fresh.indexOf(id)<0;});
+    // least rare first
+    const RO={common:0,uncommon:1,rare:2,epic:3,legendary:4,ultra:5};
+    const byRar=function(a,b){const fa=FISH.find(function(f){return f.id===a;}), fb=FISH.find(function(f){return f.id===b;});return ((RO[fa.rarity]||0)-(RO[fb.rarity]||0))||fa.name.localeCompare(fb.name);};
+    fresh.sort(byRar);salt.sort(byRar);
     return '<p>Every so often a fish comes up in colours nobody has seen on it before: a <b style="color:#4fb8e0">shimmer</b>. There are <b>'+ids.length+'</b> to find, '+fresh.length+' freshwater and '+salt.length+' saltwater. You\u2019ve found <b>'+found+' of '+ids.length+'</b>.</p>'
       +'<h4>How they work</h4>'
       +_gList(['Every catch of a species below has a <b>0.04%</b> chance to shimmer, about <b>1 in 2,500</b>.',
@@ -2897,8 +2896,8 @@ const GUIDE_SECTIONS=[
       +_gList(['Each one gets a glowing \u2726 mark and its shimmer art in your <b>Logbook</b>.',
         'Shimmer catches are kept forever, through every prestige.',
         'Mount one on a <b>Trophy Plaque</b> at home: shimmers are listed separately at the top of the picker, and friends see the colours when they visit.'])
-      +'<h4>Freshwater shimmers</h4>'+fresh.map(card).join('')
-      +'<h4>Saltwater shimmers</h4>'+salt.map(card).join('');}},
+      +'<h4 class="sh-world-h" style="margin-top:16px;padding:6px 10px;border-radius:9px;background:#2f8fbf;color:#fff;">Saltwater shimmers ('+salt.length+')</h4>'+salt.map(card).join('')
+      +'<h4 class="sh-world-h" style="margin-top:16px;padding:6px 10px;border-radius:9px;background:#3f7a4f;color:#fff;">Freshwater shimmers ('+fresh.length+')</h4>'+fresh.map(card).join('');}},
   {id:'modes', label:'Surf, Ice & Fly', html:function(){return '<h4>Surf fishing</h4>'
     +_gList(['Unlocks once you own the top saltwater rod and reel with 130 lb braid.',
       'Drive to the beach at the south edge of the inshore. Jacks and amberjacks you catch become surf bait.',
@@ -25085,6 +25084,14 @@ function clancyBoatTip(){
 function drawClancyBoat(sx, sy, t, dark){
   ctx.save();ctx.translate(sx, sy);
   drawNpcInBoat(NPC_BOAT.clancy, CLANCY_SPRITE, t, '', '', '#8a5a2a', 1.3, {npcScale:0.74});
+  // a "?" thought bubble over his head: tap him for help
+  const by=-50+Math.sin(t*1.2+1.3)*2+Math.sin(t*2.6)*1.5, bx=14;
+  ctx.fillStyle='#fff';ctx.strokeStyle='rgba(40,60,80,.35)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.arc(bx-9,by+14,2.2,0,6.28);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(bx-5,by+9,3.4,0,6.28);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(bx+4,by-2,12,10.5,0,0,6.28);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2a5a86';ctx.font='900 15px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('?',bx+4,by-1);
   ctx.restore();
 }
 // ── RUBY SUBMARINE (a project): surfaces offshore, tap for 10 rubies, then dives ──
