@@ -74,9 +74,9 @@ bottom.
 The code that keeps player emails out of public profiles is on `main`, but it
 does nothing until the new rules are live.
 
-- [ ] Deploy the rules: `firebase deploy --only firestore:rules`.
-- [ ] Run the email migration (`tools/strip-public-emails.js`, dry run first,
-  then `--apply`).
+- [x] Deploy the rules (published from the Firebase console, Dec 11).
+- [x] Run the email migration (`tools/strip-public-emails.js`). The dry run on
+  Dec 11 found nothing left to change: 21 usernames and 19 users already clean.
 - [ ] Test login, sign-up and friends on the simulator afterwards. Claude can
   help with this part.
 
@@ -98,7 +98,7 @@ In `index.html`, search for `TT_CONFIG`:
 - [x] `Info.plist`: `GADApplicationIdentifier`,
   `NSUserTrackingUsageDescription`, and AdMob's 50 `SKAdNetworkItems`.
 - [x] App icon (plus the tinted version) and launch screen.
-- [ ] **iPhone only, or iPad too?** The project is set to support iPad
+- [x] **iPhone and iPad** (decided Dec 11). The project supports iPad
   (`TARGETED_DEVICE_FAMILY = "1,2"`). That means iPad screenshots and Apple
   testing it on an iPad. To skip both, set the target's Supported Destinations to
   iPhone only in Xcode.
@@ -112,8 +112,8 @@ In `index.html`, search for `TT_CONFIG`:
 ## 7. Store listing
 
 - [x] **Privacy policy URL:**
-  `https://chainblaino.github.io/tide-tackle/privacy.html`. Still needs a real
-  contact email in place of `CONTACT_EMAIL`. It covers:
+  `https://chainblaino.github.io/tide-tackle/privacy.html`, contact
+  `tideandtacklefishing@gmail.com`. It covers:
   - Firebase accounts: username and email
   - saved game progress, friends and multiplayer
   - AdMob advertising data and tracking
