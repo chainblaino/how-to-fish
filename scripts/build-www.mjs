@@ -26,6 +26,7 @@ const SHIP = [
   'scenes',
   'shimmer freshwater fish',
   'shimmer saltwater fish',
+  'blaino',
 ];
 
 rmSync(out, { recursive: true, force: true });
