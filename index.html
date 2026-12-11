@@ -792,10 +792,10 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   #shop-tabs .shop-tab.ruby.active{background:#d61f3a;border-color:#d61f3a;color:#fff;}
   #shop-tabs .shop-tab.ruby.active .gem-s{background:linear-gradient(135deg,#fff,#ffd3da);border-color:#fff;box-shadow:none;}
   /* Second level (Rods/Reels/Line, Items/Sets, lure zones): a segmented bar. */
-  .shop-seg{display:flex;flex-wrap:wrap;gap:3px;padding:3px;margin:0 0 11px;background:var(--parchment);border:1px solid var(--wood);border-radius:11px;}
+  .shop-seg{display:grid;grid-template-columns:repeat(var(--segc,3),minmax(0,1fr));gap:3px;padding:3px;margin:0 0 11px;background:var(--parchment);border:1px solid var(--wood);border-radius:11px;}
   /* flex:1 1 auto + wrap: a short list fills one row; freshwater Tackle's ten
      methods wrap onto extra rows instead of pushing the shop off screen. */
-  .shop-seg-btn{flex:1 1 auto;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:6px 4px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--text-soft);cursor:pointer;text-align:center;touch-action:manipulation;}
+  .shop-seg-btn{min-width:0;white-space:normal;line-height:1.15;min-height:30px;display:flex;align-items:center;justify-content:center;padding:6px 4px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--text-soft);cursor:pointer;text-align:center;touch-action:manipulation;}
   .shop-seg-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(37,49,58,.16);}
   .shop-intro{font-size:11.5px;color:var(--text-soft);line-height:1.5;margin:-3px 0 10px;}
   .shop-item{display:flex;align-items:center;gap:9px;background:var(--parchment);border:1px solid transparent;border-radius:14px;padding:9px 11px;margin-bottom:7px;cursor:pointer;}
@@ -810,6 +810,8 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   .shop-swatch{width:22px;height:22px;border-radius:6px;border:2px solid rgba(0,0,0,.2);flex-shrink:0;}
   .shop-swatch.set-portrait{width:46px;height:46px;background:#eef1f4;border-radius:8px;}
   .shop-item .shop-info{flex:1;min-width:0;}
+  .set-acts{flex:0 0 92px;display:flex;flex-direction:column;align-items:stretch;gap:6px;}
+  .set-acts .shop-action,.set-acts button{margin:0!important;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;}
   .shop-item .shop-name{font-size:13px;font-weight:800;color:var(--text);}
   .shop-item .shop-desc{font-size:10.5px;font-weight:600;color:var(--text-soft);line-height:1.35;}
   .shop-item .shop-action{font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px;white-space:nowrap;text-align:center;}
@@ -8912,6 +8914,7 @@ const AUDIO=(function(){
     }
   }
   function startAmbience(){
+    return;   // V0.9.9.9.8.3: ambience removed from the game (birdsong and rain)
     if(!ensure()||ambNodes)return;
     try{
       const w=sceneWorld();
@@ -8932,6 +8935,7 @@ const AUDIO=(function(){
   }
   // ---- rain: a steady hiss (high-passed noise) + soft patter, heavier in storms ----
   function startRainNodes(heavy){
+    return;   // ambience removed: rain is visual only
     if(!ensure())return;stopRainNodes();
     try{
       const src=ctx.createBufferSource();src.buffer=noiseBuf;src.loop=true;
@@ -24331,8 +24335,10 @@ let lureSubTab=0; // lures shop region tab (0 inshore / 1 nearshore / 2 offshore
 // V0.9.6: shop is organised into folders. Combo (rods/reels/braid), Tackle (by
 // method), and Special (items/sets) each show a second row of sub-tabs.
 let shopSub={combo:'rods',tackle:'cork',special:'items'};
+// Equal tabs: one row for up to 4, otherwise an even 3- or 4-wide grid.
+function segCols(n){return n<=4?n:(n%4===0?4:3);}
 function shopSubChips(opts, sel, parent){
-  return '<div class="shop-seg">'+opts.map(function(o){
+  return '<div class="shop-seg" style="--segc:'+segCols(opts.length)+'">'+opts.map(function(o){
     return '<div class="shop-seg-btn'+(sel===o[0]?' active':'')+'" data-ssub="'+parent+'" data-sval="'+o[0]+'">'+o[1]+'</div>';
   }).join('')+'</div>';
 }
@@ -24429,7 +24435,7 @@ function _renderShopNow(){
     // out of the shop.
     const _lz=isFresh()?[S.zone|0]:worldZones();
     if(_lz.indexOf(lureSubTab)<0)lureSubTab=_lz[0];
-    html=(_lz.length>1?'<div class="shop-seg">'+_lz.map(function(z){return '<div class="shop-seg-btn'+(lureSubTab===z?' active':'')+'" data-lcat="'+z+'">'+ZONE_LBL[z]+'</div>';}).join('')+'</div>':'')
+    html=(_lz.length>1?'<div class="shop-seg" style="--segc:'+segCols(_lz.length)+'">'+_lz.map(function(z){return '<div class="shop-seg-btn'+(lureSubTab===z?' active':'')+'" data-lcat="'+z+'">'+ZONE_LBL[z]+'</div>';}).join('')+'</div>':'')
       +'<div style="font-size:11px;color:var(--text-soft);margin:-4px 0 9px;">'+ZONE_LBL[lureSubTab]+' lures only work in the '+ZONE_LBL[lureSubTab].toLowerCase()+(isFresh()?' region.':' zone.')+'</div>';
     html+=LURES.filter(function(l){return l.zone===lureSubTab;}).map(function(l){
       const q=S.lureInv[l.id]||0;
@@ -24516,7 +24522,7 @@ function _renderShopNow(){
       return '<div class="shop-item '+(equipped?'equipped':'')+'" data-kind="set" data-id="'+s.id+'">'+swatch
         +'<div class="shop-info"><div class="shop-name">'+s.name+'</div>'
         +'<div class="shop-desc"><b style="color:var(--wood-dark)">Bonus:</b> '+s.bonus+'<br><b style="color:var(--accent)">'+s.ability+':</b> '+s.abilityDesc+'</div></div>'
-        +action+customizeBtn(s.id)+'</div>';
+        +'<div class="set-acts">'+action+customizeBtn(s.id)+'</div></div>';
     }).join('');
   }
   // A short, plain-language intro at the top of each section keeps the shop tidy.
@@ -24700,7 +24706,6 @@ function renderSettings(){
     +'<div class="set-audio'+(a.muted?' dim':'')+'" id="set-audio-group">'
     +slider('music','Music',a.music)
     +slider('sfx','Sound effects',a.sfx)
-    +slider('amb','Ambience',a.amb)
     +'</div></div>';
   // --- Graphics ---
   html+='<div class="set-sec"><div class="set-sec-h">Graphics</div>'
@@ -25105,7 +25110,8 @@ function drawClancyBoat(sx, sy, t, dark){
   ctx.save();ctx.translate(sx, sy);
   drawNpcInBoat(NPC_BOAT.clancy, CLANCY_SPRITE, t, '', '', '#8a5a2a', 1.3, {npcScale:0.74});
   // a "?" thought bubble over his head: tap him for help
-  const by=-50+Math.sin(t*1.2+1.3)*2+Math.sin(t*2.6)*1.5, bx=14;
+  // bob with the boat so the tail stays just over his hat
+  const by=-38+Math.sin(t*1.2+1.3)*2+Math.sin(t*2.6)*0.8, bx=14;
   ctx.fillStyle='#fff';ctx.strokeStyle='rgba(40,60,80,.35)';ctx.lineWidth=1.2;
   ctx.beginPath();ctx.arc(bx-9,by+14,2.2,0,6.28);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.arc(bx-5,by+9,3.4,0,6.28);ctx.fill();ctx.stroke();
